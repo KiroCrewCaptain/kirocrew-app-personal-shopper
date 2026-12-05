@@ -1763,7 +1763,7 @@ function SitesTab() {
 	const [newName, setNewName] = useState("");
 	const [newUrl, setNewUrl] = useState("");
 	const [errorCode, setErrorCode] = useState(null);
-	const { data, isLoading } = useQuery({
+	const { data, isPending, error } = useQuery({
 		queryKey: ["personal-shopper", "sites"],
 		queryFn: () => fetchSites(shopApi),
 		staleTime: 3e4
@@ -1799,10 +1799,11 @@ function SitesTab() {
 			setShowAddForm(false);
 		} });
 	};
-	if (isLoading) return /* @__PURE__ */ jsx("div", {
+	if (isPending) return /* @__PURE__ */ jsx("div", {
 		className: "text-sm text-[var(--muted)] py-8 text-center",
 		children: t("sitesTab.loading_sites")
 	});
+	if (!data) return /* @__PURE__ */ jsx(ErrorNotice, { message: error instanceof Error ? error.message : "unknown" });
 	return /* @__PURE__ */ jsxs("div", {
 		className: "space-y-3",
 		children: [
