@@ -51,7 +51,7 @@ export function SitesTab() {
 
   const [errorCode, setErrorCode] = useState<string | null>(null)
 
-  const { data, isLoading } = useQuery({
+  const { data, isPending, error } = useQuery({
     queryKey: ['personal-shopper', 'sites'],
     queryFn: () => fetchSites(shopApi),
     // add/remove send a replace-all PUT built from this cache, so a stale cache
@@ -115,8 +115,16 @@ export function SitesTab() {
     )
   }
 
-  if (isLoading) {
+  // isPending, not isLoading: a first read paused while offline is still pending,
+  // and must not fall through to the failed-read notice below.
+  if (isPending) {
     return <div className="text-sm text-[var(--muted)] py-8 text-center">{t('sitesTab.loading_sites')}</div>
+  }
+
+  // A read that never landed is not an empty list: every save replaces the whole
+  // file with the list built here, so adding to `[]` would erase every saved site.
+  if (!data) {
+    return <ErrorNotice message={error instanceof Error ? error.message : 'unknown'} />
   }
 
   return (
