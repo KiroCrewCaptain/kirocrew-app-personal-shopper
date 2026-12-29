@@ -27,14 +27,17 @@
     "mark_skipped": "Mark as skipped",
     "change_feedback": "Change feedback",
     "save_picks_title": "Save picks from a chat",
-    "save_picks_help": "Copy the advisor's reply (or just its personal-shopper block) and paste it here.",
+    "save_picks_help": "Copy the advisor's reply (or just its personal-shopper block), paste it here and choose Check. Each block shows as one line; save the one you want.",
     "save_picks_label": "Advisor reply",
     "save_picks_button": "Save to History",
     "save_picks_saved": "Saved to History.",
     "save_picks_failed": "Could not save ({{code}}).",
     "pick_error_no_block": "No personal-shopper block found. Ask the advisor to end with one.",
     "pick_error_too_large": "That text is too large to save.",
-    "pick_error_invalid": "The block could not be read ({{code}})."
+    "pick_error_invalid": "The block could not be read ({{code}}).",
+    "check_picks_button": "Check",
+    "pick_preview": "“{{problem}}” — products: {{count}}",
+    "several_blocks_note": "This text has {{count}} blocks. A store page the advisor read can carry one too, so save only the advisor's own."
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",

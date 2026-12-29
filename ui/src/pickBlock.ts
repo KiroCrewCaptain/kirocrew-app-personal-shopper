@@ -12,6 +12,11 @@
  * carry text shaped like this block. So the parse is strict and bounded, keeps
  * only the fields History renders, refuses a non-http(s) link and a non-finite
  * or negative price, and the backend validates the result again.
+ *
+ * Every block in the paste is returned, in order, and the page shows each one
+ * as a one-line preview. Nothing is saved until the person picks a block: the
+ * page cannot tell the advisor's own block from one a quoted page carried, so
+ * it never picks for them.
  */
 
 import { clean } from './advisorContext'
@@ -48,6 +53,13 @@ export type PickError =
 
 export type PickResult = { ok: true; entry: PickEntry } | { ok: false; error: PickError }
 
+/** At most this many blocks are read from one paste. */
+export const MAX_BLOCKS = 5
+
+export type PickBlocks =
+  | { ok: true; blocks: PickResult[] }
+  | { ok: false; error: 'no_block' | 'too_large' }
+
 const BLOCK = /```personal-shopper[ \t]*\r?\n([\s\S]*?)```/g
 
 function safeUrl(value: unknown): string | null | undefined {
@@ -62,12 +74,15 @@ function safeUrl(value: unknown): string | null | undefined {
   return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : null
 }
 
-/** The LAST `personal-shopper` block in `text`, validated. */
-export function parsePickBlock(text: string): PickResult {
+/** Every `personal-shopper` block in `text`, each validated on its own, in order. */
+export function parsePickBlocks(text: string): PickBlocks {
   if (text.length > MAX_PASTE_CHARS) return { ok: false, error: 'too_large' }
-  const matches = [...text.matchAll(BLOCK)]
-  const body = matches.length ? matches[matches.length - 1][1] : null
-  if (body === null) return { ok: false, error: 'no_block' }
+  const bodies = [...text.matchAll(BLOCK)].map((m) => m[1])
+  if (!bodies.length) return { ok: false, error: 'no_block' }
+  return { ok: true, blocks: bodies.slice(0, MAX_BLOCKS).map(parseBody) }
+}
+
+function parseBody(body: string): PickResult {
   if (body.length > MAX_BLOCK_CHARS) return { ok: false, error: 'too_large' }
 
   let raw: unknown

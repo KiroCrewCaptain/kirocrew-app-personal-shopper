@@ -6,8 +6,9 @@
  * Users can update feedback (liked/purchased/skipped) on products.
  *
  * Rows are written by "Save picks from a chat": the person pastes the advisor's
- * reply, the page reads its `personal-shopper` block (`pickBlock.ts`) and posts
- * it to `POST /history`. The page cannot read the chat itself.
+ * reply, the page shows each `personal-shopper` block in it as a one-line
+ * preview (`pickBlock.ts`), and the block the person picks is posted to
+ * `POST /history`. The page cannot read the chat itself.
  */
 
 import { useState } from 'react'
@@ -15,7 +16,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Clock, Lightbulb, Save, Search, ShoppingCart, SkipForward, ThumbsUp } from 'lucide-react'
 import { Btn, EmptyState, ErrorNotice, Input } from '@kirocrew/app-sdk/ui'
 import { useShopApi, type ShopApi } from './api'
-import { MAX_PASTE_CHARS, parsePickBlock, type PickEntry, type PickError } from './pickBlock'
+import { MAX_PASTE_CHARS, parsePickBlocks, type PickEntry, type PickError, type PickResult } from './pickBlock'
 import { fmtCurrency } from './hostSdk'
 import { t } from './i18n'
 
@@ -139,31 +140,40 @@ function pickErrorText(error: PickError): string {
   return t('historyTab.pick_error_invalid', { code: error })
 }
 
+function previewOf(entry: PickEntry): string {
+  return t('historyTab.pick_preview', { problem: entry.problem, count: String(entry.products.length) })
+}
+
 function SavePicks() {
   const queryClient = useQueryClient()
   const shopApi = useShopApi()
   const [text, setText] = useState('')
-  const [parseError, setParseError] = useState<PickError | null>(null)
+  const [checkError, setCheckError] = useState<PickError | null>(null)
+  const [blocks, setBlocks] = useState<PickResult[] | null>(null)
 
   const save = useMutation({
     mutationFn: (entry: PickEntry) => addHistory(shopApi, entry),
     onSuccess: () => {
       setText('')
+      setBlocks(null)
       queryClient.invalidateQueries({ queryKey: ['personal-shopper', 'history'] })
     },
   })
 
-  const submit = () => {
-    if (save.isPending || !text.trim()) return
+  const check = () => {
+    if (!text.trim()) return
     save.reset()
-    const parsed = parsePickBlock(text)
+    const parsed = parsePickBlocks(text)
     if (!parsed.ok) {
-      setParseError(parsed.error)
+      setCheckError(parsed.error)
+      setBlocks(null)
       return
     }
-    setParseError(null)
-    save.mutate(parsed.entry)
+    setCheckError(null)
+    setBlocks(parsed.blocks)
   }
+
+  const valid = blocks?.filter((b) => b.ok).length ?? 0
 
   return (
     <section className="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2">
@@ -171,22 +181,51 @@ function SavePicks() {
       <p className="text-xs text-[var(--muted)]">{t('historyTab.save_picks_help')}</p>
       <textarea
         value={text}
-        onChange={(e) => { setText(e.target.value); setParseError(null) }}
+        onChange={(e) => { setText(e.target.value); setCheckError(null); setBlocks(null) }}
         maxLength={MAX_PASTE_CHARS}
         rows={3}
         aria-label={t('historyTab.save_picks_label')}
         className="w-full text-xs font-mono p-2 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text)]"
       />
       {/* No hand-off on these: the pasted text is unsaved. */}
-      {parseError ? <ErrorNotice message={pickErrorText(parseError)} /> : null}
+      {checkError ? <ErrorNotice message={pickErrorText(checkError)} /> : null}
       {save.isError ? (
         <ErrorNotice message={t('historyTab.save_picks_failed', { code: (save.error as Error).message })} />
       ) : null}
       {save.isSuccess ? (
         <p role="status" className="text-xs text-[var(--ok)]">{t('historyTab.save_picks_saved')}</p>
       ) : null}
-      <Btn onClick={submit} aria-disabled={!text.trim() || save.isPending}>
-        <Save size={14} /> {t('historyTab.save_picks_button')}
+      {/* More than one block: a page the advisor quoted can carry one, so the
+          person picks; the page never guesses which is the advisor's own. */}
+      {valid > 1 ? (
+        <p role="note" className="text-xs text-[var(--text)]">
+          {t('historyTab.several_blocks_note', { count: String(blocks!.length) })}
+        </p>
+      ) : null}
+      {blocks?.length ? (
+        <ul className="space-y-1">
+          {blocks.map((block, i) => (
+            <li key={i} className="flex items-center gap-2 text-xs px-2 py-1.5 rounded bg-[var(--bg-elevated)]">
+              {block.ok ? (
+                <>
+                  <span className="flex-1 min-w-0 truncate text-[var(--text)]">{previewOf(block.entry)}</span>
+                  <Btn
+                    onClick={() => { if (!save.isPending) save.mutate(block.entry) }}
+                    aria-disabled={save.isPending}
+                    aria-label={`${t('historyTab.save_picks_button')}: ${previewOf(block.entry)}`}
+                  >
+                    <Save size={12} /> {t('historyTab.save_picks_button')}
+                  </Btn>
+                </>
+              ) : (
+                <span className="flex-1 text-[var(--muted)]">{pickErrorText(block.error)}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <Btn onClick={check} aria-disabled={!text.trim()}>
+        <Search size={14} /> {t('historyTab.check_picks_button')}
       </Btn>
     </section>
   )

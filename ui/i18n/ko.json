@@ -27,14 +27,17 @@
     "mark_skipped": "건너뜀으로 표시",
     "change_feedback": "평가 변경",
     "save_picks_title": "채팅의 추천 저장",
-    "save_picks_help": "어드바이저의 답변(또는 personal-shopper 블록만)을 복사해 여기에 붙여 넣으세요.",
+    "save_picks_help": "어드바이저의 답변(또는 personal-shopper 블록만)을 복사해 여기에 붙여 넣고 '확인'을 누르세요. 블록마다 한 줄로 보이며, 원하는 것을 저장하세요.",
     "save_picks_label": "어드바이저 답변",
     "save_picks_button": "기록에 저장",
     "save_picks_saved": "기록에 저장했습니다.",
     "save_picks_failed": "저장하지 못했습니다({{code}}).",
     "pick_error_no_block": "personal-shopper 블록을 찾지 못했습니다. 답변 끝에 붙여 달라고 어드바이저에게 요청하세요.",
     "pick_error_too_large": "텍스트가 너무 커서 저장할 수 없습니다.",
-    "pick_error_invalid": "블록을 읽을 수 없습니다({{code}})."
+    "pick_error_invalid": "블록을 읽을 수 없습니다({{code}}).",
+    "check_picks_button": "확인",
+    "pick_preview": "“{{problem}}” — 상품: {{count}}",
+    "several_blocks_note": "이 텍스트에는 블록이 {{count}}개 있습니다. 어드바이저가 읽은 스토어 페이지에도 들어 있을 수 있으니 어드바이저 자신의 블록만 저장하세요."
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",

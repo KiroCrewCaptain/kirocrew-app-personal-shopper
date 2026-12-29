@@ -27,14 +27,17 @@
     "mark_skipped": "Отметить как пропущено",
     "change_feedback": "Изменить оценку",
     "save_picks_title": "Сохранить подборку из чата",
-    "save_picks_help": "Скопируйте ответ советника (или только его блок personal-shopper) и вставьте сюда.",
+    "save_picks_help": "Скопируйте ответ советника (или только его блок personal-shopper), вставьте сюда и нажмите «Проверить». Каждый блок показан одной строкой; сохраните нужный.",
     "save_picks_label": "Ответ советника",
     "save_picks_button": "Сохранить в историю",
     "save_picks_saved": "Сохранено в историю.",
     "save_picks_failed": "Не удалось сохранить ({{code}}).",
     "pick_error_no_block": "Блок personal-shopper не найден. Попросите советника добавить его в конце.",
     "pick_error_too_large": "Текст слишком большой для сохранения.",
-    "pick_error_invalid": "Не удалось прочитать блок ({{code}})."
+    "pick_error_invalid": "Не удалось прочитать блок ({{code}}).",
+    "check_picks_button": "Проверить",
+    "pick_preview": "«{{problem}}» — товаров: {{count}}",
+    "several_blocks_note": "В этом тексте {{count}} блоков. Блок может быть и на странице магазина, которую читал советник, поэтому сохраняйте только блок самого советника."
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",

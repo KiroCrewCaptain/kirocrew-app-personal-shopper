@@ -27,14 +27,17 @@
     "mark_skipped": "Marquer comme ignoré",
     "change_feedback": "Modifier l'avis",
     "save_picks_title": "Enregistrer les suggestions d'un chat",
-    "save_picks_help": "Copiez la réponse du conseiller (ou seulement son bloc personal-shopper) et collez-la ici.",
+    "save_picks_help": "Copiez la réponse du conseiller (ou seulement son bloc personal-shopper), collez-la ici et choisissez Vérifier. Chaque bloc s'affiche sur une ligne ; enregistrez celui que vous voulez.",
     "save_picks_label": "Réponse du conseiller",
     "save_picks_button": "Enregistrer dans l'historique",
     "save_picks_saved": "Enregistré dans l'historique.",
     "save_picks_failed": "Échec de l'enregistrement ({{code}}).",
     "pick_error_no_block": "Aucun bloc personal-shopper trouvé. Demandez au conseiller d'en mettre un à la fin.",
     "pick_error_too_large": "Ce texte est trop long pour être enregistré.",
-    "pick_error_invalid": "Impossible de lire le bloc ({{code}})."
+    "pick_error_invalid": "Impossible de lire le bloc ({{code}}).",
+    "check_picks_button": "Vérifier",
+    "pick_preview": "« {{problem}} » — produits : {{count}}",
+    "several_blocks_note": "Ce texte contient {{count}} blocs. Une page de boutique lue par le conseiller peut aussi en contenir un : n'enregistrez que celui du conseiller."
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",

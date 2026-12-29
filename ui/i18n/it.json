@@ -27,14 +27,17 @@
     "mark_skipped": "Segna come ignorato",
     "change_feedback": "Cambia la valutazione",
     "save_picks_title": "Salva i consigli di una chat",
-    "save_picks_help": "Copia la risposta del consulente (o solo il suo blocco personal-shopper) e incollala qui.",
+    "save_picks_help": "Copia la risposta del consulente (o solo il suo blocco personal-shopper), incollala qui e scegli Controlla. Ogni blocco appare su una riga; salva quello che vuoi.",
     "save_picks_label": "Risposta del consulente",
     "save_picks_button": "Salva nella cronologia",
     "save_picks_saved": "Salvato nella cronologia.",
     "save_picks_failed": "Impossibile salvare ({{code}}).",
     "pick_error_no_block": "Nessun blocco personal-shopper trovato. Chiedi al consulente di terminare con uno.",
     "pick_error_too_large": "Il testo è troppo grande per essere salvato.",
-    "pick_error_invalid": "Impossibile leggere il blocco ({{code}})."
+    "pick_error_invalid": "Impossibile leggere il blocco ({{code}}).",
+    "check_picks_button": "Controlla",
+    "pick_preview": "«{{problem}}» — prodotti: {{count}}",
+    "several_blocks_note": "Questo testo contiene {{count}} blocchi. Anche una pagina di negozio letta dal consulente può contenerne uno, quindi salva solo quello del consulente."
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",

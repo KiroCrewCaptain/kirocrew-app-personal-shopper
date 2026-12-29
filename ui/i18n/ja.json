@@ -27,14 +27,17 @@
     "mark_skipped": "スキップにする",
     "change_feedback": "評価を変更",
     "save_picks_title": "チャットのおすすめを保存",
-    "save_picks_help": "アドバイザーの返信（または personal-shopper ブロックだけ）をコピーしてここに貼り付けてください。",
+    "save_picks_help": "アドバイザーの返信（または personal-shopper ブロックだけ）をコピーしてここに貼り付け、「確認」を選んでください。各ブロックが1行で表示されるので、保存したいものを選びます。",
     "save_picks_label": "アドバイザーの返信",
     "save_picks_button": "履歴に保存",
     "save_picks_saved": "履歴に保存しました。",
     "save_picks_failed": "保存できませんでした（{{code}}）。",
     "pick_error_no_block": "personal-shopper ブロックが見つかりません。返信の最後に付けるようアドバイザーに頼んでください。",
     "pick_error_too_large": "テキストが大きすぎて保存できません。",
-    "pick_error_invalid": "ブロックを読み取れませんでした（{{code}}）。"
+    "pick_error_invalid": "ブロックを読み取れませんでした（{{code}}）。",
+    "check_picks_button": "確認",
+    "pick_preview": "「{{problem}}」— 商品: {{count}}",
+    "several_blocks_note": "このテキストには {{count}} 個のブロックがあります。アドバイザーが読んだストアのページにも含まれることがあるので、アドバイザー自身のものだけを保存してください。"
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",

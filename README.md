@@ -154,7 +154,9 @@ so the next chat you start from the page brings them along.
    and choose **Save to History**. Then mark each product **Liked**,
    **Purchased** or **Skipped**; the next chat you start brings those marks.
 
-![The Sites tab: three saved stores (Trailhead Outfitters, Maple & Pine Home, Northwind Books) under a note that the advisor cannot read this list, with How research works and Privacy notes](docs/media/sites-light.png)
+![The Sites tab as of version 0.1.3: three saved stores (Trailhead Outfitters, Maple & Pine Home, Northwind Books) under that version's note that the advisor cannot read this list, with How research works and Privacy notes](docs/media/sites-light.png)
+
+<sub>Pictures and the walkthrough on this page were captured from version 0.1.3. They do not show the ask box above the tabs, the **Save picks from a chat** panel, or the new notes under Preferences and Sites, which now say the list goes into the chat message you send.</sub>
 
 **About the History tab.** History lists past advice and lets you mark each
 suggested product **Liked**, **Purchased** or **Skipped**. It fills when you save
@@ -172,6 +174,11 @@ shows it with example data.
   it). Nothing on the Preferences, Sites or History tabs is sent anywhere until
   you send a chat message that includes it: **Start advisor conversation** puts
   a copy in the message box, and it leaves only when you press send.
+- **Once sent, it is part of the chat.** Like anything else you write in a chat,
+  Kiro Crew's memory may keep facts from that message (the advisor chat keeps
+  memory on). Deleting a preference, store or History row in the app later does
+  not remove what memory kept: forget it on Kiro Crew's Memory page, or start
+  the chat with the lines you do not want sent removed from the message box.
 - **Your chats** with the advisor are ordinary Kiro Crew chats, saved with your
   other chats. Kiro Crew's memory may remind the advisor of things you told it in
   earlier chats. It is told to say when a fact came from memory.

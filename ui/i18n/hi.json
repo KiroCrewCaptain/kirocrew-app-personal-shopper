@@ -27,14 +27,17 @@
     "mark_skipped": "छोड़ा के तौर पर चिह्नित करो",
     "change_feedback": "राय बदलो",
     "save_picks_title": "चैट की सिफ़ारिशें सहेजो",
-    "save_picks_help": "सलाहकार का जवाब (या सिर्फ़ उसका personal-shopper ब्लॉक) कॉपी करके यहाँ चिपकाओ।",
+    "save_picks_help": "सलाहकार का जवाब (या सिर्फ़ उसका personal-shopper ब्लॉक) कॉपी करके यहाँ चिपकाओ और जाँचो चुनो। हर ब्लॉक एक पंक्ति में दिखता है; जो चाहिए वही सहेजो।",
     "save_picks_label": "सलाहकार का जवाब",
     "save_picks_button": "इतिहास में सहेजो",
     "save_picks_saved": "इतिहास में सहेजा गया।",
     "save_picks_failed": "सहेजा नहीं जा सका ({{code}})।",
     "pick_error_no_block": "कोई personal-shopper ब्लॉक नहीं मिला। सलाहकार से कहो कि जवाब के अंत में एक जोड़े।",
     "pick_error_too_large": "यह पाठ सहेजने के लिए बहुत बड़ा है।",
-    "pick_error_invalid": "ब्लॉक पढ़ा नहीं जा सका ({{code}})।"
+    "pick_error_invalid": "ब्लॉक पढ़ा नहीं जा सका ({{code}})।",
+    "check_picks_button": "जाँचो",
+    "pick_preview": "“{{problem}}” — उत्पाद: {{count}}",
+    "several_blocks_note": "इस पाठ में {{count}} ब्लॉक हैं। सलाहकार ने जो स्टोर पेज पढ़ा, उसमें भी एक हो सकता है, इसलिए सिर्फ़ सलाहकार का अपना ब्लॉक सहेजो।"
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",

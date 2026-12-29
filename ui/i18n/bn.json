@@ -27,14 +27,17 @@
     "mark_skipped": "বাদ দেওয়া হিসেবে চিহ্নিত করো",
     "change_feedback": "মত বদলাও",
     "save_picks_title": "চ্যাটের সুপারিশ সংরক্ষণ করুন",
-    "save_picks_help": "পরামর্শদাতার উত্তর (বা শুধু তার personal-shopper ব্লক) কপি করে এখানে পেস্ট করুন।",
+    "save_picks_help": "পরামর্শদাতার উত্তর (বা শুধু তার personal-shopper ব্লক) কপি করে এখানে পেস্ট করুন, তারপর যাচাই বেছে নিন। প্রতিটি ব্লক এক লাইনে দেখায়; যেটি চান সেটি সংরক্ষণ করুন।",
     "save_picks_label": "পরামর্শদাতার উত্তর",
     "save_picks_button": "ইতিহাসে সংরক্ষণ করুন",
     "save_picks_saved": "ইতিহাসে সংরক্ষিত হয়েছে।",
     "save_picks_failed": "সংরক্ষণ করা যায়নি ({{code}})।",
     "pick_error_no_block": "কোনো personal-shopper ব্লক পাওয়া যায়নি। পরামর্শদাতাকে শেষে একটি দিতে বলুন।",
     "pick_error_too_large": "লেখাটি সংরক্ষণের জন্য খুব বড়।",
-    "pick_error_invalid": "ব্লকটি পড়া যায়নি ({{code}})।"
+    "pick_error_invalid": "ব্লকটি পড়া যায়নি ({{code}})।",
+    "check_picks_button": "যাচাই",
+    "pick_preview": "“{{problem}}” — পণ্য: {{count}}",
+    "several_blocks_note": "এই লেখায় {{count}}টি ব্লক আছে। পরামর্শদাতা যে স্টোর পেজ পড়েছে তাতেও একটি থাকতে পারে, তাই শুধু পরামর্শদাতার নিজেরটি সংরক্ষণ করুন।"
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",
