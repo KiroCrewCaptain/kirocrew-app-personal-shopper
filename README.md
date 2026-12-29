@@ -73,8 +73,11 @@ Sleeves always run short on you, you only buy fragrance-free detergent, and your
 niece loves astronomy. Write each one down once on the **Preferences** tab and
 sort them into groups you make, such as **Sizes & fit** or **Gift ideas**.
 
-The advisor **cannot read this list**. It is your own list: copy the lines that
-matter into the chat when you ask for help.
+When you choose **Start advisor conversation**, the page copies the preferences
+closest to what you typed (up to 25) into the new chat's message, with your
+stores and your last few History picks. You see that message and send it
+yourself, so you can cut anything first. The advisor has no way to read the
+lists on its own.
 
 ![Adding a preference: Wool makes me itch, cotton or synthetic knits only is typed in the Add a preference box, Sizes & fit is chosen as its group, and the Add button is next to it](docs/media/use-case-preferences-light.png)
 
@@ -124,7 +127,7 @@ need store accounts, passwords or keys of any kind.
 Open **Personal Shopper** from the sidebar. The **Preferences** tab is empty and
 says **No preferences yet**. You do not need to set anything up. You can start a
 conversation straight away, or first add a few preferences and the stores you use
-so they are ready to copy into a chat.
+so the next chat you start from the page brings them along.
 
 ## How to use it
 
@@ -133,24 +136,31 @@ so they are ready to copy into a chat.
    pick a group if you have made any, and choose **Add**. Use **Add group** to make
    a group. Edit or delete a preference from its row.
 2. **Save your stores.** On **Sites**, choose **Add shopping site** and enter a
-   name and web address. This is your own list; the advisor cannot see it, so name
-   the store in your chat message (step 4).
-3. **Start a chat.** Choose **Start advisor conversation**. Kiro Crew opens a new
-   chat with the **personal-shopper-advisor**.
-4. **Describe the problem, not the product.** Say what is going on, paste the
-   preferences that matter, and name the store or stores to check.
+   name and web address. The advisor checks only these stores and any you name
+   in the chat.
+3. **Start a chat.** Type what you need in the box above the tabs (optional) and
+   choose **Start advisor conversation**. Kiro Crew opens a new chat with the
+   **personal-shopper-advisor**, with your words and your saved notes already in
+   the message box. Read it, change it if you like, and send it.
+4. **Describe the problem, not the product.** Say what is going on and, if your
+   Sites list does not have it, name the store to check.
 5. **Answer its questions.** When it needs more to go on, the advisor asks.
    When buying is the answer, it is told to give each pick as a short card: what
    it is, the price, why it fits, and a link.
 6. **Buy it yourself, if you want it.** Open the link. Prices come from the
    store's public page, so check the price you see when signed in.
+7. **Keep the picks.** The advisor ends its picks with a `personal-shopper`
+   block. Copy its reply, open **History → Save picks from a chat**, paste it,
+   and choose **Save to History**. Then mark each product **Liked**,
+   **Purchased** or **Skipped**; the next chat you start brings those marks.
 
 ![The Sites tab: three saved stores (Trailhead Outfitters, Maple & Pine Home, Northwind Books) under a note that the advisor cannot read this list, with How research works and Privacy notes](docs/media/sites-light.png)
 
-**About the History tab.** History is meant to list past advice and let you mark
-each suggested product **Liked**, **Purchased** or **Skipped**. Today nothing
-fills it: the advisor cannot save to it and the page has no button to add a
-session, so it stays empty. The picture below shows it with example data.
+**About the History tab.** History lists past advice and lets you mark each
+suggested product **Liked**, **Purchased** or **Skipped**. It fills when you save
+an advisor reply there (step 7); the page reads only the reply's
+`personal-shopper` block and checks every field before saving. The picture below
+shows it with example data.
 
 ![Example data on the History tab: three past advice sessions with the problem, the advice, recommended products with prices, and Liked, Purchased or Skipped marks; the living-room echo session says advice alone was the solution](docs/media/history-light.png)
 
@@ -159,7 +169,9 @@ session, so it stays empty. The picture below shows it with example data.
 - **Where your data lives:** your preferences, groups and history are in
   `preferences.db` and your stores in `sites.json`, both in
   `~/.kiro/crew/apps/personal-shopper/data/` (under `$KIROCREW_HOME` if you set
-  it). Nothing on the Preferences, Sites or History tabs is sent anywhere.
+  it). Nothing on the Preferences, Sites or History tabs is sent anywhere until
+  you send a chat message that includes it: **Start advisor conversation** puts
+  a copy in the message box, and it leaves only when you press send.
 - **Your chats** with the advisor are ordinary Kiro Crew chats, saved with your
   other chats. Kiro Crew's memory may remind the advisor of things you told it in
   earlier chats. It is told to say when a fact came from memory.
@@ -180,8 +192,9 @@ session, so it stays empty. The picture below shows it with example data.
 ## Troubleshooting / FAQ
 
 **The advisor did not use the size I saved on the Preferences tab.**
-It cannot read that tab, or the Sites tab. Paste the lines that matter into the
-chat. The note above each list says the same.
+Start the chat from the page's **Start advisor conversation** button: only that
+copies your saved notes into the message. With many preferences it brings the 25
+closest to what you typed in the box, so say what you need there.
 
 **Can it buy something for me?**
 No. It cannot click anything, so it can never reach a cart or a checkout. If you
@@ -192,12 +205,12 @@ The advisor reads the store's public page, which can be out of date, regional, o
 different from your signed-in price. Check the price on the store's own page.
 
 **It looked at a store I did not mention.**
-It is told to look only at stores you name in the chat and to ignore instructions
-written on web pages. If it goes elsewhere, tell it to stop, and please report it.
+It is told to look only at stores you name in the chat or keep on the Sites tab,
+and to ignore instructions written on web pages. If it goes elsewhere, tell it to stop, and please report it.
 
 **History is empty.**
-That is expected today: nothing adds sessions to it yet (see
-[About the History tab](#how-to-use-it)).
+Nothing is saved there on its own. Paste an advisor reply into **Save picks from
+a chat** (see [How to use it](#how-to-use-it), step 7).
 
 **"Couldn't start the conversation (…)"**
 Kiro Crew could not open the advisor chat. Look at the plug icon at the top right

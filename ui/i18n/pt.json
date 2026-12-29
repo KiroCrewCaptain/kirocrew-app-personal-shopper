@@ -1,15 +1,15 @@
 {
   "manifest": {
-    "description": "Um consultor pessoal que pesquisa lojas reais e ajuda a resolver problemas que podem não terminar em uma compra. A aba Preferências é a sua lista de referência — cole no chat o que importa. Ele nunca compra nada: você compra.",
+    "description": "Um consultor pessoal que pesquisa lojas reais e ajuda a resolver problemas que podem não terminar em uma compra. Comece o chat pelo app e ele leva suas preferências, lojas e recomendações recentes salvas, para você conferir antes de enviar. Ele nunca compra nada: você compra.",
     "display_name": "Personal Shopper",
     "highlight_1": "Diagnostica o problema antes de recomendar algo — às vezes a resposta não é uma compra",
-    "highlight_2": "Cole no chat as preferências que importam — o consultor lê suas mensagens, não a aba Preferências",
+    "highlight_2": "Um chat iniciado pelo app leva as preferências mais próximas do seu pedido, suas lojas e recomendações recentes — você as vê antes de enviar",
     "highlight_3": "Pesquisa apenas as lojas que você indicar, e avisa que os preços vêm de páginas públicas, não da sua conta",
     "highlight_4": "Ele não tem como chegar ao carrinho ou ao checkout",
     "highlight_5": "Organize suas preferências salvas em grupos na aba Preferências",
     "page_label": "Personal Shopper",
     "use_case_1": "Pesquise produtos nas lojas públicas indicadas, mantendo decisão, carrinho, conta e checkout sob seu controle.",
-    "configuration_1": "Não são necessárias credenciais das lojas; salve opcionalmente Preferences e Sites para sua referência e cole na conversa com o consultor as restrições e os nomes de lojas relevantes."
+    "configuration_1": "Não são necessárias credenciais de lojas. Salve Preferências e Sites no app; Falar com o consultor copia os relevantes para a mensagem do chat, e você pode editá-los antes de enviar."
   },
   "historyTab": {
     "liked": "Curti",
@@ -25,18 +25,29 @@
     "mark_liked": "Marcar como curti",
     "mark_purchased": "Marcar como comprado",
     "mark_skipped": "Marcar como ignorado",
-    "change_feedback": "Alterar a avaliação"
+    "change_feedback": "Alterar a avaliação",
+    "save_picks_title": "Salvar recomendações de um chat",
+    "save_picks_help": "Copie a resposta do consultor (ou só o bloco personal-shopper) e cole aqui.",
+    "save_picks_label": "Resposta do consultor",
+    "save_picks_button": "Salvar no histórico",
+    "save_picks_saved": "Salvo no histórico.",
+    "save_picks_failed": "Não foi possível salvar ({{code}}).",
+    "pick_error_no_block": "Nenhum bloco personal-shopper encontrado. Peça ao consultor para terminar com um.",
+    "pick_error_too_large": "O texto é grande demais para salvar.",
+    "pick_error_invalid": "Não foi possível ler o bloco ({{code}})."
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",
     "say_something_like_help_me_find_running_shoes_or": "Diga algo como “me ajuda a achar um tênis de corrida” ou “o aniversário da minha filha está chegando”",
-    "start_a_conversation_with_your_personal_advisor": "Comece uma conversa com seu consultor pessoal em qualquer sessão de chat.",
+    "start_with_saved_notes": "Suas preferências, lojas e recomendações recentes salvas vão na mensagem. Você as vê antes de enviar.",
     "start_advisor_conversation": "Falar com o consultor",
     "start_conversation_failed": "Não foi possível iniciar a conversa ({{code}})",
     "your_life_problem_advisor_solves_first_shops_sec": "Seu consultor para problemas do dia a dia — resolve primeiro, compra depois",
     "tab_preferences": "Preferências",
     "tab_history": "Histórico",
-    "tab_sites": "Sites"
+    "tab_sites": "Sites",
+    "ask_label": "Com o que você precisa de ajuda?",
+    "preparing": "Preparando…"
   },
   "preferencesTab": {
     "add": "Adicionar",
@@ -60,7 +71,7 @@
     "edit_named_preference": "Editar a preferência “{{text}}”",
     "delete_named_preference": "Excluir a preferência “{{text}}”",
     "add_your_first_preference": "Adicione uma acima.",
-    "the_advisor_cannot_read_this_list_paste_what_ma": "O consultor não consegue ler esta lista. Cole no chat o que importa quando perguntar."
+    "shared_when_you_start_note": "Falar com o consultor copia para a mensagem do chat as preferências mais próximas do seu pedido. Você pode conferir ou editar antes de enviar."
   },
   "sitesTab": {
     "add_shopping_site": "Adicionar loja",
@@ -72,11 +83,11 @@
     "no_sites_configured": "Nenhum site configurado",
     "privacy": "Privacidade",
     "remove_site": "Remover site",
-    "shopping_sources_the_advisor_can_browse_login_en": "O consultor não consegue ler esta lista. Cite uma loja no chat e ele pesquisará aquela — esta é a sua lista de referência.",
+    "shared_when_you_start_note": "Falar com o consultor lista estas lojas na mensagem do chat. O consultor só pesquisa as lojas listadas ali ou citadas no chat.",
     "site_name_e_g_example_store": "Nome do site (ex.: Example Store)",
     "site_name_label": "Nome do site",
     "site_url_label": "URL do site",
-    "the_advisor_only_visits_sites_you_ve_enabled_her": "Nada disso sai da sua máquina.",
+    "privacy_note": "Esta lista fica no seu computador até você enviar um chat que a inclua.",
     "the_advisor_opens_sites_in_the_browser_panel_dur": "O consultor lê apenas páginas públicas. Ele não consegue entrar na sua conta nem usar sua sessão, então preços e estoque vêm da página pública.",
     "url_e_g_store_example_com": "URL (ex.: store.example.com)",
     "remove_named_site": "Remover {{name}}",

@@ -1,15 +1,15 @@
 {
   "manifest": {
-    "description": "Ein persönlicher Berater, der echte Shops recherchiert und Probleme löst, die nicht zwangsläufig in einem Kauf enden. Der Tab Vorlieben ist Ihre eigene Referenzliste – schreiben Sie das Wichtige in den Chat. Er kauft nie etwas – das tun Sie.",
+    "description": "Ein persönlicher Berater, der echte Shops recherchiert und Probleme löst, die nicht zwangsläufig in einem Kauf enden. Starten Sie den Chat in der App, und er bringt Ihre gespeicherten Vorlieben, Shops und letzten Empfehlungen mit – Sie prüfen sie vor dem Senden. Er kauft nie etwas – das tun Sie.",
     "display_name": "Personal Shopper",
     "highlight_1": "Analysiert das Problem, bevor er etwas empfiehlt – manchmal ist die Antwort gar kein Kauf",
-    "highlight_2": "Schreiben Sie die wichtigen Vorlieben in den Chat – der Berater liest Ihre Nachrichten, nicht den Tab Vorlieben",
+    "highlight_2": "Ein Chat aus der App bringt die Vorlieben, die am besten zu Ihrer Frage passen, Ihre Shops und letzten Empfehlungen mit – Sie sehen sie vor dem Senden",
     "highlight_3": "Recherchiert nur die Shops, die Sie nennen, und weist darauf hin, dass Preise von öffentlichen Seiten kommen und nicht aus Ihrem Konto",
     "highlight_4": "Er kann Warenkorb und Kasse gar nicht erreichen",
     "highlight_5": "Ordnen Sie Ihre gespeicherten Vorlieben im Tab Vorlieben in Gruppen",
     "page_label": "Personal Shopper",
     "use_case_1": "Recherchiere Produkte in benannten öffentlichen Shops und behalte Entscheidung, Warenkorb, Konto und Bezahlvorgang selbst unter Kontrolle.",
-    "configuration_1": "Shop-Zugangsdaten sind nicht nötig; speichere optional Preferences und Sites als eigene Referenz und füge dann die relevanten Anforderungen und Shopnamen in die Berater-Unterhaltung ein."
+    "configuration_1": "Keine Shop-Zugangsdaten nötig. Speichern Sie Vorlieben und Seiten in der App; „Beratungsgespräch starten“ übernimmt die passenden in die Chatnachricht, und Sie können sie vor dem Senden ändern."
   },
   "historyTab": {
     "liked": "Gefällt mir",
@@ -25,18 +25,29 @@
     "mark_liked": "Als „gefällt mir“ markieren",
     "mark_purchased": "Als gekauft markieren",
     "mark_skipped": "Als übersprungen markieren",
-    "change_feedback": "Bewertung ändern"
+    "change_feedback": "Bewertung ändern",
+    "save_picks_title": "Empfehlungen aus einem Chat speichern",
+    "save_picks_help": "Kopieren Sie die Antwort des Beraters (oder nur den personal-shopper-Block) und fügen Sie sie hier ein.",
+    "save_picks_label": "Antwort des Beraters",
+    "save_picks_button": "Im Verlauf speichern",
+    "save_picks_saved": "Im Verlauf gespeichert.",
+    "save_picks_failed": "Speichern fehlgeschlagen ({{code}}).",
+    "pick_error_no_block": "Kein personal-shopper-Block gefunden. Bitten Sie den Berater, mit einem zu enden.",
+    "pick_error_too_large": "Der Text ist zu groß zum Speichern.",
+    "pick_error_invalid": "Der Block konnte nicht gelesen werden ({{code}})."
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",
     "say_something_like_help_me_find_running_shoes_or": "Sag etwas wie „hilf mir, Laufschuhe zu finden“ oder „meine Tochter hat bald Geburtstag“",
-    "start_a_conversation_with_your_personal_advisor": "Starte in jeder Chat-Sitzung ein Gespräch mit deinem persönlichen Berater.",
+    "start_with_saved_notes": "Ihre gespeicherten Vorlieben, Shops und letzten Empfehlungen kommen in die Nachricht. Sie sehen sie vor dem Senden.",
     "start_advisor_conversation": "Beratungsgespräch starten",
     "start_conversation_failed": "Gespräch konnte nicht gestartet werden ({{code}})",
     "your_life_problem_advisor_solves_first_shops_sec": "Dein Berater für Alltagsprobleme — löst zuerst, kauft später",
     "tab_preferences": "Vorlieben",
     "tab_history": "Verlauf",
-    "tab_sites": "Seiten"
+    "tab_sites": "Seiten",
+    "ask_label": "Wobei brauchen Sie Hilfe?",
+    "preparing": "Wird vorbereitet…"
   },
   "preferencesTab": {
     "add": "Hinzufügen",
@@ -60,7 +71,7 @@
     "edit_named_preference": "Vorliebe „{{text}}“ bearbeiten",
     "delete_named_preference": "Vorliebe „{{text}}“ löschen",
     "add_your_first_preference": "Füge oben eine hinzu.",
-    "the_advisor_cannot_read_this_list_paste_what_ma": "Der Berater kann diese Liste nicht lesen. Schreiben Sie das Wichtige in den Chat, wenn Sie fragen."
+    "shared_when_you_start_note": "„Beratungsgespräch starten“ übernimmt die Vorlieben, die am besten zu Ihrer Frage passen, in die Chatnachricht. Sie können sie vor dem Senden prüfen oder ändern."
   },
   "sitesTab": {
     "add_shopping_site": "Shopping-Seite hinzufügen",
@@ -72,11 +83,11 @@
     "no_sites_configured": "Keine Seiten eingerichtet",
     "privacy": "Datenschutz",
     "remove_site": "Seite entfernen",
-    "shopping_sources_the_advisor_can_browse_login_en": "Der Berater kann diese Liste nicht lesen. Nennen Sie einen Shop im Chat, dann recherchiert er genau diesen – dies ist Ihre eigene Referenzliste.",
+    "shared_when_you_start_note": "„Beratungsgespräch starten“ listet diese Shops in der Chatnachricht auf. Der Berater recherchiert nur Shops, die dort stehen oder die Sie im Chat nennen.",
     "site_name_e_g_example_store": "Seitenname (z. B. Example Store)",
     "site_name_label": "Name der Website",
     "site_url_label": "URL der Website",
-    "the_advisor_only_visits_sites_you_ve_enabled_her": "Nichts hiervon verlässt Ihren Rechner.",
+    "privacy_note": "Diese Liste bleibt auf Ihrem Rechner, bis Sie einen Chat senden, der sie enthält.",
     "the_advisor_opens_sites_in_the_browser_panel_dur": "Der Berater liest nur öffentliche Shop-Seiten. Er kann sich nicht anmelden und Ihre Sitzung nicht nutzen, daher stammen Preise und Verfügbarkeit von der öffentlichen Seite.",
     "url_e_g_store_example_com": "URL (z. B. store.example.com)",
     "remove_named_site": "{{name}} entfernen",

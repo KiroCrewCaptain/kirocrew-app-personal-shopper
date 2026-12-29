@@ -1,15 +1,15 @@
 {
   "manifest": {
-    "description": "A personal advisor that researches real stores and helps solve problems that may or may not end in a purchase. The Preferences tab is your own reference list — paste what matters into chat. It never buys anything — you do.",
+    "description": "A personal advisor that researches real stores and helps solve problems that may or may not end in a purchase. Start a chat from the app and it brings your saved preferences, stores and recent picks along, for you to check before you send. It never buys anything — you do.",
     "display_name": "Personal Shopper",
     "highlight_1": "Diagnoses the problem before recommending anything — sometimes the answer is not a purchase at all",
-    "highlight_2": "Paste the preferences that matter into chat — the advisor reads your messages, not the Preferences tab",
+    "highlight_2": "Starting a chat from the app brings the preferences closest to your ask, your stores and recent picks — you see them before you send",
     "highlight_3": "Researches only the stores you name, and flags that prices come from public pages, not your signed-in account",
     "highlight_4": "It has no way to reach a cart or a checkout",
     "highlight_5": "Organize your saved preferences into groups in the Preferences tab",
     "page_label": "Personal Shopper",
     "use_case_1": "Research products from named public stores while keeping the decision, cart, account, and checkout under your control.",
-    "configuration_1": "No store credentials are needed; save optional Preferences and Sites for your own reference, then paste the relevant constraints and store names into the advisor conversation."
+    "configuration_1": "No store credentials are needed. Save Preferences and Sites in the app; Start advisor conversation copies the relevant ones into the chat message, and you can edit them before you send."
   },
   "historyTab": {
     "liked": "Liked",
@@ -25,18 +25,29 @@
     "mark_liked": "Mark as liked",
     "mark_purchased": "Mark as purchased",
     "mark_skipped": "Mark as skipped",
-    "change_feedback": "Change feedback"
+    "change_feedback": "Change feedback",
+    "save_picks_title": "Save picks from a chat",
+    "save_picks_help": "Copy the advisor's reply (or just its personal-shopper block) and paste it here.",
+    "save_picks_label": "Advisor reply",
+    "save_picks_button": "Save to History",
+    "save_picks_saved": "Saved to History.",
+    "save_picks_failed": "Could not save ({{code}}).",
+    "pick_error_no_block": "No personal-shopper block found. Ask the advisor to end with one.",
+    "pick_error_too_large": "That text is too large to save.",
+    "pick_error_invalid": "The block could not be read ({{code}})."
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",
     "say_something_like_help_me_find_running_shoes_or": "Say something like \"help me find running shoes\" or \"my daughter's birthday is coming up\"",
-    "start_a_conversation_with_your_personal_advisor": "Start a conversation with your personal advisor in any chat session.",
+    "start_with_saved_notes": "Your saved preferences, stores and recent picks go into the message. You see them before you send.",
     "start_advisor_conversation": "Start advisor conversation",
     "start_conversation_failed": "Couldn't start the conversation ({{code}})",
     "your_life_problem_advisor_solves_first_shops_sec": "Your life-problem advisor — solves first, shops second",
     "tab_preferences": "Preferences",
     "tab_history": "History",
-    "tab_sites": "Sites"
+    "tab_sites": "Sites",
+    "ask_label": "What do you need help with?",
+    "preparing": "Preparing…"
   },
   "preferencesTab": {
     "add": "Add",
@@ -60,7 +71,7 @@
     "edit_named_preference": "Edit preference “{{text}}”",
     "delete_named_preference": "Delete preference “{{text}}”",
     "add_your_first_preference": "Add one above, or import them later.",
-    "the_advisor_cannot_read_this_list_paste_what_ma": "The advisor cannot read this list. Paste what matters into the chat when you ask."
+    "shared_when_you_start_note": "Start advisor conversation copies the preferences closest to your ask into the chat message. You can check or edit them before you send."
   },
   "sitesTab": {
     "add_shopping_site": "Add shopping site",
@@ -72,11 +83,11 @@
     "no_sites_configured": "No sites configured",
     "privacy": "Privacy",
     "remove_site": "Remove site",
-    "shopping_sources_the_advisor_can_browse_login_en": "The advisor cannot read this list. Name a store in chat and it will research that one — this is your own reference list.",
+    "shared_when_you_start_note": "Start advisor conversation lists these stores in the chat message. The advisor researches only stores listed there or named in chat.",
     "site_name_e_g_example_store": "Site name (e.g. Example Store)",
     "site_name_label": "Site name",
     "site_url_label": "Site URL",
-    "the_advisor_only_visits_sites_you_ve_enabled_her": "Nothing here leaves your machine.",
+    "privacy_note": "This list stays on your machine until you send a chat that includes it.",
     "the_advisor_opens_sites_in_the_browser_panel_dur": "The advisor reads public store pages only. It cannot sign in to a store or use your session, so prices and stock come from the public page.",
     "url_e_g_store_example_com": "URL (e.g. store.example.com)",
     "remove_named_site": "Remove {{name}}",

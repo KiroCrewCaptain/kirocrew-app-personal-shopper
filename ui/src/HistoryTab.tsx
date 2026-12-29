@@ -4,13 +4,18 @@
  * Shows a timeline of conversations: problem → advice → products → feedback.
  * Search uses the RAG endpoint to find relevant past sessions.
  * Users can update feedback (liked/purchased/skipped) on products.
+ *
+ * Rows are written by "Save picks from a chat": the person pastes the advisor's
+ * reply, the page reads its `personal-shopper` block (`pickBlock.ts`) and posts
+ * it to `POST /history`. The page cannot read the chat itself.
  */
 
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Clock, Lightbulb, Search, ShoppingCart, SkipForward, ThumbsUp } from 'lucide-react'
-import { EmptyState, ErrorNotice, Input } from '@kirocrew/app-sdk/ui'
+import { Clock, Lightbulb, Save, Search, ShoppingCart, SkipForward, ThumbsUp } from 'lucide-react'
+import { Btn, EmptyState, ErrorNotice, Input } from '@kirocrew/app-sdk/ui'
 import { useShopApi, type ShopApi } from './api'
+import { MAX_PASTE_CHARS, parsePickBlock, type PickEntry, type PickError } from './pickBlock'
 import { fmtCurrency } from './hostSdk'
 import { t } from './i18n'
 
@@ -30,6 +35,10 @@ interface HistorySession {
 
 async function fetchHistory(shopApi: ShopApi, limit = 20): Promise<{ sessions: HistorySession[] }> {
   return shopApi.get(`/history?limit=${limit}`)
+}
+
+async function addHistory(shopApi: ShopApi, entry: PickEntry): Promise<void> {
+  await shopApi.post('/history', entry)
 }
 
 async function updateFeedback(shopApi: ShopApi, historyId: string, product: string, feedback: string): Promise<void> {
@@ -72,6 +81,8 @@ export function HistoryTab() {
 
   return (
     <div className="space-y-3">
+      <SavePicks />
+
       {/* Search */}
       <div className="relative">
         <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
@@ -117,6 +128,67 @@ export function HistoryTab() {
         />
       ))}
     </div>
+  )
+}
+
+// ── Save picks ──
+
+function pickErrorText(error: PickError): string {
+  if (error === 'no_block') return t('historyTab.pick_error_no_block')
+  if (error === 'too_large') return t('historyTab.pick_error_too_large')
+  return t('historyTab.pick_error_invalid', { code: error })
+}
+
+function SavePicks() {
+  const queryClient = useQueryClient()
+  const shopApi = useShopApi()
+  const [text, setText] = useState('')
+  const [parseError, setParseError] = useState<PickError | null>(null)
+
+  const save = useMutation({
+    mutationFn: (entry: PickEntry) => addHistory(shopApi, entry),
+    onSuccess: () => {
+      setText('')
+      queryClient.invalidateQueries({ queryKey: ['personal-shopper', 'history'] })
+    },
+  })
+
+  const submit = () => {
+    if (save.isPending || !text.trim()) return
+    save.reset()
+    const parsed = parsePickBlock(text)
+    if (!parsed.ok) {
+      setParseError(parsed.error)
+      return
+    }
+    setParseError(null)
+    save.mutate(parsed.entry)
+  }
+
+  return (
+    <section className="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2">
+      <h3 className="text-sm font-medium text-[var(--text)]">{t('historyTab.save_picks_title')}</h3>
+      <p className="text-xs text-[var(--muted)]">{t('historyTab.save_picks_help')}</p>
+      <textarea
+        value={text}
+        onChange={(e) => { setText(e.target.value); setParseError(null) }}
+        maxLength={MAX_PASTE_CHARS}
+        rows={3}
+        aria-label={t('historyTab.save_picks_label')}
+        className="w-full text-xs font-mono p-2 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text)]"
+      />
+      {/* No hand-off on these: the pasted text is unsaved. */}
+      {parseError ? <ErrorNotice message={pickErrorText(parseError)} /> : null}
+      {save.isError ? (
+        <ErrorNotice message={t('historyTab.save_picks_failed', { code: (save.error as Error).message })} />
+      ) : null}
+      {save.isSuccess ? (
+        <p role="status" className="text-xs text-[var(--ok)]">{t('historyTab.save_picks_saved')}</p>
+      ) : null}
+      <Btn onClick={submit} aria-disabled={!text.trim() || save.isPending}>
+        <Save size={14} /> {t('historyTab.save_picks_button')}
+      </Btn>
+    </section>
   )
 }
 
