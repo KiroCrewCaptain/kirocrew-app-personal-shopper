@@ -151,7 +151,8 @@ so the next chat you start from the page brings them along.
    store's public page, so check the price you see when signed in.
 7. **Keep the picks.** The advisor ends its picks with a `personal-shopper`
    block. Copy its reply, open **Saved picks → Add picks from a chat**, paste
-   it, choose **Check**, and press **Save** on each product card you want. Then
+   it and choose **Check**. Every product card starts kept; press **Kept** on
+   any you do not want, then **Save** once. One ask is saved as one entry. Then
    mark each one **Liked**, **Bought** or **Skipped**; the next chat you start
    brings those marks. **Watch price** on a card is not working yet.
 

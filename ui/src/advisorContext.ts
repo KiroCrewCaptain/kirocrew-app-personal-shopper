@@ -132,13 +132,13 @@ export function formatAdvisorMessage(ask: string, ctx: AdvisorContext): string |
   }
   if (ctx.sites.length) {
     sections.push({
-      title: 'Stores I keep in my Sites list:',
+      title: 'My stores:',
       lines: ctx.sites.slice(0, MAX_SITES).map((s) => `- ${clean(s.name, 80)}: ${clean(s.url, 200)}`),
     })
   }
   if (ctx.history.length) {
     sections.push({
-      title: 'Recent picks from my History (with my feedback):',
+      title: 'My recent saved picks (with my feedback):',
       lines: ctx.history.slice(0, MAX_HISTORY).map(historyLine),
     })
   }

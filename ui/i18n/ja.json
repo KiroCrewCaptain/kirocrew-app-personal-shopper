@@ -8,7 +8,7 @@
     "highlight_2": "アプリから会話を始めると、質問に近い好み、ストア、最近のおすすめが添えられます — 送信前に確認できます",
     "highlight_3": "あなたが挙げたストアだけを調べ、価格はアカウント経由ではなく公開ページのものだと明示します",
     "highlight_4": "カートや決済に到達する手段をそもそも持ちません",
-    "highlight_5": "保存した好みは「好み」タブでグループに整理できます",
+    "highlight_5": "保存した好みを「わたしについて」タブでグループに整理",
     "page_label": "Personal Shopper"
   },
   "historyTab": {
@@ -20,7 +20,7 @@
     "search_label": "保存したおすすめを検索",
     "your_past_advisor_conversations_and_recommendati": "上で相談して、気に入ったおすすめを保存すると、ここに表示されます。",
     "save_picks_title": "チャットからおすすめを追加",
-    "save_picks_help": "アドバイザーの返信（または personal-shopper ブロックだけ）をコピーしてここに貼り付け、「確認」を選びます。その後、ほしいおすすめを保存します。",
+    "save_picks_help": "アドバイザーの返信（または personal-shopper ブロックだけ）をコピーしてここに貼り付け、「確認」を選びます。おすすめは最初はすべてキープされています。いらないものを外してから、まとめて保存します。",
     "save_picks_label": "アドバイザーの返信",
     "save_picks_saved": "保存しました。",
     "save_picks_failed": "保存できませんでした（{{code}}）。",
@@ -34,7 +34,8 @@
     "close_paste": "閉じる",
     "advice_only_block": "商品はなく、アドバイスだけです。",
     "save_advice": "アドバイスを保存",
-    "save_advice_named": "アドバイスを保存：「{{problem}}」"
+    "save_kept": "おすすめ {{count}} 件を保存",
+    "save_kept_one": "このおすすめを保存"
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",
@@ -103,13 +104,14 @@
     "liked": "いいね",
     "bought": "購入済み",
     "skipped": "見送り",
-    "saved": "保存済み",
-    "save": "保存",
-    "save_named": "{{name}} を保存",
     "watch": "価格を見守る",
     "watch_soon": "近日公開",
     "open_on": "{{host}} で開く",
-    "how_did_it_go": "どうでしたか？"
+    "how_did_it_go": "どうでしたか？",
+    "keep": "キープ",
+    "kept": "キープ中",
+    "keep_named": "{{name}} をキープ",
+    "watch_soon_short": "近日"
   },
   "aboutMe": {
     "likes_title": "好きなもの",

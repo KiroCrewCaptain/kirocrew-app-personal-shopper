@@ -96,7 +96,7 @@ export default function PersonalShopperPage() {
             <section
               data-slot="conversation"
               aria-labelledby="ps-ask-title"
-              className="flex-1 min-w-0 p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3"
+              className="flex-1 min-w-0 lg:self-start p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3"
             >
               <h2 id="ps-ask-title" className="text-base font-semibold text-[var(--text)]">
                 {t('personalShopperPage.ask_title')}
@@ -165,12 +165,14 @@ function HowItWorks() {
   return (
     <aside
       aria-labelledby="ps-how-title"
-      className="lg:w-[340px] flex-shrink-0 p-5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-3"
+      className="lg:w-[340px] flex-shrink-0 lg:self-start flex flex-col gap-3 p-5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]"
     >
-      <h2 id="ps-how-title" className="text-sm font-semibold text-[var(--text)]">
+      {/* On a narrow screen only the "never buys" line shows, so the saved
+          picks stay near the top; the steps show beside the ask card. */}
+      <h2 id="ps-how-title" className="hidden lg:block text-sm font-semibold text-[var(--text)]">
         {t('personalShopperPage.how_title')}
       </h2>
-      <ol className="space-y-2">
+      <ol className="hidden lg:block space-y-2">
         {STEPS.map(({ icon: Icon, key }) => (
           <li key={key} className="flex items-start gap-2 text-sm text-[var(--text)]">
             <Icon size={14} className="mt-0.5 flex-shrink-0 text-[var(--accent)]" />

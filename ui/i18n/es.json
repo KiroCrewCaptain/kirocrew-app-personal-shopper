@@ -6,7 +6,7 @@
     "highlight_2": "Al empezar un chat desde la app se incluyen las preferencias más cercanas a tu pregunta, tus tiendas y recomendaciones recientes; las ves antes de enviar",
     "highlight_3": "Investiga solo las tiendas que le nombres, y avisa de que los precios vienen de páginas públicas, no de tu cuenta",
     "highlight_4": "No tiene forma de llegar al carrito ni al pago",
-    "highlight_5": "Organiza tus preferencias guardadas en grupos en la pestaña Preferencias",
+    "highlight_5": "Organiza tus preferencias guardadas en grupos en la pestaña Sobre mí",
     "page_label": "Personal Shopper",
     "use_case_1": "Investiga productos en las tiendas públicas indicadas mientras mantienes bajo tu control la decisión, el carrito, la cuenta y el pago.",
     "configuration_1": "No se necesitan credenciales de tiendas. Guarda Preferencias y Sitios en la app; Hablar con el asesor copia los relevantes en el mensaje del chat y puedes editarlos antes de enviar."
@@ -20,7 +20,7 @@
     "search_label": "Buscar en selecciones guardadas",
     "your_past_advisor_conversations_and_recommendati": "Pregunta arriba y guarda las selecciones que te gusten. Aparecerán aquí.",
     "save_picks_title": "Añadir selecciones de un chat",
-    "save_picks_help": "Copia la respuesta del asesor (o solo su bloque personal-shopper), pégala aquí y elige Comprobar. Luego guarda las selecciones que quieras.",
+    "save_picks_help": "Copia la respuesta del asesor (o solo su bloque personal-shopper), pégala aquí y elige Comprobar. Cada selección empieza conservada; quita las que no quieras y guárdalas juntas.",
     "save_picks_label": "Respuesta del asesor",
     "save_picks_saved": "Guardado.",
     "save_picks_failed": "No se pudo guardar ({{code}}).",
@@ -34,7 +34,8 @@
     "close_paste": "Cerrar",
     "advice_only_block": "Sin productos, solo un consejo.",
     "save_advice": "Guardar consejo",
-    "save_advice_named": "Guardar consejo: «{{problem}}»"
+    "save_kept": "Guardar {{count}} selecciones",
+    "save_kept_one": "Guardar esta selección"
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",
@@ -103,13 +104,14 @@
     "liked": "Me gusta",
     "bought": "Comprado",
     "skipped": "Descartado",
-    "saved": "Guardado",
-    "save": "Guardar",
-    "save_named": "Guardar {{name}}",
     "watch": "Vigilar precio",
     "watch_soon": "Próximamente",
     "open_on": "Abrir en {{host}}",
-    "how_did_it_go": "¿Qué tal fue?"
+    "how_did_it_go": "¿Qué tal fue?",
+    "keep": "Conservar",
+    "kept": "Conservado",
+    "keep_named": "Conservar {{name}}",
+    "watch_soon_short": "pronto"
   },
   "aboutMe": {
     "likes_title": "Lo que te gusta",

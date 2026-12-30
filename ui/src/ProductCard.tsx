@@ -3,19 +3,21 @@
  * can do with it.
  *
  * Used for saved picks (History, with Liked / Bought / Skipped) and for picks
- * read from a pasted chat reply (with Save). The on-page chat (a later step)
- * renders the same card for each pick in a reply.
+ * read from a pasted chat reply (with Keep, a toggle: the block's one Save
+ * button saves the kept ones together as one entry). The on-page chat (a
+ * later step) renders the same card for each pick in a reply.
  *
- * Nothing is written from the card itself: Save and the feedback buttons call
+ * Nothing is written from the card itself: Keep and the feedback buttons call
  * the handlers the parent passes. The store link is shown only for an http(s)
  * URL (the backend refuses anything else too) and opens in the person's own
  * browser with no opener and no referrer.
  *
  * Watch is a placeholder until the watch list lands: it is shown so the card's
- * layout does not change later, marked "coming soon", and does nothing.
+ * layout does not change later, says "Soon" on its face (a hover title does
+ * not reach touch screens), and does nothing.
  */
 
-import { Bookmark, Check, ExternalLink, Eye, ShoppingCart, SkipForward, Store, ThumbsUp } from 'lucide-react'
+import { Check, CirclePlus, ExternalLink, Eye, ShoppingCart, SkipForward, Store, ThumbsUp } from 'lucide-react'
 import { Btn } from '@kirocrew/app-sdk/ui'
 import { fmtCurrency } from './hostSdk'
 import { t } from './i18n'
@@ -50,14 +52,15 @@ export function ProductCard({
   product,
   feedback,
   onFeedback,
-  onSave,
-  saveState = 'idle',
+  picked,
+  onPick,
 }: {
   product: CardProduct
   feedback?: string
   onFeedback?: (feedback: Feedback) => void
-  onSave?: () => void
-  saveState?: 'idle' | 'saving' | 'saved'
+  /** Whether the pick is kept for the block's Save; the toggle shows only with `onPick`. */
+  picked?: boolean
+  onPick?: () => void
 }) {
   const host = storeHost(product.url)
 
@@ -76,7 +79,7 @@ export function ProductCard({
             href={product.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-1 inline-flex items-center gap-1 max-w-full text-xs text-[var(--accent)] hover:underline"
+            className="mt-1 py-1 min-h-6 inline-flex items-center gap-1 max-w-full text-xs text-[var(--accent)] hover:underline"
           >
             <Store size={12} className="flex-shrink-0" />
             <span className="truncate">{t('productCard.open_on', { host })}</span>
@@ -86,22 +89,16 @@ export function ProductCard({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {onSave ? (
-          saveState === 'saved' ? (
-            <span role="status" className="inline-flex items-center gap-1 text-xs text-[var(--ok)]">
-              <Check size={14} /> {t('productCard.saved')}
-            </span>
-          ) : (
-            <Btn
-              primary
-              onClick={() => { if (saveState !== 'saving') onSave() }}
-              aria-disabled={saveState === 'saving'}
-              aria-busy={saveState === 'saving'}
-              aria-label={t('productCard.save_named', { name: product.name })}
-            >
-              <Bookmark size={14} /> {t('productCard.save')}
-            </Btn>
-          )
+        {onPick ? (
+          <Btn
+            primary={picked}
+            onClick={onPick}
+            aria-pressed={!!picked}
+            aria-label={t('productCard.keep_named', { name: product.name })}
+          >
+            {picked ? <Check size={14} /> : <CirclePlus size={14} />}
+            {picked ? t('productCard.kept') : t('productCard.keep')}
+          </Btn>
         ) : null}
         <Btn
           aria-disabled
@@ -110,6 +107,7 @@ export function ProductCard({
           className="opacity-60 cursor-not-allowed"
         >
           <Eye size={14} /> {t('productCard.watch')}
+          <span className="text-xs text-[var(--muted)]">· {t('productCard.watch_soon_short')}</span>
         </Btn>
       </div>
 

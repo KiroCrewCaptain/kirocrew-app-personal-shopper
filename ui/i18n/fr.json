@@ -6,7 +6,7 @@
     "highlight_2": "Un chat lancé depuis l'app apporte les préférences les plus proches de votre demande, vos boutiques et vos suggestions récentes – vous les voyez avant l'envoi",
     "highlight_3": "Ne consulte que les boutiques que vous nommez, et signale que les prix viennent de pages publiques, pas de votre compte",
     "highlight_4": "Il n'a aucun moyen d'atteindre un panier ou un paiement",
-    "highlight_5": "Organisez vos préférences enregistrées en groupes dans l'onglet Préférences",
+    "highlight_5": "Rangez vos préférences en groupes dans l'onglet À propos de moi",
     "page_label": "Personal Shopper",
     "use_case_1": "Recherche des produits dans les boutiques publiques indiquées tout en gardant le contrôle de la décision, du panier, du compte et du paiement.",
     "configuration_1": "Aucun identifiant de boutique n'est nécessaire. Enregistrez Préférences et Sites dans l'app ; Parler au conseiller copie ceux qui comptent dans le message du chat, modifiables avant l'envoi."
@@ -20,7 +20,7 @@
     "search_label": "Rechercher dans les choix enregistrés",
     "your_past_advisor_conversations_and_recommendati": "Posez une question ci-dessus, puis enregistrez les choix qui vous plaisent. Ils s'affichent ici.",
     "save_picks_title": "Ajouter des choix depuis une discussion",
-    "save_picks_help": "Copiez la réponse du conseiller (ou seulement son bloc personal-shopper), collez-la ici et choisissez Vérifier. Enregistrez ensuite les choix voulus.",
+    "save_picks_help": "Copiez la réponse du conseiller (ou seulement son bloc personal-shopper), collez-la ici et choisissez Vérifier. Chaque choix est gardé au départ ; retirez ceux dont vous ne voulez pas, puis enregistrez-les ensemble.",
     "save_picks_label": "Réponse du conseiller",
     "save_picks_saved": "Enregistré.",
     "save_picks_failed": "Échec de l'enregistrement ({{code}}).",
@@ -34,7 +34,8 @@
     "close_paste": "Fermer",
     "advice_only_block": "Pas de produit, juste un conseil.",
     "save_advice": "Enregistrer le conseil",
-    "save_advice_named": "Enregistrer le conseil : « {{problem}} »"
+    "save_kept": "Enregistrer {{count}} choix",
+    "save_kept_one": "Enregistrer ce choix"
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",
@@ -103,13 +104,14 @@
     "liked": "Aimé",
     "bought": "Acheté",
     "skipped": "Ignoré",
-    "saved": "Enregistré",
-    "save": "Enregistrer",
-    "save_named": "Enregistrer {{name}}",
     "watch": "Suivre le prix",
     "watch_soon": "Bientôt",
     "open_on": "Ouvrir sur {{host}}",
-    "how_did_it_go": "Qu'en avez-vous pensé ?"
+    "how_did_it_go": "Qu'en avez-vous pensé ?",
+    "keep": "Garder",
+    "kept": "Gardé",
+    "keep_named": "Garder {{name}}",
+    "watch_soon_short": "bientôt"
   },
   "aboutMe": {
     "likes_title": "Vos goûts",

@@ -18,7 +18,7 @@
     "Starting a chat from the app brings the preferences closest to your ask, your stores and recent picks — you see them before you send",
     "Researches only the stores you name, and flags that prices come from public pages, not your signed-in account",
     "It has no way to reach a cart or a checkout",
-    "Organize your saved preferences into groups in the Preferences tab"
+    "Organize your saved preferences into groups on the About me tab"
   ],
   "defaultEnabled": false,
   "platform": {
@@ -64,7 +64,7 @@
     "Research products from named public stores while keeping the decision, cart, account, and checkout under your control."
   ],
   "configuration": [
-    "No store credentials are needed. Save Preferences and Sites in the app; Start advisor conversation copies the relevant ones into the chat message, and you can edit them before you send."
+    "No store credentials are needed. Save your preferences and stores on About me; Ask copies the relevant ones into the chat message, and you can edit them before you send."
   ],
   "screenshots": [
     "assets/screenshot-main.png"
@@ -79,7 +79,7 @@
         "অ্যাপ থেকে আলাপ শুরু করলে আপনার প্রশ্নের সবচেয়ে কাছের পছন্দ, আপনার স্টোর আর সাম্প্রতিক সুপারিশ সঙ্গে আসে — পাঠানোর আগে দেখতে পান",
         "আপনি যে স্টোরগুলোর নাম বলেন কেবল সেগুলোই দেখে, আর জানিয়ে দেয় যে দাম সর্বজনীন পেজ থেকে, আপনার অ্যাকাউন্ট থেকে নয়",
         "কার্ট বা চেকআউট পর্যন্ত পৌঁছানোর কোনো উপায়ই এর নেই",
-        "পছন্দ ট্যাবে সংরক্ষণ করা পছন্দগুলো দলে সাজিয়ে নিন"
+        "আমার সম্পর্কে ট্যাবে সংরক্ষিত পছন্দগুলো দলে সাজান"
       ]
     },
     "de": {
@@ -91,7 +91,7 @@
         "Ein Chat aus der App bringt die Vorlieben, die am besten zu Ihrer Frage passen, Ihre Shops und letzten Empfehlungen mit – Sie sehen sie vor dem Senden",
         "Recherchiert nur die Shops, die Sie nennen, und weist darauf hin, dass Preise von öffentlichen Seiten kommen und nicht aus Ihrem Konto",
         "Er kann Warenkorb und Kasse gar nicht erreichen",
-        "Ordnen Sie Ihre gespeicherten Vorlieben im Tab Vorlieben in Gruppen"
+        "Ordne deine gespeicherten Vorlieben auf dem Tab Über mich in Gruppen"
       ]
     },
     "es": {
@@ -103,7 +103,7 @@
         "Al empezar un chat desde la app se incluyen las preferencias más cercanas a tu pregunta, tus tiendas y recomendaciones recientes; las ves antes de enviar",
         "Investiga solo las tiendas que le nombres, y avisa de que los precios vienen de páginas públicas, no de tu cuenta",
         "No tiene forma de llegar al carrito ni al pago",
-        "Organiza tus preferencias guardadas en grupos en la pestaña Preferencias"
+        "Organiza tus preferencias guardadas en grupos en la pestaña Sobre mí"
       ]
     },
     "fr": {
@@ -115,7 +115,7 @@
         "Un chat lancé depuis l'app apporte les préférences les plus proches de votre demande, vos boutiques et vos suggestions récentes – vous les voyez avant l'envoi",
         "Ne consulte que les boutiques que vous nommez, et signale que les prix viennent de pages publiques, pas de votre compte",
         "Il n'a aucun moyen d'atteindre un panier ou un paiement",
-        "Organisez vos préférences enregistrées en groupes dans l'onglet Préférences"
+        "Rangez vos préférences en groupes dans l'onglet À propos de moi"
       ]
     },
     "hi": {
@@ -127,7 +127,7 @@
         "ऐप से चैट शुरू करने पर तुम्हारे सवाल से सबसे मिलती पसंद, तुम्हारे स्टोर और हाल की सिफ़ारिशें साथ आती हैं — भेजने से पहले दिखती हैं",
         "सिर्फ़ उन्हीं स्टोर को देखता है जिनका नाम तुम लेते हो, और बताता है कि दाम सार्वजनिक पेज से हैं, तुम्हारे खाते से नहीं",
         "कार्ट या चेकआउट तक पहुँचने का इसके पास कोई रास्ता ही नहीं है",
-        "पसंद टैब में अपनी सहेजी हुई पसंद को समूहों में बाँटो"
+        "मेरे बारे में टैब में सहेजी पसंदों को समूहों में रखें"
       ]
     },
     "it": {
@@ -139,7 +139,7 @@
         "Una chat avviata dall'app porta le preferenze più vicine alla tua richiesta, i tuoi negozi e i consigli recenti: li vedi prima di inviare",
         "Consulta solo i negozi che gli indichi, e segnala che i prezzi vengono da pagine pubbliche, non dal tuo account",
         "Non ha alcun modo di raggiungere carrello o pagamento",
-        "Organizza le preferenze salvate in gruppi nella scheda Preferenze"
+        "Organizza le preferenze salvate in gruppi nella scheda Su di me"
       ]
     },
     "ja": {
@@ -151,7 +151,7 @@
         "アプリから会話を始めると、質問に近い好み、ストア、最近のおすすめが添えられます — 送信前に確認できます",
         "あなたが挙げたストアだけを調べ、価格はアカウント経由ではなく公開ページのものだと明示します",
         "カートや決済に到達する手段をそもそも持ちません",
-        "保存した好みは「好み」タブでグループに整理できます"
+        "保存した好みを「わたしについて」タブでグループに整理"
       ]
     },
     "ko": {
@@ -163,7 +163,7 @@
         "앱에서 대화를 시작하면 질문과 가장 가까운 취향, 스토어, 최근 추천이 함께 들어갑니다 — 보내기 전에 확인할 수 있습니다",
         "사용자가 지목한 스토어만 조사하고, 가격이 계정이 아니라 공개 페이지에서 나온 것임을 알려 줍니다",
         "장바구니나 결제에 도달할 방법 자체가 없습니다",
-        "저장한 취향은 취향 탭에서 그룹으로 정리할 수 있습니다"
+        "저장한 선호를 내 정보 탭에서 그룹으로 정리"
       ]
     },
     "pt": {
@@ -175,7 +175,7 @@
         "Um chat iniciado pelo app leva as preferências mais próximas do seu pedido, suas lojas e recomendações recentes — você as vê antes de enviar",
         "Pesquisa apenas as lojas que você indicar, e avisa que os preços vêm de páginas públicas, não da sua conta",
         "Ele não tem como chegar ao carrinho ou ao checkout",
-        "Organize suas preferências salvas em grupos na aba Preferências"
+        "Organize suas preferências salvas em grupos na aba Sobre mim"
       ]
     },
     "ru": {
@@ -187,7 +187,7 @@
         "Чат из приложения берёт предпочтения, ближайшие к вашему запросу, ваши магазины и недавние подборки — вы видите их до отправки",
         "Изучает только те магазины, которые вы назвали, и предупреждает, что цены взяты с общедоступных страниц, а не из вашего аккаунта",
         "У него нет никакой возможности добраться до корзины или оплаты",
-        "Разложите сохранённые предпочтения по группам на вкладке «Предпочтения»"
+        "Раскладывайте сохранённые предпочтения по группам на вкладке «Обо мне»"
       ]
     },
     "zh-CN": {
@@ -199,7 +199,7 @@
         "从应用开始对话，会带上和你的问题最相关的偏好、你的商店和最近的推荐——发送前你都能看到",
         "只查你点名的商店，并会说明价格来自公开页面，而不是你登录后看到的价格",
         "它根本没有办法碰到购物车和结账",
-        "在“偏好”标签页里把存下来的偏好分组"
+        "在“关于我”里把存下的偏好分组整理"
       ]
     }
   }

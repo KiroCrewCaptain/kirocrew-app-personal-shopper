@@ -1,7 +1,7 @@
 import * as sdk from "@kirocrew/app-sdk";
 import { activeLocale, useAppApi, useChatLauncher, useImeGuard, useLanguageGeneration } from "@kirocrew/app-sdk";
-import { useCallback, useMemo, useState } from "react";
-import { Bookmark, Check, ClipboardPaste, Clock, ExternalLink, Eye, Folder, FolderPlus, Globe, Heart, Lightbulb, MessageCircle, Pencil, Plus, Search, ShieldCheck, ShoppingCart, SkipForward, Store, Tag, ThumbsUp, Trash2, UserRound, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Bookmark, Check, CirclePlus, ClipboardPaste, Clock, ExternalLink, Eye, Folder, FolderPlus, Globe, Heart, Lightbulb, MessageCircle, Pencil, Plus, Search, ShieldCheck, ShoppingCart, SkipForward, Store, Tag, ThumbsUp, Trash2, UserRound, X } from "lucide-react";
 import * as ui from "@kirocrew/app-sdk/ui";
 import { Btn, EmptyState, ErrorNotice, Input, PageHeader, SegmentedControl } from "@kirocrew/app-sdk/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -106,11 +106,11 @@ function formatAdvisorMessage(ask, ctx) {
 		});
 	}
 	if (ctx.sites.length) sections.push({
-		title: "Stores I keep in my Sites list:",
+		title: "My stores:",
 		lines: ctx.sites.slice(0, 15).map((s) => `- ${clean(s.name, 80)}: ${clean(s.url, 200)}`)
 	});
 	if (ctx.history.length) sections.push({
-		title: "Recent picks from my History (with my feedback):",
+		title: "My recent saved picks (with my feedback):",
 		lines: ctx.history.slice(0, 5).map(historyLine)
 	});
 	if (!sections.length) return askText ? cut(wellFormed(askText), MAX_ASK) : null;
@@ -264,7 +264,7 @@ var CATALOGS = {
 			"highlight_2": "অ্যাপ থেকে আলাপ শুরু করলে আপনার প্রশ্নের সবচেয়ে কাছের পছন্দ, আপনার স্টোর আর সাম্প্রতিক সুপারিশ সঙ্গে আসে — পাঠানোর আগে দেখতে পান",
 			"highlight_3": "আপনি যে স্টোরগুলোর নাম বলেন কেবল সেগুলোই দেখে, আর জানিয়ে দেয় যে দাম সর্বজনীন পেজ থেকে, আপনার অ্যাকাউন্ট থেকে নয়",
 			"highlight_4": "কার্ট বা চেকআউট পর্যন্ত পৌঁছানোর কোনো উপায়ই এর নেই",
-			"highlight_5": "পছন্দ ট্যাবে সংরক্ষণ করা পছন্দগুলো দলে সাজিয়ে নিন",
+			"highlight_5": "আমার সম্পর্কে ট্যাবে সংরক্ষিত পছন্দগুলো দলে সাজান",
 			"page_label": "Personal Shopper"
 		},
 		historyTab: {
@@ -276,7 +276,7 @@ var CATALOGS = {
 			"search_label": "সংরক্ষিত পছন্দ খুঁজুন",
 			"your_past_advisor_conversations_and_recommendati": "ওপরে জিজ্ঞেস করুন, তারপর যেগুলো ভালো লাগে সংরক্ষণ করুন। সেগুলো এখানে দেখাবে।",
 			"save_picks_title": "চ্যাট থেকে পছন্দ যোগ করুন",
-			"save_picks_help": "উপদেষ্টার উত্তর (বা শুধু তার personal-shopper ব্লক) কপি করুন, এখানে পেস্ট করুন আর যাচাই বেছে নিন। তারপর যেগুলো চান সংরক্ষণ করুন।",
+			"save_picks_help": "উপদেষ্টার উত্তর (বা শুধু তার personal-shopper ব্লক) কপি করুন, এখানে পেস্ট করুন আর যাচাই বেছে নিন। প্রতিটি পছন্দ শুরুতে রাখা থাকে; যেগুলো চান না সরিয়ে দিন, তারপর একসাথে সংরক্ষণ করুন।",
 			"save_picks_label": "পরামর্শদাতার উত্তর",
 			"save_picks_saved": "সংরক্ষিত।",
 			"save_picks_failed": "সংরক্ষণ করা যায়নি ({{code}})।",
@@ -290,7 +290,8 @@ var CATALOGS = {
 			"close_paste": "বন্ধ করুন",
 			"advice_only_block": "কোনো পণ্য নেই, শুধু পরামর্শ।",
 			"save_advice": "পরামর্শ সংরক্ষণ করুন",
-			"save_advice_named": "পরামর্শ সংরক্ষণ করুন: “{{problem}}”"
+			"save_kept": "{{count}}টি পছন্দ সংরক্ষণ করুন",
+			"save_kept_one": "এই পছন্দটি সংরক্ষণ করুন"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
@@ -359,13 +360,14 @@ var CATALOGS = {
 			"liked": "ভালো লেগেছে",
 			"bought": "কিনেছি",
 			"skipped": "বাদ দিয়েছি",
-			"saved": "সংরক্ষিত",
-			"save": "সংরক্ষণ",
-			"save_named": "{{name}} সংরক্ষণ করুন",
 			"watch": "দামে নজর রাখুন",
 			"watch_soon": "শিগগিরই আসছে",
 			"open_on": "{{host}}-এ খুলুন",
-			"how_did_it_go": "কেমন হলো?"
+			"how_did_it_go": "কেমন হলো?",
+			"keep": "রাখুন",
+			"kept": "রাখা হয়েছে",
+			"keep_named": "{{name}} রাখুন",
+			"watch_soon_short": "শিগগির"
 		},
 		aboutMe: {
 			"likes_title": "আপনার পছন্দ",
@@ -383,7 +385,7 @@ var CATALOGS = {
 			"highlight_2": "Ein Chat aus der App bringt die Vorlieben, die am besten zu Ihrer Frage passen, Ihre Shops und letzten Empfehlungen mit – Sie sehen sie vor dem Senden",
 			"highlight_3": "Recherchiert nur die Shops, die Sie nennen, und weist darauf hin, dass Preise von öffentlichen Seiten kommen und nicht aus Ihrem Konto",
 			"highlight_4": "Er kann Warenkorb und Kasse gar nicht erreichen",
-			"highlight_5": "Ordnen Sie Ihre gespeicherten Vorlieben im Tab Vorlieben in Gruppen",
+			"highlight_5": "Ordne deine gespeicherten Vorlieben auf dem Tab Über mich in Gruppen",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Recherchiere Produkte in benannten öffentlichen Shops und behalte Entscheidung, Warenkorb, Konto und Bezahlvorgang selbst unter Kontrolle.",
 			"configuration_1": "Keine Shop-Zugangsdaten nötig. Speichern Sie Vorlieben und Seiten in der App; „Beratungsgespräch starten“ übernimmt die passenden in die Chatnachricht, und Sie können sie vor dem Senden ändern."
@@ -397,7 +399,7 @@ var CATALOGS = {
 			"search_label": "Gespeicherte Tipps durchsuchen",
 			"your_past_advisor_conversations_and_recommendati": "Frag oben und speichere die Tipps, die dir gefallen. Sie erscheinen hier.",
 			"save_picks_title": "Tipps aus einem Chat hinzufügen",
-			"save_picks_help": "Kopiere die Antwort des Beraters (oder nur ihren personal-shopper-Block), füge sie hier ein und wähle Prüfen. Speichere dann die Tipps, die du willst.",
+			"save_picks_help": "Kopiere die Antwort des Beraters (oder nur ihren personal-shopper-Block), füge sie hier ein und wähle Prüfen. Jeder Tipp ist zuerst behalten; nimm heraus, was du nicht willst, und speichere den Rest zusammen.",
 			"save_picks_label": "Antwort des Beraters",
 			"save_picks_saved": "Gespeichert.",
 			"save_picks_failed": "Speichern fehlgeschlagen ({{code}}).",
@@ -411,7 +413,8 @@ var CATALOGS = {
 			"close_paste": "Schließen",
 			"advice_only_block": "Keine Produkte, nur ein Rat.",
 			"save_advice": "Rat speichern",
-			"save_advice_named": "Rat speichern: „{{problem}}“"
+			"save_kept": "{{count}} Tipps speichern",
+			"save_kept_one": "Diesen Tipp speichern"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
@@ -480,13 +483,14 @@ var CATALOGS = {
 			"liked": "Gefällt mir",
 			"bought": "Gekauft",
 			"skipped": "Übersprungen",
-			"saved": "Gespeichert",
-			"save": "Speichern",
-			"save_named": "{{name}} speichern",
 			"watch": "Preis beobachten",
 			"watch_soon": "Kommt bald",
 			"open_on": "Auf {{host}} öffnen",
-			"how_did_it_go": "Wie war es?"
+			"how_did_it_go": "Wie war es?",
+			"keep": "Behalten",
+			"kept": "Wird behalten",
+			"keep_named": "{{name}} behalten",
+			"watch_soon_short": "bald"
 		},
 		aboutMe: {
 			"likes_title": "Was du magst",
@@ -504,10 +508,10 @@ var CATALOGS = {
 			"highlight_2": "Starting a chat from the app brings the preferences closest to your ask, your stores and recent picks — you see them before you send",
 			"highlight_3": "Researches only the stores you name, and flags that prices come from public pages, not your signed-in account",
 			"highlight_4": "It has no way to reach a cart or a checkout",
-			"highlight_5": "Organize your saved preferences into groups in the Preferences tab",
+			"highlight_5": "Organize your saved preferences into groups on the About me tab",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Research products from named public stores while keeping the decision, cart, account, and checkout under your control.",
-			"configuration_1": "No store credentials are needed. Save Preferences and Sites in the app; Start advisor conversation copies the relevant ones into the chat message, and you can edit them before you send."
+			"configuration_1": "No store credentials are needed. Save your preferences and stores on About me; Ask copies the relevant ones into the chat message, and you can edit them before you send."
 		},
 		historyTab: {
 			"loading_history": "Loading history...",
@@ -518,7 +522,7 @@ var CATALOGS = {
 			"search_label": "Search saved picks",
 			"your_past_advisor_conversations_and_recommendati": "Ask above, then save the picks you like. They show up here.",
 			"save_picks_title": "Add picks from a chat",
-			"save_picks_help": "Copy the advisor's reply (or just its personal-shopper block), paste it here and choose Check. Then save the picks you want.",
+			"save_picks_help": "Copy the advisor's reply (or just its personal-shopper block), paste it here and choose Check. Every pick starts kept; drop any you do not want, then save them together.",
 			"save_picks_label": "Advisor reply",
 			"save_picks_saved": "Saved.",
 			"save_picks_failed": "Could not save ({{code}}).",
@@ -532,7 +536,8 @@ var CATALOGS = {
 			"close_paste": "Close",
 			"advice_only_block": "No products, just advice.",
 			"save_advice": "Save advice",
-			"save_advice_named": "Save advice: “{{problem}}”"
+			"save_kept": "Save {{count}} picks",
+			"save_kept_one": "Save this pick"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
@@ -601,13 +606,14 @@ var CATALOGS = {
 			"liked": "Liked",
 			"bought": "Bought",
 			"skipped": "Skipped",
-			"saved": "Saved",
-			"save": "Save",
-			"save_named": "Save {{name}}",
 			"watch": "Watch price",
 			"watch_soon": "Coming soon",
 			"open_on": "Open on {{host}}",
-			"how_did_it_go": "How did it go?"
+			"how_did_it_go": "How did it go?",
+			"keep": "Keep",
+			"kept": "Kept",
+			"keep_named": "Keep {{name}}",
+			"watch_soon_short": "soon"
 		},
 		aboutMe: {
 			"likes_title": "What you like",
@@ -625,7 +631,7 @@ var CATALOGS = {
 			"highlight_2": "Al empezar un chat desde la app se incluyen las preferencias más cercanas a tu pregunta, tus tiendas y recomendaciones recientes; las ves antes de enviar",
 			"highlight_3": "Investiga solo las tiendas que le nombres, y avisa de que los precios vienen de páginas públicas, no de tu cuenta",
 			"highlight_4": "No tiene forma de llegar al carrito ni al pago",
-			"highlight_5": "Organiza tus preferencias guardadas en grupos en la pestaña Preferencias",
+			"highlight_5": "Organiza tus preferencias guardadas en grupos en la pestaña Sobre mí",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Investiga productos en las tiendas públicas indicadas mientras mantienes bajo tu control la decisión, el carrito, la cuenta y el pago.",
 			"configuration_1": "No se necesitan credenciales de tiendas. Guarda Preferencias y Sitios en la app; Hablar con el asesor copia los relevantes en el mensaje del chat y puedes editarlos antes de enviar."
@@ -639,7 +645,7 @@ var CATALOGS = {
 			"search_label": "Buscar en selecciones guardadas",
 			"your_past_advisor_conversations_and_recommendati": "Pregunta arriba y guarda las selecciones que te gusten. Aparecerán aquí.",
 			"save_picks_title": "Añadir selecciones de un chat",
-			"save_picks_help": "Copia la respuesta del asesor (o solo su bloque personal-shopper), pégala aquí y elige Comprobar. Luego guarda las selecciones que quieras.",
+			"save_picks_help": "Copia la respuesta del asesor (o solo su bloque personal-shopper), pégala aquí y elige Comprobar. Cada selección empieza conservada; quita las que no quieras y guárdalas juntas.",
 			"save_picks_label": "Respuesta del asesor",
 			"save_picks_saved": "Guardado.",
 			"save_picks_failed": "No se pudo guardar ({{code}}).",
@@ -653,7 +659,8 @@ var CATALOGS = {
 			"close_paste": "Cerrar",
 			"advice_only_block": "Sin productos, solo un consejo.",
 			"save_advice": "Guardar consejo",
-			"save_advice_named": "Guardar consejo: «{{problem}}»"
+			"save_kept": "Guardar {{count}} selecciones",
+			"save_kept_one": "Guardar esta selección"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
@@ -722,13 +729,14 @@ var CATALOGS = {
 			"liked": "Me gusta",
 			"bought": "Comprado",
 			"skipped": "Descartado",
-			"saved": "Guardado",
-			"save": "Guardar",
-			"save_named": "Guardar {{name}}",
 			"watch": "Vigilar precio",
 			"watch_soon": "Próximamente",
 			"open_on": "Abrir en {{host}}",
-			"how_did_it_go": "¿Qué tal fue?"
+			"how_did_it_go": "¿Qué tal fue?",
+			"keep": "Conservar",
+			"kept": "Conservado",
+			"keep_named": "Conservar {{name}}",
+			"watch_soon_short": "pronto"
 		},
 		aboutMe: {
 			"likes_title": "Lo que te gusta",
@@ -746,7 +754,7 @@ var CATALOGS = {
 			"highlight_2": "Un chat lancé depuis l'app apporte les préférences les plus proches de votre demande, vos boutiques et vos suggestions récentes – vous les voyez avant l'envoi",
 			"highlight_3": "Ne consulte que les boutiques que vous nommez, et signale que les prix viennent de pages publiques, pas de votre compte",
 			"highlight_4": "Il n'a aucun moyen d'atteindre un panier ou un paiement",
-			"highlight_5": "Organisez vos préférences enregistrées en groupes dans l'onglet Préférences",
+			"highlight_5": "Rangez vos préférences en groupes dans l'onglet À propos de moi",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Recherche des produits dans les boutiques publiques indiquées tout en gardant le contrôle de la décision, du panier, du compte et du paiement.",
 			"configuration_1": "Aucun identifiant de boutique n'est nécessaire. Enregistrez Préférences et Sites dans l'app ; Parler au conseiller copie ceux qui comptent dans le message du chat, modifiables avant l'envoi."
@@ -760,7 +768,7 @@ var CATALOGS = {
 			"search_label": "Rechercher dans les choix enregistrés",
 			"your_past_advisor_conversations_and_recommendati": "Posez une question ci-dessus, puis enregistrez les choix qui vous plaisent. Ils s'affichent ici.",
 			"save_picks_title": "Ajouter des choix depuis une discussion",
-			"save_picks_help": "Copiez la réponse du conseiller (ou seulement son bloc personal-shopper), collez-la ici et choisissez Vérifier. Enregistrez ensuite les choix voulus.",
+			"save_picks_help": "Copiez la réponse du conseiller (ou seulement son bloc personal-shopper), collez-la ici et choisissez Vérifier. Chaque choix est gardé au départ ; retirez ceux dont vous ne voulez pas, puis enregistrez-les ensemble.",
 			"save_picks_label": "Réponse du conseiller",
 			"save_picks_saved": "Enregistré.",
 			"save_picks_failed": "Échec de l'enregistrement ({{code}}).",
@@ -774,7 +782,8 @@ var CATALOGS = {
 			"close_paste": "Fermer",
 			"advice_only_block": "Pas de produit, juste un conseil.",
 			"save_advice": "Enregistrer le conseil",
-			"save_advice_named": "Enregistrer le conseil : « {{problem}} »"
+			"save_kept": "Enregistrer {{count}} choix",
+			"save_kept_one": "Enregistrer ce choix"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
@@ -843,13 +852,14 @@ var CATALOGS = {
 			"liked": "Aimé",
 			"bought": "Acheté",
 			"skipped": "Ignoré",
-			"saved": "Enregistré",
-			"save": "Enregistrer",
-			"save_named": "Enregistrer {{name}}",
 			"watch": "Suivre le prix",
 			"watch_soon": "Bientôt",
 			"open_on": "Ouvrir sur {{host}}",
-			"how_did_it_go": "Qu'en avez-vous pensé ?"
+			"how_did_it_go": "Qu'en avez-vous pensé ?",
+			"keep": "Garder",
+			"kept": "Gardé",
+			"keep_named": "Garder {{name}}",
+			"watch_soon_short": "bientôt"
 		},
 		aboutMe: {
 			"likes_title": "Vos goûts",
@@ -869,7 +879,7 @@ var CATALOGS = {
 			"highlight_2": "ऐप से चैट शुरू करने पर तुम्हारे सवाल से सबसे मिलती पसंद, तुम्हारे स्टोर और हाल की सिफ़ारिशें साथ आती हैं — भेजने से पहले दिखती हैं",
 			"highlight_3": "सिर्फ़ उन्हीं स्टोर को देखता है जिनका नाम तुम लेते हो, और बताता है कि दाम सार्वजनिक पेज से हैं, तुम्हारे खाते से नहीं",
 			"highlight_4": "कार्ट या चेकआउट तक पहुँचने का इसके पास कोई रास्ता ही नहीं है",
-			"highlight_5": "पसंद टैब में अपनी सहेजी हुई पसंद को समूहों में बाँटो",
+			"highlight_5": "मेरे बारे में टैब में सहेजी पसंदों को समूहों में रखें",
 			"page_label": "Personal Shopper"
 		},
 		historyTab: {
@@ -881,7 +891,7 @@ var CATALOGS = {
 			"search_label": "सहेजी पसंद खोजें",
 			"your_past_advisor_conversations_and_recommendati": "ऊपर पूछें, फिर जो पसंद आए उसे सहेजें। वे यहाँ दिखेंगी।",
 			"save_picks_title": "चैट से पसंद जोड़ें",
-			"save_picks_help": "सलाहकार का जवाब (या सिर्फ़ उसका personal-shopper ब्लॉक) कॉपी करें, यहाँ चिपकाएँ और जाँचें चुनें। फिर जो पसंद चाहिए उसे सहेजें।",
+			"save_picks_help": "सलाहकार का जवाब (या सिर्फ़ उसका personal-shopper ब्लॉक) कॉपी करें, यहाँ चिपकाएँ और जाँचें चुनें। हर पसंद पहले से रखी होती है; जो नहीं चाहिए उसे हटाएँ, फिर सब एक साथ सहेजें।",
 			"save_picks_label": "सलाहकार का जवाब",
 			"save_picks_saved": "सहेज लिया।",
 			"save_picks_failed": "सहेजा नहीं जा सका ({{code}})।",
@@ -895,7 +905,8 @@ var CATALOGS = {
 			"close_paste": "बंद करें",
 			"advice_only_block": "कोई उत्पाद नहीं, सिर्फ़ सलाह।",
 			"save_advice": "सलाह सहेजें",
-			"save_advice_named": "सलाह सहेजें: “{{problem}}”"
+			"save_kept": "{{count}} पसंद सहेजें",
+			"save_kept_one": "यह पसंद सहेजें"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
@@ -964,13 +975,14 @@ var CATALOGS = {
 			"liked": "पसंद आया",
 			"bought": "ख़रीदा",
 			"skipped": "छोड़ा",
-			"saved": "सहेजा गया",
-			"save": "सहेजें",
-			"save_named": "{{name}} सहेजें",
 			"watch": "क़ीमत पर नज़र",
 			"watch_soon": "जल्द आ रहा है",
 			"open_on": "{{host}} पर खोलें",
-			"how_did_it_go": "कैसा रहा?"
+			"how_did_it_go": "कैसा रहा?",
+			"keep": "रखें",
+			"kept": "रखा गया",
+			"keep_named": "{{name}} रखें",
+			"watch_soon_short": "जल्द"
 		},
 		aboutMe: {
 			"likes_title": "आपकी पसंद",
@@ -988,7 +1000,7 @@ var CATALOGS = {
 			"highlight_2": "Una chat avviata dall'app porta le preferenze più vicine alla tua richiesta, i tuoi negozi e i consigli recenti: li vedi prima di inviare",
 			"highlight_3": "Consulta solo i negozi che gli indichi, e segnala che i prezzi vengono da pagine pubbliche, non dal tuo account",
 			"highlight_4": "Non ha alcun modo di raggiungere carrello o pagamento",
-			"highlight_5": "Organizza le preferenze salvate in gruppi nella scheda Preferenze",
+			"highlight_5": "Organizza le preferenze salvate in gruppi nella scheda Su di me",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Cerca prodotti nei negozi pubblici indicati mantenendo sotto il tuo controllo decisione, carrello, account e pagamento.",
 			"configuration_1": "Non servono credenziali dei negozi. Salva Preferenze e Siti nell'app; Parla con il consulente copia quelli pertinenti nel messaggio della chat e puoi modificarli prima di inviare."
@@ -1002,7 +1014,7 @@ var CATALOGS = {
 			"search_label": "Cerca nelle scelte salvate",
 			"your_past_advisor_conversations_and_recommendati": "Chiedi qui sopra e salva le scelte che ti piacciono. Compariranno qui.",
 			"save_picks_title": "Aggiungi scelte da una chat",
-			"save_picks_help": "Copia la risposta del consulente (o solo il suo blocco personal-shopper), incollala qui e scegli Controlla. Poi salva le scelte che vuoi.",
+			"save_picks_help": "Copia la risposta del consulente (o solo il suo blocco personal-shopper), incollala qui e scegli Controlla. Ogni scelta parte tenuta; togli quelle che non vuoi, poi salvale insieme.",
 			"save_picks_label": "Risposta del consulente",
 			"save_picks_saved": "Salvato.",
 			"save_picks_failed": "Impossibile salvare ({{code}}).",
@@ -1016,7 +1028,8 @@ var CATALOGS = {
 			"close_paste": "Chiudi",
 			"advice_only_block": "Nessun prodotto, solo un consiglio.",
 			"save_advice": "Salva consiglio",
-			"save_advice_named": "Salva consiglio: «{{problem}}»"
+			"save_kept": "Salva {{count}} scelte",
+			"save_kept_one": "Salva questa scelta"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
@@ -1085,13 +1098,14 @@ var CATALOGS = {
 			"liked": "Mi piace",
 			"bought": "Comprato",
 			"skipped": "Saltato",
-			"saved": "Salvato",
-			"save": "Salva",
-			"save_named": "Salva {{name}}",
 			"watch": "Segui il prezzo",
 			"watch_soon": "In arrivo",
 			"open_on": "Apri su {{host}}",
-			"how_did_it_go": "Com'è andata?"
+			"how_did_it_go": "Com'è andata?",
+			"keep": "Tieni",
+			"kept": "Tenuto",
+			"keep_named": "Tieni {{name}}",
+			"watch_soon_short": "presto"
 		},
 		aboutMe: {
 			"likes_title": "Cosa ti piace",
@@ -1111,7 +1125,7 @@ var CATALOGS = {
 			"highlight_2": "アプリから会話を始めると、質問に近い好み、ストア、最近のおすすめが添えられます — 送信前に確認できます",
 			"highlight_3": "あなたが挙げたストアだけを調べ、価格はアカウント経由ではなく公開ページのものだと明示します",
 			"highlight_4": "カートや決済に到達する手段をそもそも持ちません",
-			"highlight_5": "保存した好みは「好み」タブでグループに整理できます",
+			"highlight_5": "保存した好みを「わたしについて」タブでグループに整理",
 			"page_label": "Personal Shopper"
 		},
 		historyTab: {
@@ -1123,7 +1137,7 @@ var CATALOGS = {
 			"search_label": "保存したおすすめを検索",
 			"your_past_advisor_conversations_and_recommendati": "上で相談して、気に入ったおすすめを保存すると、ここに表示されます。",
 			"save_picks_title": "チャットからおすすめを追加",
-			"save_picks_help": "アドバイザーの返信（または personal-shopper ブロックだけ）をコピーしてここに貼り付け、「確認」を選びます。その後、ほしいおすすめを保存します。",
+			"save_picks_help": "アドバイザーの返信（または personal-shopper ブロックだけ）をコピーしてここに貼り付け、「確認」を選びます。おすすめは最初はすべてキープされています。いらないものを外してから、まとめて保存します。",
 			"save_picks_label": "アドバイザーの返信",
 			"save_picks_saved": "保存しました。",
 			"save_picks_failed": "保存できませんでした（{{code}}）。",
@@ -1137,7 +1151,8 @@ var CATALOGS = {
 			"close_paste": "閉じる",
 			"advice_only_block": "商品はなく、アドバイスだけです。",
 			"save_advice": "アドバイスを保存",
-			"save_advice_named": "アドバイスを保存：「{{problem}}」"
+			"save_kept": "おすすめ {{count}} 件を保存",
+			"save_kept_one": "このおすすめを保存"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
@@ -1206,13 +1221,14 @@ var CATALOGS = {
 			"liked": "いいね",
 			"bought": "購入済み",
 			"skipped": "見送り",
-			"saved": "保存済み",
-			"save": "保存",
-			"save_named": "{{name}} を保存",
 			"watch": "価格を見守る",
 			"watch_soon": "近日公開",
 			"open_on": "{{host}} で開く",
-			"how_did_it_go": "どうでしたか？"
+			"how_did_it_go": "どうでしたか？",
+			"keep": "キープ",
+			"kept": "キープ中",
+			"keep_named": "{{name}} をキープ",
+			"watch_soon_short": "近日"
 		},
 		aboutMe: {
 			"likes_title": "好きなもの",
@@ -1232,7 +1248,7 @@ var CATALOGS = {
 			"highlight_2": "앱에서 대화를 시작하면 질문과 가장 가까운 취향, 스토어, 최근 추천이 함께 들어갑니다 — 보내기 전에 확인할 수 있습니다",
 			"highlight_3": "사용자가 지목한 스토어만 조사하고, 가격이 계정이 아니라 공개 페이지에서 나온 것임을 알려 줍니다",
 			"highlight_4": "장바구니나 결제에 도달할 방법 자체가 없습니다",
-			"highlight_5": "저장한 취향은 취향 탭에서 그룹으로 정리할 수 있습니다",
+			"highlight_5": "저장한 선호를 내 정보 탭에서 그룹으로 정리",
 			"page_label": "Personal Shopper"
 		},
 		historyTab: {
@@ -1244,7 +1260,7 @@ var CATALOGS = {
 			"search_label": "저장한 추천 검색",
 			"your_past_advisor_conversations_and_recommendati": "위에서 물어본 뒤 마음에 드는 추천을 저장하면 여기에 나타납니다.",
 			"save_picks_title": "채팅에서 추천 추가",
-			"save_picks_help": "어드바이저의 답변(또는 personal-shopper 블록만)을 복사해 여기에 붙여 넣고 확인을 누르세요. 그다음 원하는 추천을 저장하세요.",
+			"save_picks_help": "어드바이저의 답변(또는 personal-shopper 블록만)을 복사해 여기에 붙여 넣고 확인을 누르세요. 모든 추천은 처음에 담겨 있습니다. 원하지 않는 것을 빼고 함께 저장하세요.",
 			"save_picks_label": "어드바이저 답변",
 			"save_picks_saved": "저장했습니다.",
 			"save_picks_failed": "저장하지 못했습니다({{code}}).",
@@ -1258,7 +1274,8 @@ var CATALOGS = {
 			"close_paste": "닫기",
 			"advice_only_block": "상품 없이 조언만 있습니다.",
 			"save_advice": "조언 저장",
-			"save_advice_named": "조언 저장: “{{problem}}”"
+			"save_kept": "추천 {{count}}개 저장",
+			"save_kept_one": "이 추천 저장"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
@@ -1327,13 +1344,14 @@ var CATALOGS = {
 			"liked": "좋아요",
 			"bought": "구매함",
 			"skipped": "건너뜀",
-			"saved": "저장됨",
-			"save": "저장",
-			"save_named": "{{name}} 저장",
 			"watch": "가격 지켜보기",
 			"watch_soon": "곧 제공",
 			"open_on": "{{host}}에서 열기",
-			"how_did_it_go": "어땠나요?"
+			"how_did_it_go": "어땠나요?",
+			"keep": "담기",
+			"kept": "담음",
+			"keep_named": "{{name}} 담기",
+			"watch_soon_short": "곧"
 		},
 		aboutMe: {
 			"likes_title": "좋아하는 것",
@@ -1351,7 +1369,7 @@ var CATALOGS = {
 			"highlight_2": "Um chat iniciado pelo app leva as preferências mais próximas do seu pedido, suas lojas e recomendações recentes — você as vê antes de enviar",
 			"highlight_3": "Pesquisa apenas as lojas que você indicar, e avisa que os preços vêm de páginas públicas, não da sua conta",
 			"highlight_4": "Ele não tem como chegar ao carrinho ou ao checkout",
-			"highlight_5": "Organize suas preferências salvas em grupos na aba Preferências",
+			"highlight_5": "Organize suas preferências salvas em grupos na aba Sobre mim",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Pesquise produtos nas lojas públicas indicadas, mantendo decisão, carrinho, conta e checkout sob seu controle.",
 			"configuration_1": "Não são necessárias credenciais de lojas. Salve Preferências e Sites no app; Falar com o consultor copia os relevantes para a mensagem do chat, e você pode editá-los antes de enviar."
@@ -1365,7 +1383,7 @@ var CATALOGS = {
 			"search_label": "Buscar nas escolhas salvas",
 			"your_past_advisor_conversations_and_recommendati": "Pergunte acima e salve as escolhas de que gostar. Elas aparecem aqui.",
 			"save_picks_title": "Adicionar escolhas de um chat",
-			"save_picks_help": "Copie a resposta do consultor (ou só o bloco personal-shopper), cole aqui e escolha Verificar. Depois salve as escolhas que quiser.",
+			"save_picks_help": "Copie a resposta do consultor (ou só o bloco personal-shopper), cole aqui e escolha Verificar. Toda escolha começa mantida; tire as que não quiser e salve juntas.",
 			"save_picks_label": "Resposta do consultor",
 			"save_picks_saved": "Salvo.",
 			"save_picks_failed": "Não foi possível salvar ({{code}}).",
@@ -1379,7 +1397,8 @@ var CATALOGS = {
 			"close_paste": "Fechar",
 			"advice_only_block": "Sem produtos, só um conselho.",
 			"save_advice": "Salvar conselho",
-			"save_advice_named": "Salvar conselho: “{{problem}}”"
+			"save_kept": "Salvar {{count}} escolhas",
+			"save_kept_one": "Salvar esta escolha"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
@@ -1448,13 +1467,14 @@ var CATALOGS = {
 			"liked": "Gostei",
 			"bought": "Comprei",
 			"skipped": "Pulei",
-			"saved": "Salvo",
-			"save": "Salvar",
-			"save_named": "Salvar {{name}}",
 			"watch": "Acompanhar preço",
 			"watch_soon": "Em breve",
 			"open_on": "Abrir em {{host}}",
-			"how_did_it_go": "Como foi?"
+			"how_did_it_go": "Como foi?",
+			"keep": "Manter",
+			"kept": "Mantido",
+			"keep_named": "Manter {{name}}",
+			"watch_soon_short": "em breve"
 		},
 		aboutMe: {
 			"likes_title": "Do que você gosta",
@@ -1474,7 +1494,7 @@ var CATALOGS = {
 			"highlight_2": "Чат из приложения берёт предпочтения, ближайшие к вашему запросу, ваши магазины и недавние подборки — вы видите их до отправки",
 			"highlight_3": "Изучает только те магазины, которые вы назвали, и предупреждает, что цены взяты с общедоступных страниц, а не из вашего аккаунта",
 			"highlight_4": "У него нет никакой возможности добраться до корзины или оплаты",
-			"highlight_5": "Разложите сохранённые предпочтения по группам на вкладке «Предпочтения»",
+			"highlight_5": "Раскладывайте сохранённые предпочтения по группам на вкладке «Обо мне»",
 			"page_label": "Personal Shopper"
 		},
 		historyTab: {
@@ -1486,7 +1506,7 @@ var CATALOGS = {
 			"search_label": "Поиск по сохранённым находкам",
 			"your_past_advisor_conversations_and_recommendati": "Спросите выше и сохраните понравившиеся находки. Они появятся здесь.",
 			"save_picks_title": "Добавить находки из чата",
-			"save_picks_help": "Скопируйте ответ советника (или только блок personal-shopper), вставьте сюда и нажмите «Проверить». Затем сохраните нужные находки.",
+			"save_picks_help": "Скопируйте ответ советника (или только блок personal-shopper), вставьте сюда и нажмите «Проверить». Все находки сначала оставлены; уберите ненужные и сохраните остальные вместе.",
 			"save_picks_label": "Ответ советника",
 			"save_picks_saved": "Сохранено.",
 			"save_picks_failed": "Не удалось сохранить ({{code}}).",
@@ -1500,7 +1520,8 @@ var CATALOGS = {
 			"close_paste": "Закрыть",
 			"advice_only_block": "Товаров нет, только совет.",
 			"save_advice": "Сохранить совет",
-			"save_advice_named": "Сохранить совет: «{{problem}}»"
+			"save_kept": "Сохранить находки: {{count}}",
+			"save_kept_one": "Сохранить эту находку"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
@@ -1569,13 +1590,14 @@ var CATALOGS = {
 			"liked": "Нравится",
 			"bought": "Куплено",
 			"skipped": "Пропущено",
-			"saved": "Сохранено",
-			"save": "Сохранить",
-			"save_named": "Сохранить {{name}}",
 			"watch": "Следить за ценой",
 			"watch_soon": "Скоро",
 			"open_on": "Открыть на {{host}}",
-			"how_did_it_go": "Как всё прошло?"
+			"how_did_it_go": "Как всё прошло?",
+			"keep": "Оставить",
+			"kept": "Оставлено",
+			"keep_named": "Оставить {{name}}",
+			"watch_soon_short": "скоро"
 		},
 		aboutMe: {
 			"likes_title": "Что вам нравится",
@@ -1595,7 +1617,7 @@ var CATALOGS = {
 			"highlight_2": "从应用开始对话，会带上和你的问题最相关的偏好、你的商店和最近的推荐——发送前你都能看到",
 			"highlight_3": "只查你点名的商店，并会说明价格来自公开页面，而不是你登录后看到的价格",
 			"highlight_4": "它根本没有办法碰到购物车和结账",
-			"highlight_5": "在“偏好”标签页里把存下来的偏好分组",
+			"highlight_5": "在“关于我”里把存下的偏好分组整理",
 			"page_label": "Personal Shopper"
 		},
 		historyTab: {
@@ -1607,7 +1629,7 @@ var CATALOGS = {
 			"search_label": "搜索已存推荐",
 			"your_past_advisor_conversations_and_recommendati": "在上面提问，然后把喜欢的推荐存下来，就会显示在这里。",
 			"save_picks_title": "从对话中添加推荐",
-			"save_picks_help": "复制顾问的回复（或只复制其中的 personal-shopper 块），粘贴到这里，然后点“检查”。再保存你想要的推荐。",
+			"save_picks_help": "复制顾问的回复（或只复制其中的 personal-shopper 块），粘贴到这里，然后点“检查”。每个推荐默认保留；去掉不要的，再一起保存。",
 			"save_picks_label": "顾问回复",
 			"save_picks_saved": "已保存。",
 			"save_picks_failed": "保存失败（{{code}}）。",
@@ -1621,7 +1643,8 @@ var CATALOGS = {
 			"close_paste": "关闭",
 			"advice_only_block": "没有商品，只有建议。",
 			"save_advice": "保存建议",
-			"save_advice_named": "保存建议：“{{problem}}”"
+			"save_kept": "保存 {{count}} 个推荐",
+			"save_kept_one": "保存这个推荐"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
@@ -1690,13 +1713,14 @@ var CATALOGS = {
 			"liked": "喜欢",
 			"bought": "已买",
 			"skipped": "跳过",
-			"saved": "已保存",
-			"save": "保存",
-			"save_named": "保存 {{name}}",
 			"watch": "关注价格",
 			"watch_soon": "即将推出",
 			"open_on": "在 {{host}} 打开",
-			"how_did_it_go": "结果怎么样？"
+			"how_did_it_go": "结果怎么样？",
+			"keep": "保留",
+			"kept": "已保留",
+			"keep_named": "保留 {{name}}",
+			"watch_soon_short": "即将"
 		},
 		aboutMe: {
 			"likes_title": "你的喜好",
@@ -2468,16 +2492,18 @@ function parseBody(body) {
 * can do with it.
 *
 * Used for saved picks (History, with Liked / Bought / Skipped) and for picks
-* read from a pasted chat reply (with Save). The on-page chat (a later step)
-* renders the same card for each pick in a reply.
+* read from a pasted chat reply (with Keep, a toggle: the block's one Save
+* button saves the kept ones together as one entry). The on-page chat (a
+* later step) renders the same card for each pick in a reply.
 *
-* Nothing is written from the card itself: Save and the feedback buttons call
+* Nothing is written from the card itself: Keep and the feedback buttons call
 * the handlers the parent passes. The store link is shown only for an http(s)
 * URL (the backend refuses anything else too) and opens in the person's own
 * browser with no opener and no referrer.
 *
 * Watch is a placeholder until the watch list lands: it is shown so the card's
-* layout does not change later, marked "coming soon", and does nothing.
+* layout does not change later, says "Soon" on its face (a hover title does
+* not reach touch screens), and does nothing.
 */
 var FEEDBACK = [
 	{
@@ -2507,7 +2533,7 @@ function storeHost(url) {
 		return null;
 	}
 }
-function ProductCard({ product, feedback, onFeedback, onSave, saveState = "idle" }) {
+function ProductCard({ product, feedback, onFeedback, picked, onPick }) {
 	const host = storeHost(product.url);
 	return /* @__PURE__ */ jsxs("article", {
 		"aria-label": product.name,
@@ -2528,7 +2554,7 @@ function ProductCard({ product, feedback, onFeedback, onSave, saveState = "idle"
 						href: product.url,
 						target: "_blank",
 						rel: "noopener noreferrer",
-						className: "mt-1 inline-flex items-center gap-1 max-w-full text-xs text-[var(--accent)] hover:underline",
+						className: "mt-1 py-1 min-h-6 inline-flex items-center gap-1 max-w-full text-xs text-[var(--accent)] hover:underline",
 						children: [
 							/* @__PURE__ */ jsx(Store, {
 								size: 12,
@@ -2548,27 +2574,12 @@ function ProductCard({ product, feedback, onFeedback, onSave, saveState = "idle"
 			}),
 			/* @__PURE__ */ jsxs("div", {
 				className: "flex flex-wrap items-center gap-2",
-				children: [onSave ? saveState === "saved" ? /* @__PURE__ */ jsxs("span", {
-					role: "status",
-					className: "inline-flex items-center gap-1 text-xs text-[var(--ok)]",
-					children: [
-						/* @__PURE__ */ jsx(Check, { size: 14 }),
-						" ",
-						t("productCard.saved")
-					]
-				}) : /* @__PURE__ */ jsxs(Btn, {
-					primary: true,
-					onClick: () => {
-						if (saveState !== "saving") onSave();
-					},
-					"aria-disabled": saveState === "saving",
-					"aria-busy": saveState === "saving",
-					"aria-label": t("productCard.save_named", { name: product.name }),
-					children: [
-						/* @__PURE__ */ jsx(Bookmark, { size: 14 }),
-						" ",
-						t("productCard.save")
-					]
+				children: [onPick ? /* @__PURE__ */ jsxs(Btn, {
+					primary: picked,
+					onClick: onPick,
+					"aria-pressed": !!picked,
+					"aria-label": t("productCard.keep_named", { name: product.name }),
+					children: [picked ? /* @__PURE__ */ jsx(Check, { size: 14 }) : /* @__PURE__ */ jsx(CirclePlus, { size: 14 }), picked ? t("productCard.kept") : t("productCard.keep")]
 				}) : null, /* @__PURE__ */ jsxs(Btn, {
 					"aria-disabled": true,
 					title: t("productCard.watch_soon"),
@@ -2577,7 +2588,11 @@ function ProductCard({ product, feedback, onFeedback, onSave, saveState = "idle"
 					children: [
 						/* @__PURE__ */ jsx(Eye, { size: 14 }),
 						" ",
-						t("productCard.watch")
+						t("productCard.watch"),
+						/* @__PURE__ */ jsxs("span", {
+							className: "text-xs text-[var(--muted)]",
+							children: ["· ", t("productCard.watch_soon_short")]
+						})
 					]
 				})]
 			}),
@@ -2610,9 +2625,12 @@ function ProductCard({ product, feedback, onFeedback, onSave, saveState = "idle"
 *
 * Picks are added by "Add picks from a chat" (folded by default): the person
 * pastes the advisor's reply, the page shows each `personal-shopper` block in
-* it with its products as cards (`pickBlock.ts`), and each card's Save posts
-* that one product, with its block's problem and advice, to `POST /history`.
-* A block with no products saves its advice alone. The page cannot read the
+* it with its products as cards (`pickBlock.ts`). Every product starts kept;
+* the person can drop any with its Keep toggle, and the block's one Save posts
+* the block with the kept products to `POST /history` as ONE entry. One ask is
+* one entry: the advisor's next chat reads only the last few entries, so an
+* ask split into one entry per product would crowd out every other ask. A
+* block with no products saves its advice alone. The page cannot read the
 * chat itself; the on-page chat (a later step) replaces the paste.
 */
 async function fetchHistory(shopApi, limit = 20) {
@@ -2632,6 +2650,14 @@ function HistoryTab() {
 	const shopApi = useShopApi();
 	const [searchQuery, setSearchQuery] = useState("");
 	const [pasteOpen, setPasteOpen] = useState(false);
+	const openButton = useRef(null);
+	const focusOpen = useRef(false);
+	useEffect(() => {
+		if (!pasteOpen && focusOpen.current) {
+			focusOpen.current = false;
+			openButton.current?.focus();
+		}
+	}, [pasteOpen]);
 	const { data, isLoading } = useQuery({
 		queryKey: ["personal-shopper", "history"],
 		queryFn: () => fetchHistory(shopApi)
@@ -2665,6 +2691,7 @@ function HistoryTab() {
 						className: "pl-8 w-full"
 					})]
 				}) : null, !pasteOpen ? /* @__PURE__ */ jsxs(Btn, {
+					ref: openButton,
 					onClick: () => setPasteOpen(true),
 					"aria-expanded": false,
 					children: [
@@ -2674,7 +2701,10 @@ function HistoryTab() {
 					]
 				}) : null]
 			}),
-			pasteOpen ? /* @__PURE__ */ jsx(SavePicks, { onClose: () => setPasteOpen(false) }) : null,
+			pasteOpen ? /* @__PURE__ */ jsx(SavePicks, { onClose: () => {
+				focusOpen.current = true;
+				setPasteOpen(false);
+			} }) : null,
 			sessions.length === 0 && /* @__PURE__ */ jsx(EmptyState, {
 				icon: /* @__PURE__ */ jsx(Clock, { size: 28 }),
 				title: t("historyTab.no_history_yet"),
@@ -2711,38 +2741,33 @@ function SavePicks({ onClose }) {
 	const [checkError, setCheckError] = useState(null);
 	const [blocks, setBlocks] = useState(null);
 	const [skipped, setSkipped] = useState(0);
+	const [dropped, setDropped] = useState(/* @__PURE__ */ new Set());
 	const [saved, setSaved] = useState(/* @__PURE__ */ new Set());
 	const save = useMutation({
 		mutationFn: ({ entry }) => addHistory(shopApi, entry),
-		onSuccess: (_data, { key }) => {
-			setSaved((prev) => new Set(prev).add(key));
+		onSuccess: (_data, { block }) => {
+			setSaved((prev) => new Set(prev).add(block));
 			queryClient.invalidateQueries({ queryKey: ["personal-shopper", "history"] });
 		}
 	});
-	const reset = () => {
-		setCheckError(null);
-		setBlocks(null);
-		setSaved(/* @__PURE__ */ new Set());
-		save.reset();
-	};
 	const check = () => {
 		if (!text.trim()) return;
-		reset();
+		save.reset();
 		const parsed = parsePickBlocks(text);
 		if (!parsed.ok) {
 			setCheckError(parsed.error);
+			setBlocks(null);
 			return;
 		}
+		setCheckError(null);
 		setBlocks(parsed.blocks);
 		setSkipped(parsed.skipped);
 	};
-	const saveOne = (entry, key) => {
-		if (!save.isPending) save.mutate({
-			entry,
-			key
-		});
-	};
-	const stateOf = (key) => saved.has(key) ? "saved" : save.isPending && save.variables?.key === key ? "saving" : "idle";
+	const toggle = (key) => setDropped((prev) => {
+		const next = new Set(prev);
+		if (!next.delete(key)) next.add(key);
+		return next;
+	});
 	const valid = blocks?.filter((b) => b.ok).length ?? 0;
 	return /* @__PURE__ */ jsxs("section", {
 		"aria-label": t("historyTab.save_picks_title"),
@@ -2768,10 +2793,15 @@ function SavePicks({ onClose }) {
 				})]
 			}),
 			/* @__PURE__ */ jsx("textarea", {
+				autoFocus: true,
 				value: text,
 				onChange: (e) => {
 					setText(e.target.value);
-					reset();
+					setCheckError(null);
+					setBlocks(null);
+					setDropped(/* @__PURE__ */ new Set());
+					setSaved(/* @__PURE__ */ new Set());
+					save.reset();
 				},
 				maxLength: MAX_PASTE_CHARS,
 				rows: 3,
@@ -2798,47 +2828,78 @@ function SavePicks({ onClose }) {
 				className: "text-xs text-[var(--muted)]",
 				children: t("historyTab.blocks_left_out", { count: String(skipped) })
 			}) : null,
-			blocks?.map((block, i) => block.ok ? /* @__PURE__ */ jsxs("div", {
-				className: "space-y-2",
-				children: [/* @__PURE__ */ jsxs("h4", {
-					className: "text-sm font-medium text-[var(--text)]",
+			blocks?.map((block, i) => {
+				if (!block.ok) return /* @__PURE__ */ jsx("p", {
+					className: "text-xs text-[var(--muted)]",
+					children: pickErrorText(block.error)
+				}, i);
+				const { entry } = block;
+				const kept = entry.products.filter((_, j) => !dropped.has(`${i}:${j}`));
+				const isSaved = saved.has(i);
+				const busy = save.isPending && save.variables?.block === i;
+				const label = entry.products.length === 0 ? t("historyTab.save_advice") : kept.length === 1 ? t("historyTab.save_kept_one") : t("historyTab.save_kept", { count: String(kept.length) });
+				return /* @__PURE__ */ jsxs("div", {
+					className: "space-y-2 pt-3 border-t border-[var(--border)]",
 					children: [
-						"“",
-						block.entry.problem,
-						"”"
-					]
-				}), block.entry.products.length > 0 ? /* @__PURE__ */ jsx("div", {
-					className: "grid gap-3 sm:grid-cols-2",
-					children: block.entry.products.map((product, j) => /* @__PURE__ */ jsx(ProductCard, {
-						product,
-						onSave: () => saveOne({
-							...block.entry,
-							products: [product]
-						}, `${i}:${j}`),
-						saveState: stateOf(`${i}:${j}`)
-					}, j))
-				}) : /* @__PURE__ */ jsxs("div", {
-					className: "flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]",
-					children: [
-						/* @__PURE__ */ jsx(Lightbulb, { size: 12 }),
-						" ",
-						t("historyTab.advice_only_block"),
-						stateOf(`${i}:advice`) === "saved" ? /* @__PURE__ */ jsx("span", {
+						/* @__PURE__ */ jsxs("h4", {
+							className: "text-sm font-medium text-[var(--text)]",
+							children: [
+								"“",
+								entry.problem,
+								"”"
+							]
+						}),
+						entry.advice ? /* @__PURE__ */ jsx("p", {
+							className: "text-xs text-[var(--muted)]",
+							children: entry.advice
+						}) : null,
+						entry.products.length > 0 ? /* @__PURE__ */ jsx("div", {
+							className: "grid gap-3 sm:grid-cols-2",
+							children: entry.products.map((product, j) => /* @__PURE__ */ jsx(ProductCard, {
+								product,
+								picked: !dropped.has(`${i}:${j}`),
+								onPick: isSaved ? void 0 : () => toggle(`${i}:${j}`)
+							}, j))
+						}) : /* @__PURE__ */ jsxs("p", {
+							className: "flex items-center gap-1.5 text-xs text-[var(--muted)]",
+							children: [
+								/* @__PURE__ */ jsx(Lightbulb, { size: 12 }),
+								" ",
+								t("historyTab.advice_only_block")
+							]
+						}),
+						isSaved ? /* @__PURE__ */ jsxs("p", {
 							role: "status",
-							className: "text-[var(--ok)]",
-							children: t("historyTab.save_picks_saved")
-						}) : /* @__PURE__ */ jsx(Btn, {
-							onClick: () => saveOne(block.entry, `${i}:advice`),
-							"aria-disabled": save.isPending,
-							"aria-label": t("historyTab.save_advice_named", { problem: block.entry.problem }),
-							children: t("historyTab.save_advice")
+							className: "inline-flex items-center gap-1 text-xs text-[var(--ok)]",
+							children: [
+								/* @__PURE__ */ jsx(Check, { size: 14 }),
+								" ",
+								t("historyTab.save_picks_saved")
+							]
+						}) : /* @__PURE__ */ jsxs(Btn, {
+							primary: true,
+							onClick: () => {
+								if (save.isPending || entry.products.length > 0 && kept.length === 0) return;
+								save.mutate({
+									entry: {
+										...entry,
+										products: kept
+									},
+									block: i
+								});
+							},
+							"aria-disabled": save.isPending || entry.products.length > 0 && kept.length === 0,
+							"aria-busy": busy,
+							"aria-label": `${label}: “${entry.problem}”`,
+							children: [
+								/* @__PURE__ */ jsx(Bookmark, { size: 14 }),
+								" ",
+								label
+							]
 						})
 					]
-				})]
-			}, i) : /* @__PURE__ */ jsx("p", {
-				className: "text-xs text-[var(--muted)]",
-				children: pickErrorText(block.error)
-			}, i))
+				}, i);
+			})
 		]
 	});
 }
@@ -2958,7 +3019,7 @@ function PersonalShopperPage() {
 					children: [/* @__PURE__ */ jsxs("section", {
 						"data-slot": "conversation",
 						"aria-labelledby": "ps-ask-title",
-						className: "flex-1 min-w-0 p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3",
+						className: "flex-1 min-w-0 lg:self-start p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3",
 						children: [
 							/* @__PURE__ */ jsx("h2", {
 								id: "ps-ask-title",
@@ -3034,15 +3095,15 @@ var STEPS = [
 function HowItWorks() {
 	return /* @__PURE__ */ jsxs("aside", {
 		"aria-labelledby": "ps-how-title",
-		className: "lg:w-[340px] flex-shrink-0 p-5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] space-y-3",
+		className: "lg:w-[340px] flex-shrink-0 lg:self-start flex flex-col gap-3 p-5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]",
 		children: [
 			/* @__PURE__ */ jsx("h2", {
 				id: "ps-how-title",
-				className: "text-sm font-semibold text-[var(--text)]",
+				className: "hidden lg:block text-sm font-semibold text-[var(--text)]",
 				children: t("personalShopperPage.how_title")
 			}),
 			/* @__PURE__ */ jsx("ol", {
-				className: "space-y-2",
+				className: "hidden lg:block space-y-2",
 				children: STEPS.map(({ icon: Icon, key }) => /* @__PURE__ */ jsxs("li", {
 					className: "flex items-start gap-2 text-sm text-[var(--text)]",
 					children: [/* @__PURE__ */ jsx(Icon, {

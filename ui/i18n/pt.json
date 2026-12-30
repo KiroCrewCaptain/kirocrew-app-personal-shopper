@@ -6,7 +6,7 @@
     "highlight_2": "Um chat iniciado pelo app leva as preferências mais próximas do seu pedido, suas lojas e recomendações recentes — você as vê antes de enviar",
     "highlight_3": "Pesquisa apenas as lojas que você indicar, e avisa que os preços vêm de páginas públicas, não da sua conta",
     "highlight_4": "Ele não tem como chegar ao carrinho ou ao checkout",
-    "highlight_5": "Organize suas preferências salvas em grupos na aba Preferências",
+    "highlight_5": "Organize suas preferências salvas em grupos na aba Sobre mim",
     "page_label": "Personal Shopper",
     "use_case_1": "Pesquise produtos nas lojas públicas indicadas, mantendo decisão, carrinho, conta e checkout sob seu controle.",
     "configuration_1": "Não são necessárias credenciais de lojas. Salve Preferências e Sites no app; Falar com o consultor copia os relevantes para a mensagem do chat, e você pode editá-los antes de enviar."
@@ -20,7 +20,7 @@
     "search_label": "Buscar nas escolhas salvas",
     "your_past_advisor_conversations_and_recommendati": "Pergunte acima e salve as escolhas de que gostar. Elas aparecem aqui.",
     "save_picks_title": "Adicionar escolhas de um chat",
-    "save_picks_help": "Copie a resposta do consultor (ou só o bloco personal-shopper), cole aqui e escolha Verificar. Depois salve as escolhas que quiser.",
+    "save_picks_help": "Copie a resposta do consultor (ou só o bloco personal-shopper), cole aqui e escolha Verificar. Toda escolha começa mantida; tire as que não quiser e salve juntas.",
     "save_picks_label": "Resposta do consultor",
     "save_picks_saved": "Salvo.",
     "save_picks_failed": "Não foi possível salvar ({{code}}).",
@@ -34,7 +34,8 @@
     "close_paste": "Fechar",
     "advice_only_block": "Sem produtos, só um conselho.",
     "save_advice": "Salvar conselho",
-    "save_advice_named": "Salvar conselho: “{{problem}}”"
+    "save_kept": "Salvar {{count}} escolhas",
+    "save_kept_one": "Salvar esta escolha"
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",
@@ -103,13 +104,14 @@
     "liked": "Gostei",
     "bought": "Comprei",
     "skipped": "Pulei",
-    "saved": "Salvo",
-    "save": "Salvar",
-    "save_named": "Salvar {{name}}",
     "watch": "Acompanhar preço",
     "watch_soon": "Em breve",
     "open_on": "Abrir em {{host}}",
-    "how_did_it_go": "Como foi?"
+    "how_did_it_go": "Como foi?",
+    "keep": "Manter",
+    "kept": "Mantido",
+    "keep_named": "Manter {{name}}",
+    "watch_soon_short": "em breve"
   },
   "aboutMe": {
     "likes_title": "Do que você gosta",

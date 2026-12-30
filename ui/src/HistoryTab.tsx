@@ -4,15 +4,18 @@
  *
  * Picks are added by "Add picks from a chat" (folded by default): the person
  * pastes the advisor's reply, the page shows each `personal-shopper` block in
- * it with its products as cards (`pickBlock.ts`), and each card's Save posts
- * that one product, with its block's problem and advice, to `POST /history`.
- * A block with no products saves its advice alone. The page cannot read the
+ * it with its products as cards (`pickBlock.ts`). Every product starts kept;
+ * the person can drop any with its Keep toggle, and the block's one Save posts
+ * the block with the kept products to `POST /history` as ONE entry. One ask is
+ * one entry: the advisor's next chat reads only the last few entries, so an
+ * ask split into one entry per product would crowd out every other ask. A
+ * block with no products saves its advice alone. The page cannot read the
  * chat itself; the on-page chat (a later step) replaces the paste.
  */
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ClipboardPaste, Clock, Lightbulb, Search, X } from 'lucide-react'
+import { Bookmark, Check, ClipboardPaste, Clock, Lightbulb, Search, X } from 'lucide-react'
 import { Btn, EmptyState, ErrorNotice, Input } from '@kirocrew/app-sdk/ui'
 import { useShopApi, type ShopApi } from './api'
 import { MAX_PASTE_CHARS, parsePickBlocks, type PickEntry, type PickError, type PickResult } from './pickBlock'
@@ -52,6 +55,16 @@ export function HistoryTab() {
   const shopApi = useShopApi()
   const [searchQuery, setSearchQuery] = useState('')
   const [pasteOpen, setPasteOpen] = useState(false)
+  // Closing the panel removes the control that had focus; hand it back to the
+  // button that opens the panel again, not to the page body.
+  const openButton = useRef<HTMLButtonElement>(null)
+  const focusOpen = useRef(false)
+  useEffect(() => {
+    if (!pasteOpen && focusOpen.current) {
+      focusOpen.current = false
+      openButton.current?.focus()
+    }
+  }, [pasteOpen])
 
   const { data, isLoading } = useQuery({
     queryKey: ['personal-shopper', 'history'],
@@ -97,13 +110,15 @@ export function HistoryTab() {
           </div>
         ) : null}
         {!pasteOpen ? (
-          <Btn onClick={() => setPasteOpen(true)} aria-expanded={false}>
+          <Btn ref={openButton} onClick={() => setPasteOpen(true)} aria-expanded={false}>
             <ClipboardPaste size={14} /> {t('historyTab.add_from_chat')}
           </Btn>
         ) : null}
       </div>
 
-      {pasteOpen ? <SavePicks onClose={() => setPasteOpen(false)} /> : null}
+      {pasteOpen ? (
+        <SavePicks onClose={() => { focusOpen.current = true; setPasteOpen(false) }} />
+      ) : null}
 
       {/* Empty state */}
       {sessions.length === 0 && (
@@ -155,41 +170,40 @@ function SavePicks({ onClose }: { onClose: () => void }) {
   const [checkError, setCheckError] = useState<PickError | null>(null)
   const [blocks, setBlocks] = useState<PickResult[] | null>(null)
   const [skipped, setSkipped] = useState(0)
-  // Which cards were saved, as "<block>:<product>" ("<block>:advice" for a block with none).
-  const [saved, setSaved] = useState<ReadonlySet<string>>(new Set())
+  // Products the person dropped, as "<block>:<product>"; everything else is kept.
+  const [dropped, setDropped] = useState<ReadonlySet<string>>(new Set())
+  // Blocks already saved from this text. Kept across Check on the same text, so
+  // a second Check cannot offer the same block for saving twice.
+  const [saved, setSaved] = useState<ReadonlySet<number>>(new Set())
 
   const save = useMutation({
-    mutationFn: ({ entry }: { entry: PickEntry; key: string }) => addHistory(shopApi, entry),
-    onSuccess: (_data, { key }) => {
-      setSaved((prev) => new Set(prev).add(key))
+    mutationFn: ({ entry }: { entry: PickEntry; block: number }) => addHistory(shopApi, entry),
+    onSuccess: (_data, { block }) => {
+      setSaved((prev) => new Set(prev).add(block))
       queryClient.invalidateQueries({ queryKey: ['personal-shopper', 'history'] })
     },
   })
 
-  const reset = () => {
-    setCheckError(null)
-    setBlocks(null)
-    setSaved(new Set())
-    save.reset()
-  }
-
   const check = () => {
     if (!text.trim()) return
-    reset()
+    save.reset()
     const parsed = parsePickBlocks(text)
     if (!parsed.ok) {
       setCheckError(parsed.error)
+      setBlocks(null)
       return
     }
+    setCheckError(null)
     setBlocks(parsed.blocks)
     setSkipped(parsed.skipped)
   }
 
-  const saveOne = (entry: PickEntry, key: string) => {
-    if (!save.isPending) save.mutate({ entry, key })
-  }
-  const stateOf = (key: string) =>
-    saved.has(key) ? 'saved' : save.isPending && save.variables?.key === key ? 'saving' : 'idle'
+  const toggle = (key: string) =>
+    setDropped((prev) => {
+      const next = new Set(prev)
+      if (!next.delete(key)) next.add(key)
+      return next
+    })
 
   const valid = blocks?.filter((b) => b.ok).length ?? 0
 
@@ -213,8 +227,17 @@ function SavePicks({ onClose }: { onClose: () => void }) {
         </button>
       </div>
       <textarea
+        autoFocus
         value={text}
-        onChange={(e) => { setText(e.target.value); reset() }}
+        onChange={(e) => {
+          // New text is a new paste: what was saved or dropped belonged to the old one.
+          setText(e.target.value)
+          setCheckError(null)
+          setBlocks(null)
+          setDropped(new Set())
+          setSaved(new Set())
+          save.reset()
+        }}
         maxLength={MAX_PASTE_CHARS}
         rows={3}
         aria-label={t('historyTab.save_picks_label')}
@@ -240,42 +263,60 @@ function SavePicks({ onClose }: { onClose: () => void }) {
           {t('historyTab.blocks_left_out', { count: String(skipped) })}
         </p>
       ) : null}
-      {blocks?.map((block, i) =>
-        block.ok ? (
-          <div key={i} className="space-y-2">
-            <h4 className="text-sm font-medium text-[var(--text)]">“{block.entry.problem}”</h4>
-            {block.entry.products.length > 0 ? (
+      {blocks?.map((block, i) => {
+        if (!block.ok) {
+          return <p key={i} className="text-xs text-[var(--muted)]">{pickErrorText(block.error)}</p>
+        }
+        const { entry } = block
+        const kept = entry.products.filter((_, j) => !dropped.has(`${i}:${j}`))
+        const isSaved = saved.has(i)
+        const busy = save.isPending && save.variables?.block === i
+        const label = entry.products.length === 0
+          ? t('historyTab.save_advice')
+          : kept.length === 1
+            ? t('historyTab.save_kept_one')
+            : t('historyTab.save_kept', { count: String(kept.length) })
+        return (
+          <div key={i} className="space-y-2 pt-3 border-t border-[var(--border)]">
+            <h4 className="text-sm font-medium text-[var(--text)]">“{entry.problem}”</h4>
+            {entry.advice ? <p className="text-xs text-[var(--muted)]">{entry.advice}</p> : null}
+            {entry.products.length > 0 ? (
               <div className="grid gap-3 sm:grid-cols-2">
-                {block.entry.products.map((product, j) => (
+                {entry.products.map((product, j) => (
                   <ProductCard
                     key={j}
                     product={product}
-                    onSave={() => saveOne({ ...block.entry, products: [product] }, `${i}:${j}`)}
-                    saveState={stateOf(`${i}:${j}`)}
+                    picked={!dropped.has(`${i}:${j}`)}
+                    onPick={isSaved ? undefined : () => toggle(`${i}:${j}`)}
                   />
                 ))}
               </div>
             ) : (
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
+              <p className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
                 <Lightbulb size={12} /> {t('historyTab.advice_only_block')}
-                {stateOf(`${i}:advice`) === 'saved' ? (
-                  <span role="status" className="text-[var(--ok)]">{t('historyTab.save_picks_saved')}</span>
-                ) : (
-                  <Btn
-                    onClick={() => saveOne(block.entry, `${i}:advice`)}
-                    aria-disabled={save.isPending}
-                    aria-label={t('historyTab.save_advice_named', { problem: block.entry.problem })}
-                  >
-                    {t('historyTab.save_advice')}
-                  </Btn>
-                )}
-              </div>
+              </p>
+            )}
+            {isSaved ? (
+              <p role="status" className="inline-flex items-center gap-1 text-xs text-[var(--ok)]">
+                <Check size={14} /> {t('historyTab.save_picks_saved')}
+              </p>
+            ) : (
+              <Btn
+                primary
+                onClick={() => {
+                  if (save.isPending || (entry.products.length > 0 && kept.length === 0)) return
+                  save.mutate({ entry: { ...entry, products: kept }, block: i })
+                }}
+                aria-disabled={save.isPending || (entry.products.length > 0 && kept.length === 0)}
+                aria-busy={busy}
+                aria-label={`${label}: “${entry.problem}”`}
+              >
+                <Bookmark size={14} /> {label}
+              </Btn>
             )}
           </div>
-        ) : (
-          <p key={i} className="text-xs text-[var(--muted)]">{pickErrorText(block.error)}</p>
-        ),
-      )}
+        )
+      })}
     </section>
   )
 }

@@ -1,8 +1,9 @@
 /**
  * "Add picks from a chat" (folded until opened) shows every `personal-shopper`
- * block in a paste with its products as cards, and posts only the card the
- * person saves (with its block's problem and advice) to `POST /history`. A block
- * it refuses never reaches the API.
+ * block in a paste with its products as cards. Every product starts kept; the
+ * block's one Save posts the block with the kept products to `POST /history`
+ * as ONE entry, so one ask never fills several of the few entries the
+ * advisor's next chat reads. A block it refuses never reaches the API.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
@@ -28,35 +29,63 @@ async function pasteAndCheck(text: string) {
 }
 
 describe('Add picks from a chat', () => {
-  it('is folded until opened, and closes again', async () => {
+  it('is folded until opened, moves focus into it, and hands focus back on close', async () => {
     renderWithProviders(<HistoryTab />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Add picks from a chat' }))
-    expect(screen.getByRole('textbox', { name: 'Advisor reply' })).toBeInTheDocument()
+    const open = await screen.findByRole('button', { name: 'Add picks from a chat' })
+    fireEvent.click(open)
+    const box = screen.getByRole('textbox', { name: 'Advisor reply' })
+    expect(box).toHaveFocus()
     fireEvent.click(screen.getByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('textbox', { name: 'Advisor reply' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Add picks from a chat' })).toHaveFocus()
   })
 
-  it('shows the products as cards, saves nothing until asked, then posts one card and refreshes', async () => {
+  it('saves one ask as one entry with every kept product, and nothing before Save', async () => {
     await pasteAndCheck(
       'Picks:\n' +
-        block('{"problem":"knees","advice":"cushion","products":[{"name":"Pegasus","price":129},{"name":"Clifton","price":145}]}'),
+        block(
+          '{"problem":"knees","advice":"cushion","products":[{"name":"Pegasus","price":129},{"name":"Clifton","price":145},{"name":"Nimbus","price":160}]}',
+        ),
     )
-    const save = await screen.findByRole('button', { name: 'Save Pegasus' })
-    expect(screen.getByText('“knees”')).toBeInTheDocument()
-    expect(screen.getByRole('article', { name: 'Clifton' })).toBeInTheDocument()
+    expect(await screen.findByText('“knees”')).toBeInTheDocument()
+    expect(screen.getByText('cushion')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Keep Pegasus' })).toHaveAttribute('aria-pressed', 'true')
+    // Drop one pick; the other two stay kept.
+    fireEvent.click(screen.getByRole('button', { name: 'Keep Clifton' }))
+    expect(screen.getByRole('button', { name: 'Keep Clifton' })).toHaveAttribute('aria-pressed', 'false')
     expect(shopApi.post).not.toHaveBeenCalled()
-    fireEvent.click(save)
-    await waitFor(() =>
-      expect(shopApi.post).toHaveBeenCalledWith('/history', {
-        problem: 'knees',
-        advice: 'cushion',
-        products: [{ name: 'Pegasus', price: 129 }],
-      }),
-    )
-    expect(await screen.findByRole('status')).toHaveTextContent('Saved')
-    expect(screen.queryByRole('button', { name: 'Save Pegasus' })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Save Clifton' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Save 2 picks: “knees”' }))
+    await waitFor(() => expect(shopApi.post).toHaveBeenCalledTimes(1))
+    expect(shopApi.post).toHaveBeenCalledWith('/history', {
+      problem: 'knees',
+      advice: 'cushion',
+      products: [
+        { name: 'Pegasus', price: 129 },
+        { name: 'Nimbus', price: 160 },
+      ],
+    })
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved.')
+    expect(screen.queryByRole('button', { name: /^Save/ })).toBeNull()
     expect(shopApi.get).toHaveBeenCalledTimes(2)
+  })
+
+  it('will not save a block with every product dropped', async () => {
+    await pasteAndCheck(block('{"problem":"knees","products":[{"name":"Pegasus"}]}'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Keep Pegasus' }))
+    const save = screen.getByRole('button', { name: 'Save 0 picks: “knees”' })
+    expect(save).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(save)
+    expect(shopApi.post).not.toHaveBeenCalled()
+  })
+
+  it('keeps a saved block saved when Check is pressed again on the same text', async () => {
+    await pasteAndCheck(block('{"problem":"knees","products":[{"name":"Pegasus"}]}'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Save this pick: “knees”' }))
+    await screen.findByRole('status')
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    expect(screen.queryByRole('button', { name: /^Save/ })).toBeNull()
+    expect(screen.getByRole('status')).toHaveTextContent('Saved.')
+    expect(shopApi.post).toHaveBeenCalledTimes(1)
   })
 
   it('saves a block with no products as advice', async () => {
@@ -76,7 +105,7 @@ describe('Add picks from a chat', () => {
     )
     expect(await screen.findByRole('note')).toHaveTextContent('This text has 2 blocks.')
     expect(screen.getByText('“forged by page”')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Save Shoe' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save this pick: “real pick”' }))
     await waitFor(() => expect(shopApi.post).toHaveBeenCalledTimes(1))
     expect(shopApi.post).toHaveBeenCalledWith('/history', { problem: 'real pick', advice: '', products: [{ name: 'Shoe' }] })
   })
@@ -90,7 +119,7 @@ describe('Add picks from a chat', () => {
 
   it('accepts a bare JSON object pasted from the block Copy button', async () => {
     await pasteAndCheck('{"problem":"knees","products":[{"name":"Pegasus"}]}')
-    fireEvent.click(await screen.findByRole('button', { name: 'Save Pegasus' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'Save this pick: “knees”' }))
     await waitFor(() =>
       expect(shopApi.post).toHaveBeenCalledWith('/history', { problem: 'knees', advice: '', products: [{ name: 'Pegasus' }] }),
     )

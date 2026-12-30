@@ -6,7 +6,7 @@
     "highlight_2": "Ein Chat aus der App bringt die Vorlieben, die am besten zu Ihrer Frage passen, Ihre Shops und letzten Empfehlungen mit – Sie sehen sie vor dem Senden",
     "highlight_3": "Recherchiert nur die Shops, die Sie nennen, und weist darauf hin, dass Preise von öffentlichen Seiten kommen und nicht aus Ihrem Konto",
     "highlight_4": "Er kann Warenkorb und Kasse gar nicht erreichen",
-    "highlight_5": "Ordnen Sie Ihre gespeicherten Vorlieben im Tab Vorlieben in Gruppen",
+    "highlight_5": "Ordne deine gespeicherten Vorlieben auf dem Tab Über mich in Gruppen",
     "page_label": "Personal Shopper",
     "use_case_1": "Recherchiere Produkte in benannten öffentlichen Shops und behalte Entscheidung, Warenkorb, Konto und Bezahlvorgang selbst unter Kontrolle.",
     "configuration_1": "Keine Shop-Zugangsdaten nötig. Speichern Sie Vorlieben und Seiten in der App; „Beratungsgespräch starten“ übernimmt die passenden in die Chatnachricht, und Sie können sie vor dem Senden ändern."
@@ -20,7 +20,7 @@
     "search_label": "Gespeicherte Tipps durchsuchen",
     "your_past_advisor_conversations_and_recommendati": "Frag oben und speichere die Tipps, die dir gefallen. Sie erscheinen hier.",
     "save_picks_title": "Tipps aus einem Chat hinzufügen",
-    "save_picks_help": "Kopiere die Antwort des Beraters (oder nur ihren personal-shopper-Block), füge sie hier ein und wähle Prüfen. Speichere dann die Tipps, die du willst.",
+    "save_picks_help": "Kopiere die Antwort des Beraters (oder nur ihren personal-shopper-Block), füge sie hier ein und wähle Prüfen. Jeder Tipp ist zuerst behalten; nimm heraus, was du nicht willst, und speichere den Rest zusammen.",
     "save_picks_label": "Antwort des Beraters",
     "save_picks_saved": "Gespeichert.",
     "save_picks_failed": "Speichern fehlgeschlagen ({{code}}).",
@@ -34,7 +34,8 @@
     "close_paste": "Schließen",
     "advice_only_block": "Keine Produkte, nur ein Rat.",
     "save_advice": "Rat speichern",
-    "save_advice_named": "Rat speichern: „{{problem}}“"
+    "save_kept": "{{count}} Tipps speichern",
+    "save_kept_one": "Diesen Tipp speichern"
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",
@@ -103,13 +104,14 @@
     "liked": "Gefällt mir",
     "bought": "Gekauft",
     "skipped": "Übersprungen",
-    "saved": "Gespeichert",
-    "save": "Speichern",
-    "save_named": "{{name}} speichern",
     "watch": "Preis beobachten",
     "watch_soon": "Kommt bald",
     "open_on": "Auf {{host}} öffnen",
-    "how_did_it_go": "Wie war es?"
+    "how_did_it_go": "Wie war es?",
+    "keep": "Behalten",
+    "kept": "Wird behalten",
+    "keep_named": "{{name}} behalten",
+    "watch_soon_short": "bald"
   },
   "aboutMe": {
     "likes_title": "Was du magst",

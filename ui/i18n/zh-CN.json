@@ -8,7 +8,7 @@
     "highlight_2": "从应用开始对话，会带上和你的问题最相关的偏好、你的商店和最近的推荐——发送前你都能看到",
     "highlight_3": "只查你点名的商店，并会说明价格来自公开页面，而不是你登录后看到的价格",
     "highlight_4": "它根本没有办法碰到购物车和结账",
-    "highlight_5": "在“偏好”标签页里把存下来的偏好分组",
+    "highlight_5": "在“关于我”里把存下的偏好分组整理",
     "page_label": "Personal Shopper"
   },
   "historyTab": {
@@ -20,7 +20,7 @@
     "search_label": "搜索已存推荐",
     "your_past_advisor_conversations_and_recommendati": "在上面提问，然后把喜欢的推荐存下来，就会显示在这里。",
     "save_picks_title": "从对话中添加推荐",
-    "save_picks_help": "复制顾问的回复（或只复制其中的 personal-shopper 块），粘贴到这里，然后点“检查”。再保存你想要的推荐。",
+    "save_picks_help": "复制顾问的回复（或只复制其中的 personal-shopper 块），粘贴到这里，然后点“检查”。每个推荐默认保留；去掉不要的，再一起保存。",
     "save_picks_label": "顾问回复",
     "save_picks_saved": "已保存。",
     "save_picks_failed": "保存失败（{{code}}）。",
@@ -34,7 +34,8 @@
     "close_paste": "关闭",
     "advice_only_block": "没有商品，只有建议。",
     "save_advice": "保存建议",
-    "save_advice_named": "保存建议：“{{problem}}”"
+    "save_kept": "保存 {{count}} 个推荐",
+    "save_kept_one": "保存这个推荐"
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",
@@ -103,13 +104,14 @@
     "liked": "喜欢",
     "bought": "已买",
     "skipped": "跳过",
-    "saved": "已保存",
-    "save": "保存",
-    "save_named": "保存 {{name}}",
     "watch": "关注价格",
     "watch_soon": "即将推出",
     "open_on": "在 {{host}} 打开",
-    "how_did_it_go": "结果怎么样？"
+    "how_did_it_go": "结果怎么样？",
+    "keep": "保留",
+    "kept": "已保留",
+    "keep_named": "保留 {{name}}",
+    "watch_soon_short": "即将"
   },
   "aboutMe": {
     "likes_title": "你的喜好",

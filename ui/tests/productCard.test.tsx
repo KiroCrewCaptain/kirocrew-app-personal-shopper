@@ -1,6 +1,6 @@
 /**
  * ProductCard: the store link appears only for an http(s) URL, Watch is a
- * placeholder that does nothing yet, and Save calls back once per press.
+ * placeholder that says so on its face, and Keep is a toggle.
  */
 import { describe, it, expect, vi } from 'vitest'
 import { fireEvent, render, screen } from '@testing-library/react'
@@ -39,21 +39,26 @@ describe('ProductCard', () => {
     expect(screen.getByRole('button', { name: 'Watch price: Coming soon' })).toHaveAttribute('aria-disabled', 'true')
   })
 
-  it('calls Save once per press, not while saving, and shows Saved after', () => {
-    const onSave = vi.fn()
-    const { rerender } = render(<ProductCard product={{ name: 'Boot' }} onSave={onSave} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Save Boot' }))
-    expect(onSave).toHaveBeenCalledTimes(1)
-    rerender(<ProductCard product={{ name: 'Boot' }} onSave={onSave} saveState="saving" />)
-    fireEvent.click(screen.getByRole('button', { name: 'Save Boot' }))
-    expect(onSave).toHaveBeenCalledTimes(1)
-    rerender(<ProductCard product={{ name: 'Boot' }} onSave={onSave} saveState="saved" />)
-    expect(screen.getByRole('status')).toHaveTextContent('Saved')
+  it('says "soon" on the Watch button itself, not only in a hover title', () => {
+    render(<ProductCard product={{ name: 'Boot' }} />)
+    expect(screen.getByRole('button', { name: 'Watch price: Coming soon' })).toHaveTextContent('Watch price· soon')
   })
 
-  it('has no Save and no feedback unless asked for', () => {
+  it('shows Keep as a toggle that calls back on each press', () => {
+    const onPick = vi.fn()
+    const { rerender } = render(<ProductCard product={{ name: 'Boot' }} picked onPick={onPick} />)
+    const keep = screen.getByRole('button', { name: 'Keep Boot' })
+    expect(keep).toHaveAttribute('aria-pressed', 'true')
+    expect(keep).toHaveTextContent('Kept')
+    fireEvent.click(keep)
+    expect(onPick).toHaveBeenCalledTimes(1)
+    rerender(<ProductCard product={{ name: 'Boot' }} picked={false} onPick={onPick} />)
+    expect(screen.getByRole('button', { name: 'Keep Boot' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('has no Keep and no feedback unless asked for', () => {
     render(<ProductCard product={{ name: 'Boot' }} />)
-    expect(screen.queryByRole('button', { name: /^Save/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Keep/ })).toBeNull()
     expect(screen.queryByRole('group')).toBeNull()
   })
 })
