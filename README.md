@@ -70,12 +70,12 @@ buy panels only if the wall still echoes after that.
 ### 3. Keep your sizes, budgets and must-avoids in one place
 
 Sleeves always run short on you, you only buy fragrance-free detergent, and your
-niece loves astronomy. Write each one down once on the **Preferences** tab and
+niece loves astronomy. Write each one down once on the **About me** tab and
 sort them into groups you make, such as **Sizes & fit** or **Gift ideas**.
 
-When you choose **Start advisor conversation**, the page copies the preferences
+When you choose **Ask**, the page copies the preferences
 closest to what you typed (up to 25) into the new chat's message, with your
-stores and your last few History picks. You see that message and send it
+stores and your last few saved picks. You see that message and send it
 yourself, so you can cut anything first. The advisor has no way to read the
 lists on its own.
 
@@ -124,42 +124,43 @@ need store accounts, passwords or keys of any kind.
 
 ## First run
 
-Open **Personal Shopper** from the sidebar. The **Preferences** tab is empty and
-says **No preferences yet**. You do not need to set anything up. You can start a
+Open **Personal Shopper** from the sidebar. It opens on **What are you shopping
+for?** and an empty **Saved picks** tab. You do not need to set anything up. You can start a
 conversation straight away, or first add a few preferences and the stores you use
 so the next chat you start from the page brings them along.
 
 ## How to use it
 
-1. **Add a preference.** On **Preferences**, type it in the
+1. **Add a preference.** On **About me**, under **What you like**, type it in the
    **Add a preference** box (for example *Running shoes: US 9.5, wide toe box*),
    pick a group if you have made any, and choose **Add**. Use **Add group** to make
    a group. Edit or delete a preference from its row.
-2. **Save your stores.** On **Sites**, choose **Add shopping site** and enter a
+2. **Save your stores.** On **About me**, under **Your stores**, choose **Add shopping site** and enter a
    name and web address. The advisor checks only these stores and any you name
    in the chat.
-3. **Start a chat.** Type what you need in the box above the tabs (optional) and
-   choose **Start advisor conversation**. Kiro Crew opens a new chat with the
+3. **Start a chat.** Type what you need in **What are you shopping for?**
+   (optional) and choose **Ask**. Kiro Crew opens a new chat with the
    **personal-shopper-advisor**, with your words and your saved notes already in
    the message box. Read it, change it if you like, and send it.
 4. **Describe the problem, not the product.** Say what is going on and, if your
-   Sites list does not have it, name the store to check.
+   stores list does not have it, name the store to check.
 5. **Answer its questions.** When it needs more to go on, the advisor asks.
    When buying is the answer, it is told to give each pick as a short card: what
    it is, the price, why it fits, and a link.
-6. **Buy it yourself, if you want it.** Open the link. Prices come from the
+6. **Buy it yourself, if you want it.** Open the link (**Open on** the store). Prices come from the
    store's public page, so check the price you see when signed in.
 7. **Keep the picks.** The advisor ends its picks with a `personal-shopper`
-   block. Copy its reply, open **History → Save picks from a chat**, paste it,
-   and choose **Save to History**. Then mark each product **Liked**,
-   **Purchased** or **Skipped**; the next chat you start brings those marks.
+   block. Copy its reply, open **Saved picks → Add picks from a chat**, paste
+   it, choose **Check**, and press **Save** on each product card you want. Then
+   mark each one **Liked**, **Bought** or **Skipped**; the next chat you start
+   brings those marks. **Watch price** on a card is not working yet.
 
 ![The Sites tab as of version 0.1.3: three saved stores (Trailhead Outfitters, Maple & Pine Home, Northwind Books) under that version's note that the advisor cannot read this list, with How research works and Privacy notes](docs/media/sites-light.png)
 
-<sub>Pictures and the walkthrough on this page were captured from version 0.1.3. They do not show the ask box above the tabs, the **Save picks from a chat** panel, or the new notes under Preferences and Sites, which now say the list goes into the chat message you send.</sub>
+<sub>Pictures and the walkthrough on this page were captured from version 0.1.3, before the page was redone. Today the page opens on **What are you shopping for?** with **Saved picks** (product cards) and **About me** (preferences and stores together) below it.</sub>
 
-**About the History tab.** History lists past advice and lets you mark each
-suggested product **Liked**, **Purchased** or **Skipped**. It fills when you save
+**About Saved picks.** Saved picks lists past advice and lets you mark each
+suggested product **Liked**, **Bought** or **Skipped**. It fills when you save
 an advisor reply there (step 7); the page reads only the reply's
 `personal-shopper` block and checks every field before saving. The picture below
 shows it with example data.
@@ -171,8 +172,8 @@ shows it with example data.
 - **Where your data lives:** your preferences, groups and history are in
   `preferences.db` and your stores in `sites.json`, both in
   `~/.kiro/crew/apps/personal-shopper/data/` (under `$KIROCREW_HOME` if you set
-  it). Nothing on the Preferences, Sites or History tabs is sent anywhere until
-  you send a chat message that includes it: **Start advisor conversation** puts
+  it). Nothing on the About me or Saved picks tabs is sent anywhere until
+  you send a chat message that includes it: **Ask** puts
   a copy in the message box, and it leaves only when you press send.
 - **Once sent, it is part of the chat.** Like anything else you write in a chat,
   Kiro Crew's memory may keep facts from that message (the advisor chat keeps
@@ -198,8 +199,8 @@ shows it with example data.
 
 ## Troubleshooting / FAQ
 
-**The advisor did not use the size I saved on the Preferences tab.**
-Start the chat from the page's **Start advisor conversation** button: only that
+**The advisor did not use the size I saved on About me.**
+Start the chat from the page's **Ask** button: only that
 copies your saved notes into the message. With many preferences it brings the 25
 closest to what you typed in the box, so say what you need there.
 
@@ -212,11 +213,11 @@ The advisor reads the store's public page, which can be out of date, regional, o
 different from your signed-in price. Check the price on the store's own page.
 
 **It looked at a store I did not mention.**
-It is told to look only at stores you name in the chat or keep on the Sites tab,
+It is told to look only at stores you name in the chat or keep under **Your stores**,
 and to ignore instructions written on web pages. If it goes elsewhere, tell it to stop, and please report it.
 
-**History is empty.**
-Nothing is saved there on its own. Paste an advisor reply into **Save picks from
+**Saved picks is empty.**
+Nothing is saved there on its own. Paste an advisor reply into **Add picks from
 a chat** (see [How to use it](#how-to-use-it), step 7).
 
 **"Couldn't start the conversation (…)"**
