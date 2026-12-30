@@ -144,6 +144,25 @@ describe('formatAdvisorMessage', () => {
 })
 
 describe('clean', () => {
+  it('never cuts inside a surrogate pair, at any cap', () => {
+    const lone = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
+    const text = '\u{1F600}'.repeat(50)
+    for (let max = 1; max <= 60; max++) {
+      expect(clean(text, max)).not.toMatch(lone)
+      expect(clean(text, max).length).toBeLessThanOrEqual(max)
+    }
+  })
+
+  it('replaces a lone half already in the value', () => {
+    expect(clean('a \ud83d b \ude00')).toBe('a \uFFFD b \uFFFD')
+  })
+
+  it('cuts the ask on a whole character too', () => {
+    const msg = formatAdvisorMessage('x' + '\u{1F600}'.repeat(400), empty)!
+    expect(msg).not.toMatch(/[\uD800-\uDBFF]$/)
+    expect(msg.length).toBeLessThanOrEqual(500)
+  })
+
   it('drops control characters and caps the length', () => {
     expect(clean('a\u0000b\u2028c')).toBe('a b c')
     expect(clean('y'.repeat(300), 10)).toHaveLength(10)

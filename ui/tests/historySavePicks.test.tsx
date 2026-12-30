@@ -63,6 +63,21 @@ describe('Save picks from a chat', () => {
     expect(shopApi.post).not.toHaveBeenCalled()
   })
 
+  it('accepts a bare JSON object pasted from the block Copy button', async () => {
+    await pasteAndCheck('{"problem":"knees","products":[{"name":"Pegasus"}]}')
+    fireEvent.click(await screen.findByRole('button', { name: 'Save to History: “knees” — products: 1' }))
+    await waitFor(() =>
+      expect(shopApi.post).toHaveBeenCalledWith('/history', { problem: 'knees', advice: '', products: [{ name: 'Pegasus' }] }),
+    )
+  })
+
+  it('says how many earlier blocks it left out', async () => {
+    await pasteAndCheck(Array.from({ length: 7 }, (_, i) => block(`{"problem":"p${i}"}`)).join(''))
+    expect(await screen.findByText('2 earlier blocks were left out; only the last ones are shown.')).toBeInTheDocument()
+    expect(screen.getByText('“p6” — products: 0')).toBeInTheDocument()
+    expect(screen.queryByText('“p0” — products: 0')).toBeNull()
+  })
+
   it('says so when there is no block', async () => {
     await pasteAndCheck('no block here')
     expect(await screen.findByRole('alert')).toHaveTextContent('No personal-shopper block found')

@@ -150,6 +150,7 @@ function SavePicks() {
   const [text, setText] = useState('')
   const [checkError, setCheckError] = useState<PickError | null>(null)
   const [blocks, setBlocks] = useState<PickResult[] | null>(null)
+  const [skipped, setSkipped] = useState(0)
 
   const save = useMutation({
     mutationFn: (entry: PickEntry) => addHistory(shopApi, entry),
@@ -171,6 +172,7 @@ function SavePicks() {
     }
     setCheckError(null)
     setBlocks(parsed.blocks)
+    setSkipped(parsed.skipped)
   }
 
   const valid = blocks?.filter((b) => b.ok).length ?? 0
@@ -200,6 +202,11 @@ function SavePicks() {
       {valid > 1 ? (
         <p role="note" className="text-xs text-[var(--text)]">
           {t('historyTab.several_blocks_note', { count: String(blocks!.length) })}
+        </p>
+      ) : null}
+      {blocks && skipped > 0 ? (
+        <p className="text-xs text-[var(--muted)]">
+          {t('historyTab.blocks_left_out', { count: String(skipped) })}
         </p>
       ) : null}
       {blocks?.length ? (

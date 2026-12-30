@@ -53,11 +53,11 @@ export type PickError =
 
 export type PickResult = { ok: true; entry: PickEntry } | { ok: false; error: PickError }
 
-/** At most this many blocks are read from one paste. */
+/** At most this many blocks are read from one paste: the last ones. */
 export const MAX_BLOCKS = 5
 
 export type PickBlocks =
-  | { ok: true; blocks: PickResult[] }
+  | { ok: true; blocks: PickResult[]; skipped: number }
   | { ok: false; error: 'no_block' | 'too_large' }
 
 const BLOCK = /```personal-shopper[ \t]*\r?\n([\s\S]*?)```/g
@@ -74,12 +74,25 @@ function safeUrl(value: unknown): string | null | undefined {
   return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : null
 }
 
-/** Every `personal-shopper` block in `text`, each validated on its own, in order. */
+/**
+ * Every `personal-shopper` block in `text`, each validated on its own, in order.
+ * Only the last `MAX_BLOCKS` are kept, since the advisor puts its own block at
+ * the end; `skipped` says how many earlier ones were left out.
+ *
+ * A paste with no fence that is one bare JSON object is read as one block, with
+ * the same checks: the chat's Copy button on a code block copies only the JSON
+ * inside the fence.
+ */
 export function parsePickBlocks(text: string): PickBlocks {
   if (text.length > MAX_PASTE_CHARS) return { ok: false, error: 'too_large' }
-  const bodies = [...text.matchAll(BLOCK)].map((m) => m[1])
+  let bodies = [...text.matchAll(BLOCK)].map((m) => m[1])
+  if (!bodies.length) {
+    const bare = text.trim()
+    if (bare.startsWith('{') && bare.endsWith('}')) bodies = [bare]
+  }
   if (!bodies.length) return { ok: false, error: 'no_block' }
-  return { ok: true, blocks: bodies.slice(0, MAX_BLOCKS).map(parseBody) }
+  const kept = bodies.slice(-MAX_BLOCKS)
+  return { ok: true, blocks: kept.map(parseBody), skipped: bodies.length - kept.length }
 }
 
 function parseBody(body: string): PickResult {

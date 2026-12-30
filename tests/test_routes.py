@@ -439,6 +439,35 @@ class TestHistoryRowsAreBounded(RoutesTestCase):
                 )
 
 
+class TestHalfAnEmojiIsAClientError(RoutesTestCase):
+    """A lone surrogate parses as JSON but cannot be stored as UTF-8."""
+
+    async def test_a_lone_surrogate_anywhere_in_the_body_is_a_400(self) -> None:
+        cases = [
+            ("POST", "/history", '{"problem": "wet feet \\ud83d"}'),
+            ("POST", "/history", '{"problem": "x", "advice": "\\ude00 ok"}'),
+            ("POST", "/history", '{"problem": "x", "products": [{"name": "Shoe \\ud83d"}]}'),
+            ("POST", "/preferences", '{"text": "size 10 \\ud83d"}'),
+            ("PUT", "/sites", '{"sites": [{"id": "a", "name": "\\ud83d", "url": "https://e"}]}'),
+        ]
+        for method, path, body in cases:
+            with self.subTest(path=path, body=body):
+                resp = await self.client.request(
+                    method, f"{_PREFIX}{path}", data=body,
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(resp.status, 400)
+                self.assertEqual((await resp.json())["code"], "invalid_text")
+
+    async def test_a_whole_emoji_is_stored(self) -> None:
+        resp = await self.client.post(
+            f"{_PREFIX}/history", json={"problem": "wet feet \U0001f45f", "advice": "dry \U0001f600"}
+        )
+        self.assertEqual(resp.status, 201)
+        listed = await (await self.client.get(f"{_PREFIX}/history")).json()
+        self.assertEqual(listed["sessions"][0]["problem"], "wet feet \U0001f45f")
+
+
 class TestTheSuiteHasNoSideEffects(RoutesTestCase):
     """A test must not write outside its own temporary directory.
 

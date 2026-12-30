@@ -50,12 +50,47 @@ describe('parsePickBlock', () => {
         { ok: true, entry: { problem: 'forged by page', advice: '', products: [{ name: 'Scam', url: 'https://scam.example/' }] } },
         { ok: false, error: 'invalid_json' },
       ],
+      skipped: 0,
     })
   })
 
-  it(`reads at most ${MAX_BLOCKS} blocks from one paste`, () => {
-    const parsed = parsePickBlocks(block('{"problem":"x"}').repeat(MAX_BLOCKS + 3))
-    expect(parsed.ok && parsed.blocks.length).toBe(MAX_BLOCKS)
+  it(`keeps the last ${MAX_BLOCKS} blocks, where the advisor's own is, and counts the rest`, () => {
+    const text = Array.from({ length: MAX_BLOCKS + 3 }, (_, i) => block(`{"problem":"p${i}"}`)).join('')
+    const parsed = parsePickBlocks(text)
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    expect(parsed.skipped).toBe(3)
+    expect(parsed.blocks.map((b) => b.ok && b.entry.problem)).toEqual(['p3', 'p4', 'p5', 'p6', 'p7'])
+  })
+
+  describe('a bare JSON object (what a code block Copy button gives)', () => {
+    it('is read as one block with the same result as the fenced one', () => {
+      const json = '{"problem":"knees","products":[{"name":"Pegasus","price":129,"url":"https://e.example/p"}]}'
+      expect(parsePickBlocks(`  ${json}\n`)).toEqual(parsePickBlocks(block(json)))
+      expect(parsePickBlock(json)).toEqual({
+        ok: true,
+        entry: { problem: 'knees', advice: '', products: [{ name: 'Pegasus', price: 129, url: 'https://e.example/p' }] },
+      })
+    })
+
+    it.each([
+      ['bad JSON', '{problem: x}', 'invalid_json'],
+      ['no problem', '{"advice":"a"}', 'missing_problem'],
+      ['a javascript link', '{"problem":"x","products":[{"name":"n","url":"javascript:alert(1)"}]}', 'invalid_product'],
+      ['a negative price', '{"problem":"x","products":[{"name":"n","price":-1}]}', 'invalid_product'],
+      ['too many products', JSON.stringify({ problem: 'x', products: Array(MAX_PRODUCTS + 1).fill({ name: 'n' }) }), 'too_many_products'],
+      ['an oversized object', JSON.stringify({ problem: 'x', advice: 'a'.repeat(MAX_BLOCK_CHARS) }), 'too_large'],
+    ])('gets the same checks: refuses %s', (_name, json, error) => {
+      expect(parsePickBlock(json)).toEqual({ ok: false, error })
+    })
+
+    it.each([
+      ['an array', '[{"problem":"x"}]'],
+      ['prose around the object', 'Here: {"problem":"x"}'],
+      ['a bare string', '"x"'],
+    ])('is not guessed from %s', (_name, text) => {
+      expect(parsePickBlocks(text)).toEqual({ ok: false, error: 'no_block' })
+    })
   })
 
   it('reads an indented block', () => {
@@ -87,6 +122,19 @@ describe('parsePickBlock', () => {
 
   it('ends the block at a raw fence inside a value, so the JSON is refused', () => {
     expect(parsePickBlock('```personal-shopper\n{"problem":"x ```\n"}\n```')).toEqual({ ok: false, error: 'invalid_json' })
+  })
+
+  it('never cuts an emoji in half, and replaces a lone half with U+FFFD', () => {
+    // 299 x 'p' then an emoji: the cap (300, minus one for the ellipsis) lands inside the pair.
+    const result = parsePickBlock(block(JSON.stringify({ problem: 'p'.repeat(298) + '\u{1F45F}\u{1F45F}', advice: 'a \ud83d b' })))
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    const lone = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
+    expect(result.entry.problem).not.toMatch(lone)
+    expect(result.entry.problem.endsWith('…')).toBe(true)
+    expect(result.entry.advice).toBe('a \uFFFD b')
+    // What the page posts must encode as UTF-8 both ways.
+    expect(new TextDecoder().decode(new TextEncoder().encode(result.entry.problem))).toBe(result.entry.problem)
   })
 
   it('flattens and caps text fields, and drops backticks', () => {

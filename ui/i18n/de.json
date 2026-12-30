@@ -27,7 +27,7 @@
     "mark_skipped": "Als übersprungen markieren",
     "change_feedback": "Bewertung ändern",
     "save_picks_title": "Empfehlungen aus einem Chat speichern",
-    "save_picks_help": "Kopieren Sie die Antwort des Beraters (oder nur den personal-shopper-Block), fügen Sie sie hier ein und wählen Sie Prüfen. Jeder Block erscheint als eine Zeile; speichern Sie den gewünschten.",
+    "save_picks_help": "Kopieren Sie die Antwort des Beraters oder nur den personal-shopper-Block (auch über die Kopieren-Schaltfläche des Blocks), fügen Sie sie hier ein und wählen Sie Prüfen. Jeder Block erscheint als eine Zeile; speichern Sie den gewünschten.",
     "save_picks_label": "Antwort des Beraters",
     "save_picks_button": "Im Verlauf speichern",
     "save_picks_saved": "Im Verlauf gespeichert.",
@@ -37,7 +37,8 @@
     "pick_error_invalid": "Der Block konnte nicht gelesen werden ({{code}}).",
     "check_picks_button": "Prüfen",
     "pick_preview": "„{{problem}}“ – Produkte: {{count}}",
-    "several_blocks_note": "Dieser Text enthält {{count}} Blöcke. Auch eine Shopseite, die der Berater gelesen hat, kann einen enthalten – speichern Sie nur den des Beraters."
+    "several_blocks_note": "Dieser Text enthält {{count}} Blöcke. Auch eine Shopseite, die der Berater gelesen hat, kann einen enthalten – speichern Sie nur den des Beraters.",
+    "blocks_left_out": "{{count}} frühere Blöcke wurden ausgelassen; nur die letzten werden gezeigt."
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",

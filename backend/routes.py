@@ -148,7 +148,33 @@ async def _json_object(
         return None, _bad_request("invalid JSON", "invalid_json")
     if not isinstance(body, dict):
         return None, _bad_request("body must be a JSON object", "body_not_object")
+    if not _is_storable_text(body):
+        return None, _bad_request("text contains half of a surrogate pair", "invalid_text")
     return body, None
+
+
+def _is_storable_text(value: Any) -> bool:
+    """True when every string (keys included) encodes as UTF-8.
+
+    JSON's ``\\ud83d`` escape parses to a lone surrogate (half an emoji), which
+    sqlite cannot store and ``json.dumps`` with ``ensure_ascii=False`` cannot
+    write: the write raises ``UnicodeEncodeError`` and the client got a 500 that
+    no retry fixes. Refusing it here makes it a 400 for every route.
+    """
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, str):
+            try:
+                item.encode("utf-8")
+            except UnicodeEncodeError:
+                return False
+        elif isinstance(item, dict):
+            stack.extend(item.keys())
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+    return True
 
 
 def _opt_str(body: dict[str, Any], key: str) -> tuple[str | None, web.Response | None]:

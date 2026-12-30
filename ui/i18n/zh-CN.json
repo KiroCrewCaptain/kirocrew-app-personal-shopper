@@ -27,7 +27,7 @@
     "mark_skipped": "标记为已跳过",
     "change_feedback": "修改反馈",
     "save_picks_title": "保存对话中的推荐",
-    "save_picks_help": "复制顾问的回复（或只复制其中的 personal-shopper 块），粘贴到这里，然后点“检查”。每个块显示为一行，保存你要的那一个。",
+    "save_picks_help": "复制顾问的回复，或只复制其中的 personal-shopper 块（用代码块上的复制按钮也行），粘贴到这里，然后点“检查”。每个块显示为一行，保存你要的那一个。",
     "save_picks_label": "顾问回复",
     "save_picks_button": "保存到历史",
     "save_picks_saved": "已保存到历史。",
@@ -37,7 +37,8 @@
     "pick_error_invalid": "无法读取这个块（{{code}}）。",
     "check_picks_button": "检查",
     "pick_preview": "“{{problem}}”——商品：{{count}}",
-    "several_blocks_note": "这段文字里有 {{count}} 个块。顾问读过的商店页面也可能带一个，所以只保存顾问自己的那个。"
+    "several_blocks_note": "这段文字里有 {{count}} 个块。顾问读过的商店页面也可能带一个，所以只保存顾问自己的那个。",
+    "blocks_left_out": "前面有 {{count}} 个块没有显示，只显示最后几个。"
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",
