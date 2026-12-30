@@ -250,8 +250,10 @@ the built-in, and why.
 |---|---|
 | `app.json` | The app manifest (App Kit `manifest-reference.md`), including the `ui` entry and the `l10n` listing copy |
 | `agents/advisor.json` | The `personal-shopper-advisor` agent: `web_search` and `web_fetch` only |
+| `agents/shopper-bot.json` | Not registered yet: the agent a later version makes its own Bot on, with `excludedTools` that switch off everything a Bot's worker holds beyond web search and fetch |
 | `skills/personal-shopper/` | The advisor's skill |
 | `backend/routes.py` | In-gateway route hooks (`backend.hooks.routes` / `on_shutdown`) |
+| `backend/shopper_context.py` | The page's saved-notes text and `personal-shopper` block rules, in Python, for backend code (no caller yet) |
 | `backend/store.py` | The preference store: sqlite, vector search with a keyword fallback |
 | `backend/_host.py` | The only module that touches the gateway, and only through the public App Kit context |
 | `backend/_fs.py` | Local stand-ins for the file helpers the built-in imported |
@@ -324,6 +326,19 @@ routes the way the gateway's route registry does, with a stand-in `AppContext`
 (owner gate, deterministic embedder, App Kit level). Test dependencies live in
 `tests/requirements.txt` on purpose: a `requirements.txt` at the repository root
 would make a registry install run pip into the gateway's interpreter.
+
+`backend/shopper_context.py` is a Python copy of the page's `advisorContext.ts`
+and `pickBlock.ts` rules. `tests/fixtures/shopper-parity.json` holds cases with
+the page's output, and both `tests/test_shopper_context.py` and
+`ui/tests/shopperParity.test.ts` check their copy against it, so change both
+copies together.
+
+A Bot an app makes does not run on its agent file alone: Kiro Crew runs it on its
+Bot worker and the file only adds to it, with `excludedTools` the one way to
+switch tools off. `tests/test_no_purchase_capability.py` pins those excludes in
+`agents/shopper-bot.json`, and `tests/bot_projection_check.py` reads the spec a
+running Kiro Crew hands such a Bot (run it in the gateway's environment, with
+`PYTHONPATH` at the Kiro Crew `src`).
 
 UI (Node 24, from `ui/`):
 
