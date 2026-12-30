@@ -1,11 +1,11 @@
 import * as sdk from "@kirocrew/app-sdk";
 import { activeLocale, useAppApi, useChatLauncher, useImeGuard, useLanguageGeneration } from "@kirocrew/app-sdk";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, Check, CirclePlus, ClipboardPaste, Clock, ExternalLink, Eye, Folder, FolderPlus, Globe, Heart, Lightbulb, MessageCircle, Pencil, Plus, Search, ShieldCheck, ShoppingCart, SkipForward, Store, Tag, ThumbsUp, Trash2, UserRound, X } from "lucide-react";
 import * as ui from "@kirocrew/app-sdk/ui";
 import { Btn, EmptyState, ErrorNotice, Input, PageHeader, SegmentedControl } from "@kirocrew/app-sdk/ui";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { jsx, jsxs } from "react/jsx-runtime";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 // src/api.ts
 /**
 * Personal Shopper API client: the host's permission-scoped client
@@ -236,6 +236,11 @@ function fmtCurrency(value, currency = "USD") {
 }
 /** Spread onto a control that removes something; the guide shows its caution line there. */
 var caution = ("guideCaution" in ui ? ui.guideCaution : void 0) ?? {};
+/**
+* The host's embedded chat, or `undefined` on a host without it. The page then
+* keeps the old hand-off: Ask opens the advisor's chat in Sessions.
+*/
+var ChatEmbed = "ChatEmbed" in sdk ? sdk.ChatEmbed : void 0;
 /** The host's inline dropdown, or a native `<select>` on a host without one. */
 var Select = ("Select" in ui ? ui.Select : void 0) ?? NativeSelect;
 // src/i18n.ts
@@ -256,12 +261,12 @@ var Select = ("Select" in ui ? ui.Select : void 0) ?? NativeSelect;
 var CATALOGS = {
 	bn: {
 		manifest: {
-			"description": "একজন ব্যক্তিগত পরামর্শদাতা, যে সত্যিকারের স্টোরের তথ্য খুঁজে দেখে এবং এমন সমস্যা সমাধানে সাহায্য করে যার শেষ কেনাকাটায় নাও হতে পারে। অ্যাপ থেকে আলাপ শুরু করলে এটি আপনার সংরক্ষিত পছন্দ, স্টোর আর সাম্প্রতিক সুপারিশ সঙ্গে আনে — পাঠানোর আগে আপনি দেখে নিতে পারেন। এটি কখনও কিছু কেনে না — কেনেন আপনি।",
+			"description": "একজন ব্যক্তিগত পরামর্শদাতা, যে সত্যিকারের স্টোরের তথ্য খুঁজে দেখে এবং এমন সমস্যা সমাধানে সাহায্য করে যার শেষ কেনাকাটায় নাও হতে পারে। অ্যাপের নিজের পেজেই এর সঙ্গে কথা বলুন: আপনার পাঠানো বার্তার সঙ্গে সংরক্ষিত পছন্দ, স্টোর আর সাম্প্রতিক সুপারিশ যায়, আর এর সুপারিশ কার্ড হয়ে দেখায়, যা আপনি সংরক্ষণ করতে পারেন। এটি কখনও কিছু কেনে না — কেনেন আপনি।",
 			"display_name": "Personal Shopper",
 			"use_case_1": "সিদ্ধান্ত, cart, account ও checkout নিজের নিয়ন্ত্রণে রেখে নাম দেওয়া public store থেকে product খুঁজে দেখুন।",
 			"configuration_1": "দোকানের লগইন তথ্য লাগে না। আমার সম্পর্কে-এ আপনার পছন্দ আর দোকান সংরক্ষণ করুন; জিজ্ঞেস করুন দরকারি অংশ চ্যাট বার্তায় দেয়, আর পাঠানোর আগে আপনি বদলাতে পারেন।",
 			"highlight_1": "কিছু সুপারিশ করার আগে সমস্যাটি বোঝে — কখনও উত্তরটা কেনা নয়",
-			"highlight_2": "অ্যাপ থেকে আলাপ শুরু করলে আপনার প্রশ্নের সবচেয়ে কাছের পছন্দ, আপনার স্টোর আর সাম্প্রতিক সুপারিশ সঙ্গে আসে — পাঠানোর আগে দেখতে পান",
+			"highlight_2": "আলাপ হয় অ্যাপের পেজেই, আপনার প্রশ্নের সবচেয়ে কাছের পছন্দ, আপনার স্টোর আর সাম্প্রতিক সুপারিশ সঙ্গে যায় — পাঠানোর আগে যেকোনো পছন্দ বাদ দিতে পারেন",
 			"highlight_3": "আপনি যে স্টোরগুলোর নাম বলেন কেবল সেগুলোই দেখে, আর জানিয়ে দেয় যে দাম সর্বজনীন পেজ থেকে, আপনার অ্যাকাউন্ট থেকে নয়",
 			"highlight_4": "কার্ট বা চেকআউট পর্যন্ত পৌঁছানোর কোনো উপায়ই এর নেই",
 			"highlight_5": "আমার সম্পর্কে ট্যাবে সংরক্ষিত পছন্দগুলো দলে সাজান",
@@ -302,7 +307,8 @@ var CATALOGS = {
 			"ask_title": "আপনি কী খুঁজছেন?",
 			"ask_placeholder": "$120-এর কমে বৃষ্টির বুট, ৯ বছরের মেয়ের জন্য উপহার…",
 			"ask_button": "জিজ্ঞেস করুন",
-			"ask_note": "আপনার সাইজ, দোকান আর সাম্প্রতিক পছন্দ যোগ করে চ্যাট খোলে। পাঠানোর আগে আপনি দেখে নেন।",
+			"ask_note": "আপনার সংরক্ষিত মাপ, স্টোর আর সাম্প্রতিক সুপারিশ আপনার পাঠানো বার্তার সঙ্গে যায়।",
+			"ask_handoff_note": "আপনার সাইজ, দোকান আর সাম্প্রতিক পছন্দ যোগ করে চ্যাট খোলে। পাঠানোর আগে আপনি দেখে নেন।",
 			"tab_saved_picks": "সংরক্ষিত পছন্দ",
 			"tab_about_me": "আমার সম্পর্কে",
 			"how_title": "কীভাবে কাজ করে",
@@ -375,14 +381,31 @@ var CATALOGS = {
 			"stores_title": "আপনার দোকান",
 			"stores_help": "যেখান থেকে কিনতে ভালোবাসেন।"
 		},
-		common: { "something_went_wrong": "কিছু ভুল হয়েছে" }
+		common: { "something_went_wrong": "কিছু ভুল হয়েছে" },
+		desk: {
+			"opening": "আপনার আলাপ খোলা হচ্ছে…",
+			"goes_along": "আপনার বার্তার সঙ্গে যায়:",
+			"leave_out": "বাদ দিন: {{text}}",
+			"more": "আরও {{count}}টি",
+			"left_out": "{{count}}টি বাদ দেওয়া",
+			"bring_back": "ফিরিয়ে আনুন",
+			"no_notes": "এখনও কিছু সংরক্ষিত নেই। আমার সম্পর্কে ট্যাবে মাপ, বাজেট আর স্টোর যোগ করুন।",
+			"send_failed": "পাঠানো গেল না ({{code}})",
+			"picks_title": "এই আলাপের সুপারিশ",
+			"picks_help": "আপনি সংরক্ষণ না চাপা পর্যন্ত কিছুই সংরক্ষিত হয় না।",
+			"picks_invalid": "উত্তরের {{count}}টি ব্লক পড়া গেল না।",
+			"fallback_note": "এই পেজে আলাপ খোলা যাচ্ছে না ({{code}})। জিজ্ঞেস করুন চাপলে সেশনে খুলবে।",
+			"nothing_goes": "অ্যাপ থেকে কিছুই আপনার বার্তার সঙ্গে যাচ্ছে না।",
+			"stores_chip": "আপনার {{count}}টি স্টোর",
+			"picks_chip": "আপনার সাম্প্রতিক সংরক্ষিত সুপারিশ"
+		}
 	},
 	de: {
 		manifest: {
-			"description": "Ein persönlicher Berater, der echte Shops recherchiert und Probleme löst, die nicht zwangsläufig in einem Kauf enden. Starten Sie den Chat in der App, und er bringt Ihre gespeicherten Vorlieben, Shops und letzten Empfehlungen mit – Sie prüfen sie vor dem Senden. Er kauft nie etwas – das tun Sie.",
+			"description": "Ein persönlicher Berater, der echte Shops recherchiert und Probleme löst, die nicht zwangsläufig in einem Kauf enden. Sie sprechen mit ihm direkt auf der Seite der App: Was Sie senden, bringt Ihre gespeicherten Vorlieben, Shops und letzten Empfehlungen mit, und seine Empfehlungen erscheinen als Karten, die Sie speichern können. Er kauft nie etwas – das tun Sie.",
 			"display_name": "Personal Shopper",
 			"highlight_1": "Analysiert das Problem, bevor er etwas empfiehlt – manchmal ist die Antwort gar kein Kauf",
-			"highlight_2": "Ein Chat aus der App bringt die Vorlieben, die am besten zu Ihrer Frage passen, Ihre Shops und letzten Empfehlungen mit – Sie sehen sie vor dem Senden",
+			"highlight_2": "Das Gespräch findet auf der Seite der App statt, mit den Vorlieben, die am besten zu Ihrer Frage passen, Ihren Shops und letzten Empfehlungen – jede Vorliebe können Sie vor dem Senden weglassen",
 			"highlight_3": "Recherchiert nur die Shops, die Sie nennen, und weist darauf hin, dass Preise von öffentlichen Seiten kommen und nicht aus Ihrem Konto",
 			"highlight_4": "Er kann Warenkorb und Kasse gar nicht erreichen",
 			"highlight_5": "Ordne deine gespeicherten Vorlieben auf dem Tab Über mich in Gruppen",
@@ -425,7 +448,8 @@ var CATALOGS = {
 			"ask_title": "Was suchst du?",
 			"ask_placeholder": "Gummistiefel unter 120 $, ein Geschenk für eine Neunjährige…",
 			"ask_button": "Fragen",
-			"ask_note": "Öffnet einen Chat mit deinen Größen, Shops und letzten Tipps. Du prüfst sie vor dem Senden.",
+			"ask_note": "Ihre gespeicherten Größen, Shops und letzten Empfehlungen gehen mit Ihrer Nachricht mit.",
+			"ask_handoff_note": "Öffnet einen Chat mit deinen Größen, Shops und letzten Tipps. Du prüfst sie vor dem Senden.",
 			"tab_saved_picks": "Gespeicherte Tipps",
 			"tab_about_me": "Über mich",
 			"how_title": "So geht's",
@@ -498,20 +522,37 @@ var CATALOGS = {
 			"stores_title": "Deine Shops",
 			"stores_help": "Die Läden, in denen du gern kaufst."
 		},
-		common: { "something_went_wrong": "Etwas ist schiefgelaufen" }
+		common: { "something_went_wrong": "Etwas ist schiefgelaufen" },
+		desk: {
+			"opening": "Ihr Chat wird geöffnet…",
+			"goes_along": "Geht mit Ihrer Nachricht mit:",
+			"leave_out": "Weglassen: {{text}}",
+			"more": "+{{count}} weitere",
+			"left_out": "{{count}} weggelassen",
+			"bring_back": "Wieder mitnehmen",
+			"no_notes": "Noch nichts gespeichert. Fügen Sie Größen, Budgets und Shops unter Über mich hinzu.",
+			"send_failed": "Senden fehlgeschlagen ({{code}})",
+			"picks_title": "Empfehlungen aus diesem Chat",
+			"picks_help": "Nichts wird gespeichert, bevor Sie Speichern drücken.",
+			"picks_invalid": "{{count}} Block/Blöcke in den Antworten konnten nicht gelesen werden.",
+			"fallback_note": "Der Chat kann auf dieser Seite nicht geöffnet werden ({{code}}). „Fragen“ öffnet ihn stattdessen in Sitzungen.",
+			"nothing_goes": "Nichts aus der App geht mit Ihrer Nachricht mit.",
+			"stores_chip": "Ihre {{count}} Shops",
+			"picks_chip": "Ihre letzten gespeicherten Empfehlungen"
+		}
 	},
 	en: {
 		manifest: {
-			"description": "A personal advisor that researches real stores and helps solve problems that may or may not end in a purchase. Start a chat from the app and it brings your saved preferences, stores and recent picks along, for you to check before you send. It never buys anything — you do.",
+			"description": "A personal advisor that researches real stores and helps solve problems that may or may not end in a purchase. You talk to it on the app's own page: what you send carries your saved preferences, stores and recent picks, and its picks show as cards you can save. It never buys anything — you do.",
 			"display_name": "Personal Shopper",
 			"highlight_1": "Diagnoses the problem before recommending anything — sometimes the answer is not a purchase at all",
-			"highlight_2": "Starting a chat from the app brings the preferences closest to your ask, your stores and recent picks — you see them before you send",
+			"highlight_2": "The conversation happens on the app's page, with the preferences closest to your ask, your stores and recent picks added — leave out any preference before you send",
 			"highlight_3": "Researches only the stores you name, and flags that prices come from public pages, not your signed-in account",
 			"highlight_4": "It has no way to reach a cart or a checkout",
 			"highlight_5": "Organize your saved preferences into groups on the About me tab",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Research products from named public stores while keeping the decision, cart, account, and checkout under your control.",
-			"configuration_1": "No store credentials are needed. Save your preferences and stores on About me; Ask copies the relevant ones into the chat message, and you can edit them before you send."
+			"configuration_1": "No store credentials are needed. Save your preferences and stores on About me; the page adds the relevant ones to what you send, and you can leave any preference out."
 		},
 		historyTab: {
 			"loading_history": "Loading history...",
@@ -548,7 +589,8 @@ var CATALOGS = {
 			"ask_title": "What are you shopping for?",
 			"ask_placeholder": "Rain boots under $120, a gift for a 9-year-old…",
 			"ask_button": "Ask",
-			"ask_note": "Opens a chat with your sizes, stores and recent picks added. You check them before you send.",
+			"ask_note": "Your saved sizes, stores and recent picks go with what you send.",
+			"ask_handoff_note": "Opens a chat with your sizes, stores and recent picks added. You check them before you send.",
 			"tab_saved_picks": "Saved picks",
 			"tab_about_me": "About me",
 			"how_title": "How it works",
@@ -621,14 +663,31 @@ var CATALOGS = {
 			"stores_title": "Your stores",
 			"stores_help": "The shops you like to buy from."
 		},
-		common: { "something_went_wrong": "Something went wrong" }
+		common: { "something_went_wrong": "Something went wrong" },
+		desk: {
+			"opening": "Opening your chat…",
+			"goes_along": "Goes with your message:",
+			"leave_out": "Leave out: {{text}}",
+			"more": "+{{count}} more",
+			"left_out": "{{count}} left out",
+			"bring_back": "Bring them back",
+			"no_notes": "Nothing saved yet. Add sizes, budgets and stores on About me.",
+			"send_failed": "Couldn't send ({{code}})",
+			"picks_title": "Picks from this chat",
+			"picks_help": "Nothing is saved until you press Save.",
+			"picks_invalid": "{{count}} block(s) in the replies could not be read.",
+			"fallback_note": "The chat can't open on this page ({{code}}). Ask opens it in Sessions instead.",
+			"nothing_goes": "Nothing from the app goes with your message.",
+			"stores_chip": "Your {{count}} stores",
+			"picks_chip": "Your recent saved picks"
+		}
 	},
 	es: {
 		manifest: {
-			"description": "Un asesor personal que investiga tiendas reales y ayuda a resolver problemas que puede que no terminen en una compra. Si empiezas el chat desde la app, trae tus preferencias, tiendas y recomendaciones recientes guardadas, para que las revises antes de enviar. Nunca compra nada: eso lo haces tú.",
+			"description": "Un asesor personal que investiga tiendas reales y ayuda a resolver problemas que puede que no terminen en una compra. Hablas con él en la propia página de la app: lo que envías lleva tus preferencias, tiendas y recomendaciones recientes guardadas, y sus recomendaciones aparecen como tarjetas que puedes guardar. Nunca compra nada: eso lo haces tú.",
 			"display_name": "Personal Shopper",
 			"highlight_1": "Diagnostica el problema antes de recomendar nada: a veces la respuesta no es una compra",
-			"highlight_2": "Al empezar un chat desde la app se incluyen las preferencias más cercanas a tu pregunta, tus tiendas y recomendaciones recientes; las ves antes de enviar",
+			"highlight_2": "La conversación ocurre en la página de la app, con las preferencias más cercanas a tu pregunta, tus tiendas y recomendaciones recientes; puedes quitar cualquier preferencia antes de enviar",
 			"highlight_3": "Investiga solo las tiendas que le nombres, y avisa de que los precios vienen de páginas públicas, no de tu cuenta",
 			"highlight_4": "No tiene forma de llegar al carrito ni al pago",
 			"highlight_5": "Organiza tus preferencias guardadas en grupos en la pestaña Sobre mí",
@@ -671,7 +730,8 @@ var CATALOGS = {
 			"ask_title": "¿Qué estás buscando?",
 			"ask_placeholder": "Botas de lluvia por menos de 120 $, un regalo para una niña de 9 años…",
 			"ask_button": "Preguntar",
-			"ask_note": "Abre un chat con tus tallas, tiendas y selecciones recientes. Las revisas antes de enviar.",
+			"ask_note": "Tus tallas, tiendas y recomendaciones recientes guardadas van con lo que envías.",
+			"ask_handoff_note": "Abre un chat con tus tallas, tiendas y selecciones recientes. Las revisas antes de enviar.",
 			"tab_saved_picks": "Selecciones guardadas",
 			"tab_about_me": "Sobre mí",
 			"how_title": "Cómo funciona",
@@ -744,14 +804,31 @@ var CATALOGS = {
 			"stores_title": "Tus tiendas",
 			"stores_help": "Las tiendas donde te gusta comprar."
 		},
-		common: { "something_went_wrong": "Algo ha ido mal" }
+		common: { "something_went_wrong": "Algo ha ido mal" },
+		desk: {
+			"opening": "Abriendo tu chat…",
+			"goes_along": "Va con tu mensaje:",
+			"leave_out": "Quitar: {{text}}",
+			"more": "+{{count}} más",
+			"left_out": "{{count}} quitadas",
+			"bring_back": "Volver a incluirlas",
+			"no_notes": "Aún no hay nada guardado. Añade tallas, presupuestos y tiendas en Sobre mí.",
+			"send_failed": "No se pudo enviar ({{code}})",
+			"picks_title": "Recomendaciones de este chat",
+			"picks_help": "No se guarda nada hasta que pulses Guardar.",
+			"picks_invalid": "No se pudieron leer {{count}} bloque(s) de las respuestas.",
+			"fallback_note": "El chat no puede abrirse en esta página ({{code}}). «Preguntar» lo abre en Sesiones.",
+			"nothing_goes": "Nada de la app va con tu mensaje.",
+			"stores_chip": "Tus {{count}} tiendas",
+			"picks_chip": "Tus recomendaciones guardadas recientes"
+		}
 	},
 	fr: {
 		manifest: {
-			"description": "Un conseiller personnel qui fait des recherches sur de vraies boutiques et aide à résoudre des problèmes qui ne finissent pas forcément par un achat. Lancez le chat depuis l'app : il apporte vos préférences, boutiques et suggestions récentes enregistrées, que vous vérifiez avant l'envoi. Il n'achète jamais rien : c'est vous qui achetez.",
+			"description": "Un conseiller personnel qui fait des recherches sur de vraies boutiques et aide à résoudre des problèmes qui ne finissent pas forcément par un achat. Vous lui parlez sur la page même de l'app : ce que vous envoyez emporte vos préférences, boutiques et suggestions récentes enregistrées, et ses suggestions s'affichent en cartes que vous pouvez enregistrer. Il n'achète jamais rien : c'est vous qui achetez.",
 			"display_name": "Personal Shopper",
 			"highlight_1": "Diagnostique le problème avant de recommander quoi que ce soit – parfois la réponse n'est pas un achat",
-			"highlight_2": "Un chat lancé depuis l'app apporte les préférences les plus proches de votre demande, vos boutiques et vos suggestions récentes – vous les voyez avant l'envoi",
+			"highlight_2": "La conversation se passe sur la page de l'app, avec les préférences les plus proches de votre demande, vos boutiques et vos suggestions récentes – retirez n'importe quelle préférence avant l'envoi",
 			"highlight_3": "Ne consulte que les boutiques que vous nommez, et signale que les prix viennent de pages publiques, pas de votre compte",
 			"highlight_4": "Il n'a aucun moyen d'atteindre un panier ou un paiement",
 			"highlight_5": "Rangez vos préférences en groupes dans l'onglet À propos de moi",
@@ -794,7 +871,8 @@ var CATALOGS = {
 			"ask_title": "Que cherchez-vous ?",
 			"ask_placeholder": "Des bottes de pluie à moins de 120 $, un cadeau pour une enfant de 9 ans…",
 			"ask_button": "Demander",
-			"ask_note": "Ouvre une discussion avec vos tailles, boutiques et choix récents. Vous les vérifiez avant d'envoyer.",
+			"ask_note": "Vos tailles, boutiques et suggestions récentes enregistrées partent avec votre message.",
+			"ask_handoff_note": "Ouvre une discussion avec vos tailles, boutiques et choix récents. Vous les vérifiez avant d'envoyer.",
 			"tab_saved_picks": "Choix enregistrés",
 			"tab_about_me": "À propos de moi",
 			"how_title": "Comment ça marche",
@@ -867,16 +945,33 @@ var CATALOGS = {
 			"stores_title": "Vos boutiques",
 			"stores_help": "Les magasins où vous aimez acheter."
 		},
-		common: { "something_went_wrong": "Une erreur s'est produite" }
+		common: { "something_went_wrong": "Une erreur s'est produite" },
+		desk: {
+			"opening": "Ouverture de votre chat…",
+			"goes_along": "Part avec votre message :",
+			"leave_out": "Retirer : {{text}}",
+			"more": "+{{count}} autres",
+			"left_out": "{{count}} retirée(s)",
+			"bring_back": "Les remettre",
+			"no_notes": "Rien d'enregistré pour l'instant. Ajoutez tailles, budgets et boutiques dans À propos de moi.",
+			"send_failed": "Envoi impossible ({{code}})",
+			"picks_title": "Suggestions de ce chat",
+			"picks_help": "Rien n'est enregistré tant que vous n'appuyez pas sur Enregistrer.",
+			"picks_invalid": "{{count}} bloc(s) des réponses n'ont pas pu être lus.",
+			"fallback_note": "Le chat ne peut pas s'ouvrir sur cette page ({{code}}). « Demander » l'ouvre dans Sessions.",
+			"nothing_goes": "Rien de l'app ne part avec votre message.",
+			"stores_chip": "Vos {{count}} boutiques",
+			"picks_chip": "Vos suggestions enregistrées récentes"
+		}
 	},
 	hi: {
 		manifest: {
-			"description": "एक निजी सलाहकार जो असली स्टोर की जानकारी जुटाता है और उन समस्याओं को हल करने में मदद करता है जिनका अंत खरीद पर होना ज़रूरी नहीं। ऐप से चैट शुरू करो, तो यह तुम्हारी सहेजी पसंद, स्टोर और हाल की सिफ़ारिशें साथ लाता है — भेजने से पहले तुम देख सकते हो। यह कभी कुछ नहीं खरीदता — खरीदते तुम हो।",
+			"description": "एक निजी सलाहकार जो असली स्टोर की जानकारी जुटाता है और उन समस्याओं को हल करने में मदद करता है जिनका अंत खरीद पर होना ज़रूरी नहीं। इससे ऐप के अपने पेज पर ही बात करो: तुम्हारे भेजे संदेश के साथ तुम्हारी सहेजी पसंद, स्टोर और हाल की सिफ़ारिशें जाती हैं, और इसकी सिफ़ारिशें कार्ड बनकर दिखती हैं जिन्हें तुम सहेज सकते हो। यह कभी कुछ नहीं खरीदता — खरीदते तुम हो।",
 			"display_name": "Personal Shopper",
 			"use_case_1": "निर्णय, cart, account और checkout अपने नियंत्रण में रखते हुए नामित सार्वजनिक स्टोर से उत्पादों की जानकारी जुटाएँ।",
 			"configuration_1": "दुकान की लॉगिन जानकारी नहीं चाहिए। मेरे बारे में में अपनी पसंद और दुकानें सहेजें; पूछें काम की चीज़ें चैट संदेश में डालता है, और भेजने से पहले आप उन्हें बदल सकते हैं।",
 			"highlight_1": "कुछ सुझाने से पहले समस्या समझता है — कभी-कभी जवाब खरीदना नहीं होता",
-			"highlight_2": "ऐप से चैट शुरू करने पर तुम्हारे सवाल से सबसे मिलती पसंद, तुम्हारे स्टोर और हाल की सिफ़ारिशें साथ आती हैं — भेजने से पहले दिखती हैं",
+			"highlight_2": "बातचीत ऐप के पेज पर ही होती है, तुम्हारे सवाल से सबसे मिलती पसंद, तुम्हारे स्टोर और हाल की सिफ़ारिशें साथ जाती हैं — भेजने से पहले कोई भी पसंद हटा सकते हो",
 			"highlight_3": "सिर्फ़ उन्हीं स्टोर को देखता है जिनका नाम तुम लेते हो, और बताता है कि दाम सार्वजनिक पेज से हैं, तुम्हारे खाते से नहीं",
 			"highlight_4": "कार्ट या चेकआउट तक पहुँचने का इसके पास कोई रास्ता ही नहीं है",
 			"highlight_5": "मेरे बारे में टैब में सहेजी पसंदों को समूहों में रखें",
@@ -917,7 +1012,8 @@ var CATALOGS = {
 			"ask_title": "आप क्या ढूँढ रहे हैं?",
 			"ask_placeholder": "$120 से कम के बरसाती जूते, 9 साल की बच्ची के लिए तोहफ़ा…",
 			"ask_button": "पूछें",
-			"ask_note": "आपके साइज़, दुकानें और हाल की पसंद जोड़कर चैट खुलती है। भेजने से पहले आप उन्हें जाँचते हैं।",
+			"ask_note": "तुम्हारे सहेजे नाप, स्टोर और हाल की सिफ़ारिशें तुम्हारे संदेश के साथ जाती हैं।",
+			"ask_handoff_note": "आपके साइज़, दुकानें और हाल की पसंद जोड़कर चैट खुलती है। भेजने से पहले आप उन्हें जाँचते हैं।",
 			"tab_saved_picks": "सहेजी पसंद",
 			"tab_about_me": "मेरे बारे में",
 			"how_title": "यह कैसे काम करता है",
@@ -990,14 +1086,31 @@ var CATALOGS = {
 			"stores_title": "आपकी दुकानें",
 			"stores_help": "जहाँ से आप ख़रीदना पसंद करते हैं।"
 		},
-		common: { "something_went_wrong": "कुछ गलत हो गया" }
+		common: { "something_went_wrong": "कुछ गलत हो गया" },
+		desk: {
+			"opening": "तुम्हारी चैट खुल रही है…",
+			"goes_along": "तुम्हारे संदेश के साथ जाता है:",
+			"leave_out": "हटाओ: {{text}}",
+			"more": "+{{count}} और",
+			"left_out": "{{count}} हटाए गए",
+			"bring_back": "वापस जोड़ो",
+			"no_notes": "अभी कुछ सहेजा नहीं है। मेरे बारे में टैब में नाप, बजट और स्टोर जोड़ो।",
+			"send_failed": "भेजा नहीं जा सका ({{code}})",
+			"picks_title": "इस चैट की सिफ़ारिशें",
+			"picks_help": "जब तक तुम सहेजो नहीं दबाते, कुछ नहीं सहेजा जाता।",
+			"picks_invalid": "जवाबों के {{count}} ब्लॉक पढ़े नहीं जा सके।",
+			"fallback_note": "इस पेज पर चैट नहीं खुल सकती ({{code}})। पूछें दबाने पर यह सेशन में खुलेगी।",
+			"nothing_goes": "ऐप से कुछ भी तुम्हारे संदेश के साथ नहीं जा रहा।",
+			"stores_chip": "तुम्हारे {{count}} स्टोर",
+			"picks_chip": "तुम्हारी हाल की सहेजी सिफ़ारिशें"
+		}
 	},
 	it: {
 		manifest: {
-			"description": "Un consulente personale che fa ricerche su negozi reali e aiuta a risolvere problemi che non sempre finiscono in un acquisto. Avvia la chat dall'app e porta con sé preferenze, negozi e consigli recenti salvati, da controllare prima di inviare. Non compra mai nulla: lo fai tu.",
+			"description": "Un consulente personale che fa ricerche su negozi reali e aiuta a risolvere problemi che non sempre finiscono in un acquisto. Ci parli direttamente nella pagina dell'app: ciò che invii porta con sé preferenze, negozi e consigli recenti salvati, e i suoi consigli appaiono come schede che puoi salvare. Non compra mai nulla: lo fai tu.",
 			"display_name": "Personal Shopper",
 			"highlight_1": "Analizza il problema prima di consigliare qualcosa: a volte la risposta non è un acquisto",
-			"highlight_2": "Una chat avviata dall'app porta le preferenze più vicine alla tua richiesta, i tuoi negozi e i consigli recenti: li vedi prima di inviare",
+			"highlight_2": "La conversazione si svolge nella pagina dell'app, con le preferenze più vicine alla tua richiesta, i tuoi negozi e i consigli recenti: puoi togliere qualsiasi preferenza prima di inviare",
 			"highlight_3": "Consulta solo i negozi che gli indichi, e segnala che i prezzi vengono da pagine pubbliche, non dal tuo account",
 			"highlight_4": "Non ha alcun modo di raggiungere carrello o pagamento",
 			"highlight_5": "Organizza le preferenze salvate in gruppi nella scheda Su di me",
@@ -1040,7 +1153,8 @@ var CATALOGS = {
 			"ask_title": "Cosa stai cercando?",
 			"ask_placeholder": "Stivali da pioggia sotto i 120 $, un regalo per una bimba di 9 anni…",
 			"ask_button": "Chiedi",
-			"ask_note": "Apre una chat con le tue taglie, i negozi e le scelte recenti. Li controlli prima di inviare.",
+			"ask_note": "Taglie, negozi e consigli recenti salvati vanno con ciò che invii.",
+			"ask_handoff_note": "Apre una chat con le tue taglie, i negozi e le scelte recenti. Li controlli prima di inviare.",
 			"tab_saved_picks": "Scelte salvate",
 			"tab_about_me": "Su di me",
 			"how_title": "Come funziona",
@@ -1113,16 +1227,33 @@ var CATALOGS = {
 			"stores_title": "I tuoi negozi",
 			"stores_help": "I negozi dove ti piace comprare."
 		},
-		common: { "something_went_wrong": "Si è verificato un problema" }
+		common: { "something_went_wrong": "Si è verificato un problema" },
+		desk: {
+			"opening": "Apertura della chat…",
+			"goes_along": "Va con il tuo messaggio:",
+			"leave_out": "Togli: {{text}}",
+			"more": "+{{count}} altre",
+			"left_out": "{{count}} tolte",
+			"bring_back": "Rimettile",
+			"no_notes": "Ancora niente di salvato. Aggiungi taglie, budget e negozi in Su di me.",
+			"send_failed": "Invio non riuscito ({{code}})",
+			"picks_title": "Consigli da questa chat",
+			"picks_help": "Non viene salvato nulla finché non premi Salva.",
+			"picks_invalid": "Non è stato possibile leggere {{count}} blocco/i nelle risposte.",
+			"fallback_note": "La chat non può aprirsi in questa pagina ({{code}}). «Chiedi» la apre in Sessioni.",
+			"nothing_goes": "Niente dell'app va con il tuo messaggio.",
+			"stores_chip": "I tuoi {{count}} negozi",
+			"picks_chip": "I tuoi consigli salvati di recente"
+		}
 	},
 	ja: {
 		manifest: {
 			"use_case_1": "指定した公開ストアの商品を調査しながら、意思決定、カート、アカウント、購入手続きを自分で管理します。",
 			"configuration_1": "お店の認証情報は不要です。「わたしについて」に好みとお店を保存します。「相談する」が関係するものをチャットのメッセージに入れ、送る前に編集できます。",
-			"description": "実際のストアを調べ、購入で終わるとは限らない問題の解決を手伝うパーソナルアドバイザーです。アプリから会話を始めると、保存した好み・ストア・最近のおすすめを添えます。送信前に確認できます。購入は一切行いません — 決めるのはあなたです。",
+			"description": "実際のストアを調べ、購入で終わるとは限らない問題の解決を手伝うパーソナルアドバイザーです。アプリのページでそのまま会話できます。送るメッセージには保存した好み・ストア・最近のおすすめが添えられ、おすすめは保存できるカードで表示されます。購入は一切行いません — 決めるのはあなたです。",
 			"display_name": "Personal Shopper",
 			"highlight_1": "何かを薦める前に問題を見極めます — 買わないことが答えの場合もあります",
-			"highlight_2": "アプリから会話を始めると、質問に近い好み、ストア、最近のおすすめが添えられます — 送信前に確認できます",
+			"highlight_2": "会話はアプリのページで進み、質問に近い好み、ストア、最近のおすすめが添えられます — 送信前にどの好みも外せます",
 			"highlight_3": "あなたが挙げたストアだけを調べ、価格はアカウント経由ではなく公開ページのものだと明示します",
 			"highlight_4": "カートや決済に到達する手段をそもそも持ちません",
 			"highlight_5": "保存した好みを「わたしについて」タブでグループに整理",
@@ -1163,7 +1294,8 @@ var CATALOGS = {
 			"ask_title": "何を探していますか？",
 			"ask_placeholder": "120 ドル以下のレインブーツ、9 歳の子へのプレゼント…",
 			"ask_button": "相談する",
-			"ask_note": "サイズ、お店、最近のおすすめを添えてチャットを開きます。送る前に確認できます。",
+			"ask_note": "保存したサイズ、ストア、最近のおすすめが送るメッセージに添えられます。",
+			"ask_handoff_note": "サイズ、お店、最近のおすすめを添えてチャットを開きます。送る前に確認できます。",
 			"tab_saved_picks": "保存したおすすめ",
 			"tab_about_me": "わたしについて",
 			"how_title": "使い方",
@@ -1236,16 +1368,33 @@ var CATALOGS = {
 			"stores_title": "よく使うお店",
 			"stores_help": "買い物をしたいお店。"
 		},
-		common: { "something_went_wrong": "問題が発生しました" }
+		common: { "something_went_wrong": "問題が発生しました" },
+		desk: {
+			"opening": "チャットを開いています…",
+			"goes_along": "メッセージに添えるもの:",
+			"leave_out": "外す: {{text}}",
+			"more": "ほか{{count}}件",
+			"left_out": "{{count}}件を外しています",
+			"bring_back": "元に戻す",
+			"no_notes": "まだ何も保存されていません。「わたしについて」でサイズ、予算、ストアを追加してください。",
+			"send_failed": "送信できませんでした（{{code}}）",
+			"picks_title": "このチャットのおすすめ",
+			"picks_help": "保存を押すまで何も保存されません。",
+			"picks_invalid": "返信内の{{count}}個のブロックを読めませんでした。",
+			"fallback_note": "このページではチャットを開けません（{{code}}）。「相談する」でセッションに開きます。",
+			"nothing_goes": "アプリからは何もメッセージに添えられません。",
+			"stores_chip": "ストア {{count}} 件",
+			"picks_chip": "最近保存したおすすめ"
+		}
 	},
 	ko: {
 		manifest: {
 			"use_case_1": "지정한 공개 스토어의 제품을 조사하면서 결정, 장바구니, 계정, 결제를 직접 관리합니다.",
 			"configuration_1": "상점 자격 증명은 필요 없습니다. 내 정보에 선호와 상점을 저장하세요. 물어보기를 누르면 관련 내용이 채팅 메시지에 들어가고, 보내기 전에 고칠 수 있습니다.",
-			"description": "실제 스토어를 조사하고, 구매로 끝나지 않을 수도 있는 문제의 해결을 돕는 개인 어드바이저입니다. 앱에서 대화를 시작하면 저장한 취향, 스토어, 최근 추천을 함께 가져오며, 보내기 전에 확인할 수 있습니다. 절대 직접 구매하지 않습니다 — 구매는 사용자가 합니다.",
+			"description": "실제 스토어를 조사하고, 구매로 끝나지 않을 수도 있는 문제의 해결을 돕는 개인 어드바이저입니다. 앱 페이지에서 바로 대화합니다. 보내는 메시지에 저장한 취향, 스토어, 최근 추천이 함께 들어가고, 추천은 저장할 수 있는 카드로 보입니다. 절대 직접 구매하지 않습니다 — 구매는 사용자가 합니다.",
 			"display_name": "Personal Shopper",
 			"highlight_1": "무언가를 추천하기 전에 문제를 먼저 진단합니다 — 답이 구매가 아닐 때도 있습니다",
-			"highlight_2": "앱에서 대화를 시작하면 질문과 가장 가까운 취향, 스토어, 최근 추천이 함께 들어갑니다 — 보내기 전에 확인할 수 있습니다",
+			"highlight_2": "대화는 앱 페이지에서 이루어지며, 질문과 가장 가까운 취향, 스토어, 최근 추천이 함께 들어갑니다 — 보내기 전에 어떤 취향이든 뺄 수 있습니다",
 			"highlight_3": "사용자가 지목한 스토어만 조사하고, 가격이 계정이 아니라 공개 페이지에서 나온 것임을 알려 줍니다",
 			"highlight_4": "장바구니나 결제에 도달할 방법 자체가 없습니다",
 			"highlight_5": "저장한 선호를 내 정보 탭에서 그룹으로 정리",
@@ -1286,7 +1435,8 @@ var CATALOGS = {
 			"ask_title": "무엇을 찾고 있나요?",
 			"ask_placeholder": "120달러 이하 장화, 9살 아이 선물…",
 			"ask_button": "물어보기",
-			"ask_note": "사이즈, 상점, 최근 추천을 담아 채팅을 엽니다. 보내기 전에 확인할 수 있습니다.",
+			"ask_note": "저장한 사이즈, 스토어, 최근 추천이 보내는 메시지와 함께 갑니다.",
+			"ask_handoff_note": "사이즈, 상점, 최근 추천을 담아 채팅을 엽니다. 보내기 전에 확인할 수 있습니다.",
 			"tab_saved_picks": "저장한 추천",
 			"tab_about_me": "내 정보",
 			"how_title": "사용 방법",
@@ -1359,14 +1509,31 @@ var CATALOGS = {
 			"stores_title": "내 상점",
 			"stores_help": "즐겨 사는 가게."
 		},
-		common: { "something_went_wrong": "문제가 발생했습니다" }
+		common: { "something_went_wrong": "문제가 발생했습니다" },
+		desk: {
+			"opening": "채팅을 여는 중…",
+			"goes_along": "메시지와 함께 가는 것:",
+			"leave_out": "빼기: {{text}}",
+			"more": "+{{count}}개 더",
+			"left_out": "{{count}}개 뺌",
+			"bring_back": "다시 넣기",
+			"no_notes": "아직 저장된 것이 없습니다. 내 정보에서 사이즈, 예산, 스토어를 추가하세요.",
+			"send_failed": "보내지 못했습니다 ({{code}})",
+			"picks_title": "이 채팅의 추천",
+			"picks_help": "저장을 누르기 전에는 아무것도 저장되지 않습니다.",
+			"picks_invalid": "답변의 블록 {{count}}개를 읽지 못했습니다.",
+			"fallback_note": "이 페이지에서는 채팅을 열 수 없습니다 ({{code}}). 물어보기를 누르면 세션에서 열립니다.",
+			"nothing_goes": "앱에서 메시지와 함께 가는 것이 없습니다.",
+			"stores_chip": "내 스토어 {{count}}개",
+			"picks_chip": "최근 저장한 추천"
+		}
 	},
 	pt: {
 		manifest: {
-			"description": "Um consultor pessoal que pesquisa lojas reais e ajuda a resolver problemas que podem não terminar em uma compra. Comece o chat pelo app e ele leva suas preferências, lojas e recomendações recentes salvas, para você conferir antes de enviar. Ele nunca compra nada: você compra.",
+			"description": "Um consultor pessoal que pesquisa lojas reais e ajuda a resolver problemas que podem não terminar em uma compra. Você conversa com ele na própria página do app: o que você envia leva suas preferências, lojas e recomendações recentes salvas, e as recomendações dele aparecem como cartões que você pode salvar. Ele nunca compra nada: você compra.",
 			"display_name": "Personal Shopper",
 			"highlight_1": "Diagnostica o problema antes de recomendar algo — às vezes a resposta não é uma compra",
-			"highlight_2": "Um chat iniciado pelo app leva as preferências mais próximas do seu pedido, suas lojas e recomendações recentes — você as vê antes de enviar",
+			"highlight_2": "A conversa acontece na página do app, com as preferências mais próximas do seu pedido, suas lojas e recomendações recentes — tire qualquer preferência antes de enviar",
 			"highlight_3": "Pesquisa apenas as lojas que você indicar, e avisa que os preços vêm de páginas públicas, não da sua conta",
 			"highlight_4": "Ele não tem como chegar ao carrinho ou ao checkout",
 			"highlight_5": "Organize suas preferências salvas em grupos na aba Sobre mim",
@@ -1409,7 +1576,8 @@ var CATALOGS = {
 			"ask_title": "O que você está procurando?",
 			"ask_placeholder": "Botas de chuva por menos de US$ 120, um presente para uma criança de 9 anos…",
 			"ask_button": "Perguntar",
-			"ask_note": "Abre um chat com seus tamanhos, lojas e escolhas recentes. Você confere antes de enviar.",
+			"ask_note": "Seus tamanhos, lojas e recomendações recentes salvos vão com o que você envia.",
+			"ask_handoff_note": "Abre um chat com seus tamanhos, lojas e escolhas recentes. Você confere antes de enviar.",
 			"tab_saved_picks": "Escolhas salvas",
 			"tab_about_me": "Sobre mim",
 			"how_title": "Como funciona",
@@ -1482,16 +1650,33 @@ var CATALOGS = {
 			"stores_title": "Suas lojas",
 			"stores_help": "As lojas onde você gosta de comprar."
 		},
-		common: { "something_went_wrong": "Algo deu errado" }
+		common: { "something_went_wrong": "Algo deu errado" },
+		desk: {
+			"opening": "Abrindo seu chat…",
+			"goes_along": "Vai com sua mensagem:",
+			"leave_out": "Tirar: {{text}}",
+			"more": "+{{count}} mais",
+			"left_out": "{{count}} tiradas",
+			"bring_back": "Incluir de novo",
+			"no_notes": "Nada salvo ainda. Adicione tamanhos, orçamentos e lojas em Sobre mim.",
+			"send_failed": "Não foi possível enviar ({{code}})",
+			"picks_title": "Recomendações deste chat",
+			"picks_help": "Nada é salvo até você tocar em Salvar.",
+			"picks_invalid": "Não foi possível ler {{count}} bloco(s) das respostas.",
+			"fallback_note": "O chat não pode abrir nesta página ({{code}}). “Perguntar” o abre em Sessões.",
+			"nothing_goes": "Nada do app vai com sua mensagem.",
+			"stores_chip": "Suas {{count}} lojas",
+			"picks_chip": "Suas recomendações salvas recentes"
+		}
 	},
 	ru: {
 		manifest: {
-			"description": "Личный советник, который изучает реальные магазины и помогает решать задачи, которые не обязательно заканчиваются покупкой. Начните чат из приложения — он возьмёт с собой сохранённые предпочтения, магазины и недавние подборки, и вы проверите их перед отправкой. Он никогда ничего не покупает — покупаете вы.",
+			"description": "Личный советник, который изучает реальные магазины и помогает решать задачи, которые не обязательно заканчиваются покупкой. Вы говорите с ним прямо на странице приложения: к вашему сообщению добавляются сохранённые предпочтения, магазины и недавние подборки, а его подборки показываются карточками, которые можно сохранить. Он никогда ничего не покупает — покупаете вы.",
 			"display_name": "Personal Shopper",
 			"use_case_1": "Ищите товары в названных публичных магазинах, сохраняя за собой решение, корзину, учётную запись и оформление покупки.",
 			"configuration_1": "Данные для входа в магазины не нужны. Сохраните предпочтения и магазины на вкладке «Обо мне»; «Спросить» добавит нужное в сообщение чата, и его можно изменить перед отправкой.",
 			"highlight_1": "Сначала разбирается в задаче и только потом что-то советует — иногда покупка вовсе не нужна",
-			"highlight_2": "Чат из приложения берёт предпочтения, ближайшие к вашему запросу, ваши магазины и недавние подборки — вы видите их до отправки",
+			"highlight_2": "Разговор идёт на странице приложения, с предпочтениями, ближайшими к вашему запросу, вашими магазинами и недавними подборками — любое предпочтение можно убрать до отправки",
 			"highlight_3": "Изучает только те магазины, которые вы назвали, и предупреждает, что цены взяты с общедоступных страниц, а не из вашего аккаунта",
 			"highlight_4": "У него нет никакой возможности добраться до корзины или оплаты",
 			"highlight_5": "Раскладывайте сохранённые предпочтения по группам на вкладке «Обо мне»",
@@ -1532,7 +1717,8 @@ var CATALOGS = {
 			"ask_title": "Что вы ищете?",
 			"ask_placeholder": "Резиновые сапоги до 120 $, подарок для девятилетней…",
 			"ask_button": "Спросить",
-			"ask_note": "Откроет чат с вашими размерами, магазинами и недавними находками. Вы проверите их перед отправкой.",
+			"ask_note": "Сохранённые размеры, магазины и недавние подборки уходят вместе с вашим сообщением.",
+			"ask_handoff_note": "Откроет чат с вашими размерами, магазинами и недавними находками. Вы проверите их перед отправкой.",
 			"tab_saved_picks": "Сохранённые находки",
 			"tab_about_me": "Обо мне",
 			"how_title": "Как это работает",
@@ -1605,16 +1791,33 @@ var CATALOGS = {
 			"stores_title": "Ваши магазины",
 			"stores_help": "Где вы любите покупать."
 		},
-		common: { "something_went_wrong": "Что-то пошло не так" }
+		common: { "something_went_wrong": "Что-то пошло не так" },
+		desk: {
+			"opening": "Открываем чат…",
+			"goes_along": "Уйдёт с вашим сообщением:",
+			"leave_out": "Убрать: {{text}}",
+			"more": "ещё {{count}}",
+			"left_out": "Убрано: {{count}}",
+			"bring_back": "Вернуть",
+			"no_notes": "Пока ничего не сохранено. Добавьте размеры, бюджет и магазины на вкладке «Обо мне».",
+			"send_failed": "Не удалось отправить ({{code}})",
+			"picks_title": "Подборки из этого чата",
+			"picks_help": "Ничего не сохраняется, пока вы не нажмёте «Сохранить».",
+			"picks_invalid": "Не удалось прочитать блоков в ответах: {{count}}.",
+			"fallback_note": "Чат не открывается на этой странице ({{code}}). «Спросить» откроет его в разделе «Сеансы».",
+			"nothing_goes": "Из приложения с сообщением ничего не уйдёт.",
+			"stores_chip": "Ваши магазины: {{count}}",
+			"picks_chip": "Ваши недавние сохранённые подборки"
+		}
 	},
 	"zh-CN": {
 		manifest: {
 			"use_case_1": "在指定的公共商店中研究产品，同时由你掌控决策、购物车、账号和结账。",
 			"configuration_1": "无需商店凭据。在“关于我”里保存你的偏好和商店；“提问”会把相关内容放进聊天消息，发送前你可以修改。",
-			"description": "一位会去查真实商店资料的私人顾问，帮你解决未必以购买收场的问题。从应用里开始对话时，它会带上你存的偏好、商店和最近的推荐，发送前你可以先看一遍。它从不下单——下单的人是你。",
+			"description": "一位会去查真实商店资料的私人顾问，帮你解决未必以购买收场的问题。你就在应用的页面上和它对话：你发出的消息会带上你存的偏好、商店和最近的推荐，它推荐的东西以卡片显示，你可以存下来。它从不下单——下单的人是你。",
 			"display_name": "Personal Shopper",
 			"highlight_1": "先诊断问题再推荐——有时答案根本不是买东西",
-			"highlight_2": "从应用开始对话，会带上和你的问题最相关的偏好、你的商店和最近的推荐——发送前你都能看到",
+			"highlight_2": "对话就在应用页面上进行，会带上和你的问题最相关的偏好、你的商店和最近的推荐——发送前可以去掉任何一条偏好",
 			"highlight_3": "只查你点名的商店，并会说明价格来自公开页面，而不是你登录后看到的价格",
 			"highlight_4": "它根本没有办法碰到购物车和结账",
 			"highlight_5": "在“关于我”里把存下的偏好分组整理",
@@ -1655,7 +1858,8 @@ var CATALOGS = {
 			"ask_title": "你想买什么？",
 			"ask_placeholder": "120 美元以内的雨靴、给 9 岁孩子的礼物…",
 			"ask_button": "提问",
-			"ask_note": "会打开一个聊天，并附上你的尺码、商店和最近的推荐。发送前你都能检查。",
+			"ask_note": "你存的尺码、商店和最近的推荐会随你发出的消息一起带上。",
+			"ask_handoff_note": "会打开一个聊天，并附上你的尺码、商店和最近的推荐。发送前你都能检查。",
 			"tab_saved_picks": "已存推荐",
 			"tab_about_me": "关于我",
 			"how_title": "怎么用",
@@ -1728,7 +1932,24 @@ var CATALOGS = {
 			"stores_title": "你的商店",
 			"stores_help": "你喜欢在哪些店买东西。"
 		},
-		common: { "something_went_wrong": "出现问题" }
+		common: { "something_went_wrong": "出现问题" },
+		desk: {
+			"opening": "正在打开对话…",
+			"goes_along": "随消息一起发送：",
+			"leave_out": "不带上：{{text}}",
+			"more": "还有 {{count}} 条",
+			"left_out": "已去掉 {{count}} 条",
+			"bring_back": "全部带上",
+			"no_notes": "还没有存任何东西。到“关于我”里加上尺码、预算和商店。",
+			"send_failed": "没发出去（{{code}}）",
+			"picks_title": "这次对话的推荐",
+			"picks_help": "按“保存”之前，什么都不会存下来。",
+			"picks_invalid": "回复里有 {{count}} 个块读不出来。",
+			"fallback_note": "这个页面打不开对话（{{code}}）。点“提问”会在会话页打开。",
+			"nothing_goes": "这条消息不会带上应用里的任何东西。",
+			"stores_chip": "你的 {{count}} 家商店",
+			"picks_chip": "你最近存下的推荐"
+		}
 	}
 };
 var own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
@@ -2350,6 +2571,411 @@ function AboutMe() {
 		})]
 	});
 }
+// src/ProductCard.tsx
+/**
+* ProductCard — one product as a card: name, store, price, and what the person
+* can do with it.
+*
+* Used for saved picks (History, with Liked / Bought / Skipped) and for picks
+* read from a pasted chat reply (with Keep, a toggle: the block's one Save
+* button saves the kept ones together as one entry). The on-page chat (a
+* later step) renders the same card for each pick in a reply.
+*
+* Nothing is written from the card itself: Keep and the feedback buttons call
+* the handlers the parent passes. The store link is shown only for an http(s)
+* URL (the backend refuses anything else too) and opens in the person's own
+* browser with no opener and no referrer.
+*
+* Watch is a placeholder until the watch list lands: it is shown so the card's
+* layout does not change later, says "Soon" on its face (a hover title does
+* not reach touch screens), and does nothing.
+*/
+var FEEDBACK = [
+	{
+		key: "liked",
+		labelKey: "productCard.liked",
+		icon: ThumbsUp
+	},
+	{
+		key: "purchased",
+		labelKey: "productCard.bought",
+		icon: ShoppingCart
+	},
+	{
+		key: "skipped",
+		labelKey: "productCard.skipped",
+		icon: SkipForward
+	}
+];
+/** The store's host name ("rei.com") for an http(s) link, else null. */
+function storeHost(url) {
+	if (!url) return null;
+	try {
+		const parsed = new URL(url);
+		if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+		return parsed.hostname.replace(/^www\./, "") || null;
+	} catch {
+		return null;
+	}
+}
+function ProductCard({ product, feedback, onFeedback, picked, onPick }) {
+	const host = storeHost(product.url);
+	return /* @__PURE__ */ jsxs("article", {
+		"aria-label": product.name,
+		className: "flex flex-col gap-3 p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]",
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "min-w-0",
+				children: [
+					/* @__PURE__ */ jsx("h4", {
+						className: "text-sm font-medium text-[var(--text)] break-words",
+						children: product.name
+					}),
+					product.price != null ? /* @__PURE__ */ jsx("div", {
+						className: "mt-1 text-sm font-semibold text-[var(--accent)]",
+						children: fmtCurrency(product.price)
+					}) : null,
+					host ? /* @__PURE__ */ jsxs("a", {
+						href: product.url,
+						target: "_blank",
+						rel: "noopener noreferrer",
+						className: "mt-1 py-1 min-h-6 inline-flex items-start gap-1 max-w-full text-xs text-[var(--accent)] hover:underline",
+						children: [
+							/* @__PURE__ */ jsx(Store, {
+								size: 12,
+								className: "flex-shrink-0 mt-0.5"
+							}),
+							/* @__PURE__ */ jsx("span", {
+								className: "min-w-0 break-all",
+								children: t("productCard.open_on", { host })
+							}),
+							/* @__PURE__ */ jsx(ExternalLink, {
+								size: 12,
+								className: "flex-shrink-0 mt-0.5"
+							})
+						]
+					}) : null
+				]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex flex-wrap items-center gap-2",
+				children: [onPick ? /* @__PURE__ */ jsxs(Btn, {
+					onClick: onPick,
+					"aria-pressed": !!picked,
+					"aria-label": t("productCard.keep_named", { name: product.name }),
+					children: [picked ? /* @__PURE__ */ jsx(Check, { size: 14 }) : /* @__PURE__ */ jsx(CirclePlus, { size: 14 }), picked ? t("productCard.kept") : t("productCard.keep")]
+				}) : null, /* @__PURE__ */ jsxs(Btn, {
+					"aria-disabled": true,
+					title: t("productCard.watch_soon"),
+					"aria-label": `${t("productCard.watch")}: ${t("productCard.watch_soon")}`,
+					className: "opacity-60 cursor-not-allowed",
+					children: [
+						/* @__PURE__ */ jsx(Eye, { size: 14 }),
+						" ",
+						t("productCard.watch"),
+						/* @__PURE__ */ jsxs("span", {
+							className: "text-xs text-[var(--muted)]",
+							children: ["· ", t("productCard.watch_soon_short")]
+						})
+					]
+				})]
+			}),
+			onFeedback ? /* @__PURE__ */ jsx("div", {
+				role: "group",
+				"aria-label": t("productCard.how_did_it_go"),
+				className: "flex flex-wrap gap-1.5 pt-3 border-t border-[var(--border)]",
+				children: FEEDBACK.map(({ key, labelKey, icon: Icon }) => {
+					const on = feedback === key;
+					return /* @__PURE__ */ jsxs("button", {
+						type: "button",
+						"aria-pressed": on,
+						onClick: () => onFeedback(key),
+						className: `inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border transition-colors ${on ? "bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--accent)]" : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]"}`,
+						children: [
+							/* @__PURE__ */ jsx(Icon, { size: 12 }),
+							" ",
+							t(labelKey)
+						]
+					}, key);
+				})
+			}) : null
+		]
+	});
+}
+var HIDE = ["header"];
+/**
+* The codes `POST /chat/send` answers when it refused before sending. Only these
+* prove the message did not go, so only these show the page's own line; any
+* other failure (a lost answer, a gateway error) may have landed, and the
+* embed's own "not confirmed" notice covers it and takes itself back.
+*/
+var SEND_REFUSALS = /* @__PURE__ */ new Set([
+	"desk_agent_changed",
+	"desk_refused",
+	"desk_loading",
+	"not_ready",
+	"old_host",
+	"no_chat_slots",
+	"owner_only",
+	"invalid_field_type",
+	"field_too_long",
+	"unknown_field",
+	"invalid_json",
+	"body_not_object"
+]);
+var PICKS_KEY = ["personal-shopper", "desk-picks"];
+function Desk({ slotKey, Embed }) {
+	const shopApi = useShopApi();
+	const queryClient = useQueryClient();
+	const [leaveOut, setLeaveOut] = useState(/* @__PURE__ */ new Set());
+	const [sendError, setSendError] = useState(null);
+	const leaveOutRef = useRef(leaveOut);
+	leaveOutRef.current = leaveOut;
+	const lastRows = useRef(null);
+	const chipsRef = useRef(null);
+	const prefs = useQuery({
+		queryKey: ["personal-shopper", "preferences"],
+		queryFn: () => shopApi.get("/preferences")
+	});
+	const sites = useQuery({
+		queryKey: ["personal-shopper", "sites"],
+		queryFn: () => shopApi.get("/sites")
+	});
+	const recent = useQuery({
+		queryKey: [
+			"personal-shopper",
+			"history",
+			"desk"
+		],
+		queryFn: () => shopApi.get(`/history?limit=5`)
+	});
+	const onSend = useCallback(async (message, meta) => {
+		setSendError(null);
+		try {
+			await shopApi.post("/chat/send", {
+				message,
+				leaveOut: [...leaveOutRef.current],
+				...meta?.sendId ? { sendId: meta.sendId } : {}
+			});
+		} catch (e) {
+			const code = e instanceof Error ? e.message : "";
+			if (SEND_REFUSALS.has(code)) setSendError(code);
+			throw e;
+		}
+	}, [shopApi]);
+	const onStatus = useCallback((status) => {
+		if (status.state !== "shown") return;
+		const rows = `${status.mids.length}:${status.mids[status.mids.length - 1] ?? ""}`;
+		if (lastRows.current !== null && lastRows.current !== rows) queryClient.invalidateQueries({ queryKey: PICKS_KEY });
+		lastRows.current = rows;
+	}, [queryClient]);
+	const leave = (id) => {
+		setLeaveOut((prev) => new Set(prev).add(id));
+		requestAnimationFrame(() => {
+			(chipsRef.current?.querySelector("button"))?.focus();
+		});
+	};
+	const all = prefs.data?.preferences ?? [];
+	const kept = all.filter((p) => !leaveOut.has(p.id));
+	const storeCount = Array.isArray(sites.data?.sites) ? sites.data.sites.length : 0;
+	const hasPicks = Array.isArray(recent.data?.sessions) && recent.data.sessions.length > 0;
+	const loaded = prefs.isSuccess && sites.isSuccess && recent.isSuccess;
+	const goesAlong = kept.length > 0 || storeCount > 0 || hasPicks;
+	const plainChip = "inline-flex items-center text-xs px-2.5 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--text)]";
+	const chips = /* @__PURE__ */ jsxs("div", {
+		ref: chipsRef,
+		className: "px-3 pb-2 space-y-1",
+		children: [
+			loaded && !goesAlong ? /* @__PURE__ */ jsx("p", {
+				className: "text-xs text-[var(--muted)]",
+				children: all.length === 0 ? t("desk.no_notes") : t("desk.nothing_goes")
+			}) : null,
+			goesAlong ? /* @__PURE__ */ jsxs("div", {
+				className: "flex flex-wrap items-center gap-1.5",
+				children: [
+					/* @__PURE__ */ jsx("span", {
+						className: "text-xs text-[var(--muted)]",
+						children: t("desk.goes_along")
+					}),
+					kept.slice(0, 6).map((p) => {
+						const text = clean(p.text, 40);
+						return /* @__PURE__ */ jsxs("span", {
+							className: "inline-flex items-center gap-1 text-xs pl-2.5 pr-1 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--text)]",
+							children: [text, /* @__PURE__ */ jsx("button", {
+								type: "button",
+								onClick: () => leave(p.id),
+								"aria-label": t("desk.leave_out", { text }),
+								className: "p-1 rounded-full text-[var(--muted)] hover:text-[var(--text)]",
+								children: /* @__PURE__ */ jsx(X, { size: 12 })
+							})]
+						}, p.id);
+					}),
+					kept.length > 6 ? /* @__PURE__ */ jsx("span", {
+						className: "text-xs text-[var(--muted)]",
+						children: t("desk.more", { count: String(kept.length - 6) })
+					}) : null,
+					storeCount > 0 ? /* @__PURE__ */ jsx("span", {
+						className: plainChip,
+						children: t("desk.stores_chip", { count: String(storeCount) })
+					}) : null,
+					hasPicks ? /* @__PURE__ */ jsx("span", {
+						className: plainChip,
+						children: t("desk.picks_chip")
+					}) : null
+				]
+			}) : null,
+			leaveOut.size > 0 ? /* @__PURE__ */ jsxs("p", {
+				className: "text-xs text-[var(--muted)]",
+				children: [
+					t("desk.left_out", { count: String(leaveOut.size) }),
+					" ",
+					/* @__PURE__ */ jsx("button", {
+						type: "button",
+						onClick: () => setLeaveOut(/* @__PURE__ */ new Set()),
+						className: "text-[var(--accent)] hover:underline",
+						children: t("desk.bring_back")
+					})
+				]
+			}) : null,
+			sendError ? /* @__PURE__ */ jsx(ErrorNotice, { message: t("desk.send_failed", { code: sendError }) }) : null
+		]
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-4",
+		children: [/* @__PURE__ */ jsx("div", {
+			className: "flex flex-col",
+			style: {
+				height: 480,
+				maxHeight: "70vh"
+			},
+			children: /* @__PURE__ */ jsx(Embed, {
+				slotKey,
+				placeholder: t("personalShopperPage.ask_placeholder"),
+				startAtBottom: true,
+				hide: HIDE,
+				onSend,
+				onStatus,
+				aboveComposer: chips,
+				composerMaxHeight: 160
+			})
+		}), /* @__PURE__ */ jsx(DeskPicks, {})]
+	});
+}
+function DeskPicks() {
+	const shopApi = useShopApi();
+	const queryClient = useQueryClient();
+	const [dropped, setDropped] = useState(/* @__PURE__ */ new Set());
+	const [saved, setSaved] = useState(/* @__PURE__ */ new Set());
+	const picks = useQuery({
+		queryKey: PICKS_KEY,
+		queryFn: () => shopApi.get("/chat/picks"),
+		staleTime: 0,
+		refetchOnMount: "always"
+	});
+	const save = useMutation({
+		mutationFn: ({ entry }) => shopApi.post("/history", entry),
+		onSuccess: (_data, { id }) => {
+			setSaved((prev) => new Set(prev).add(id));
+			queryClient.invalidateQueries({ queryKey: ["personal-shopper", "history"] });
+		}
+	});
+	const toggle = (key) => setDropped((prev) => {
+		const next = new Set(prev);
+		if (!next.delete(key)) next.add(key);
+		return next;
+	});
+	const list = useMemo(() => picks.data?.picks ?? [], [picks.data]);
+	const invalid = picks.data?.invalid ?? 0;
+	if (list.length === 0 && invalid === 0) return null;
+	return /* @__PURE__ */ jsxs("section", {
+		"aria-labelledby": "ps-desk-picks",
+		className: "space-y-3",
+		children: [
+			/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsx("h3", {
+				id: "ps-desk-picks",
+				className: "text-sm font-semibold text-[var(--text)]",
+				children: t("desk.picks_title")
+			}), /* @__PURE__ */ jsx("p", {
+				className: "text-xs text-[var(--muted)]",
+				children: t("desk.picks_help")
+			})] }),
+			invalid > 0 ? /* @__PURE__ */ jsx("p", {
+				className: "text-xs text-[var(--muted)]",
+				children: t("desk.picks_invalid", { count: String(invalid) })
+			}) : null,
+			save.isError ? /* @__PURE__ */ jsx(ErrorNotice, { message: t("historyTab.save_picks_failed", { code: save.error.message }) }) : null,
+			list.map((pick) => {
+				const keptProducts = pick.products.filter((_, j) => !dropped.has(`${pick.id}:${j}`));
+				const isSaved = saved.has(pick.id);
+				const busy = save.isPending && save.variables?.id === pick.id;
+				const empty = pick.products.length > 0 && keptProducts.length === 0;
+				const label = pick.products.length === 0 ? t("historyTab.save_advice") : keptProducts.length === 1 ? t("historyTab.save_kept_one") : t("historyTab.save_kept", { count: String(keptProducts.length) });
+				return /* @__PURE__ */ jsxs("div", {
+					className: "space-y-2 p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]",
+					children: [
+						/* @__PURE__ */ jsxs("h4", {
+							className: "text-sm font-medium text-[var(--text)]",
+							children: [
+								"“",
+								pick.problem,
+								"”"
+							]
+						}),
+						pick.advice ? /* @__PURE__ */ jsx("p", {
+							className: "text-sm text-[var(--muted)]",
+							children: pick.advice
+						}) : null,
+						pick.products.length > 0 ? /* @__PURE__ */ jsx("div", {
+							className: "grid gap-3 sm:grid-cols-2",
+							children: pick.products.map((product, j) => /* @__PURE__ */ jsx(ProductCard, {
+								product,
+								picked: !dropped.has(`${pick.id}:${j}`),
+								onPick: isSaved ? void 0 : () => toggle(`${pick.id}:${j}`)
+							}, j))
+						}) : /* @__PURE__ */ jsxs("p", {
+							className: "flex items-center gap-1.5 text-xs text-[var(--muted)]",
+							children: [
+								/* @__PURE__ */ jsx(Lightbulb, { size: 12 }),
+								" ",
+								t("historyTab.advice_only_block")
+							]
+						}),
+						isSaved ? /* @__PURE__ */ jsxs("p", {
+							role: "status",
+							className: "inline-flex items-center gap-1 text-xs text-[var(--ok)]",
+							children: [
+								/* @__PURE__ */ jsx(Check, { size: 14 }),
+								" ",
+								t("historyTab.save_picks_saved")
+							]
+						}) : /* @__PURE__ */ jsxs(Btn, {
+							primary: true,
+							onClick: () => {
+								if (save.isPending || empty) return;
+								const { id, ...entry } = pick;
+								save.mutate({
+									entry: {
+										...entry,
+										products: keptProducts
+									},
+									id
+								});
+							},
+							"aria-disabled": save.isPending || empty,
+							"aria-busy": busy,
+							"aria-label": `${label}: “${pick.problem}”`,
+							children: [
+								/* @__PURE__ */ jsx(Bookmark, { size: 14 }),
+								" ",
+								label
+							]
+						})
+					]
+				}, pick.id);
+			})
+		]
+	});
+}
 // src/pickBlock.ts
 /**
 * The advisor's `personal-shopper` block, read back for "Save to History".
@@ -2485,137 +3111,6 @@ function parseBody(body) {
 			products
 		}
 	};
-}
-// src/ProductCard.tsx
-/**
-* ProductCard — one product as a card: name, store, price, and what the person
-* can do with it.
-*
-* Used for saved picks (History, with Liked / Bought / Skipped) and for picks
-* read from a pasted chat reply (with Keep, a toggle: the block's one Save
-* button saves the kept ones together as one entry). The on-page chat (a
-* later step) renders the same card for each pick in a reply.
-*
-* Nothing is written from the card itself: Keep and the feedback buttons call
-* the handlers the parent passes. The store link is shown only for an http(s)
-* URL (the backend refuses anything else too) and opens in the person's own
-* browser with no opener and no referrer.
-*
-* Watch is a placeholder until the watch list lands: it is shown so the card's
-* layout does not change later, says "Soon" on its face (a hover title does
-* not reach touch screens), and does nothing.
-*/
-var FEEDBACK = [
-	{
-		key: "liked",
-		labelKey: "productCard.liked",
-		icon: ThumbsUp
-	},
-	{
-		key: "purchased",
-		labelKey: "productCard.bought",
-		icon: ShoppingCart
-	},
-	{
-		key: "skipped",
-		labelKey: "productCard.skipped",
-		icon: SkipForward
-	}
-];
-/** The store's host name ("rei.com") for an http(s) link, else null. */
-function storeHost(url) {
-	if (!url) return null;
-	try {
-		const parsed = new URL(url);
-		if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
-		return parsed.hostname.replace(/^www\./, "") || null;
-	} catch {
-		return null;
-	}
-}
-function ProductCard({ product, feedback, onFeedback, picked, onPick }) {
-	const host = storeHost(product.url);
-	return /* @__PURE__ */ jsxs("article", {
-		"aria-label": product.name,
-		className: "flex flex-col gap-3 p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]",
-		children: [
-			/* @__PURE__ */ jsxs("div", {
-				className: "min-w-0",
-				children: [
-					/* @__PURE__ */ jsx("h4", {
-						className: "text-sm font-medium text-[var(--text)] break-words",
-						children: product.name
-					}),
-					product.price != null ? /* @__PURE__ */ jsx("div", {
-						className: "mt-1 text-sm font-semibold text-[var(--accent)]",
-						children: fmtCurrency(product.price)
-					}) : null,
-					host ? /* @__PURE__ */ jsxs("a", {
-						href: product.url,
-						target: "_blank",
-						rel: "noopener noreferrer",
-						className: "mt-1 py-1 min-h-6 inline-flex items-start gap-1 max-w-full text-xs text-[var(--accent)] hover:underline",
-						children: [
-							/* @__PURE__ */ jsx(Store, {
-								size: 12,
-								className: "flex-shrink-0 mt-0.5"
-							}),
-							/* @__PURE__ */ jsx("span", {
-								className: "min-w-0 break-all",
-								children: t("productCard.open_on", { host })
-							}),
-							/* @__PURE__ */ jsx(ExternalLink, {
-								size: 12,
-								className: "flex-shrink-0 mt-0.5"
-							})
-						]
-					}) : null
-				]
-			}),
-			/* @__PURE__ */ jsxs("div", {
-				className: "flex flex-wrap items-center gap-2",
-				children: [onPick ? /* @__PURE__ */ jsxs(Btn, {
-					onClick: onPick,
-					"aria-pressed": !!picked,
-					"aria-label": t("productCard.keep_named", { name: product.name }),
-					children: [picked ? /* @__PURE__ */ jsx(Check, { size: 14 }) : /* @__PURE__ */ jsx(CirclePlus, { size: 14 }), picked ? t("productCard.kept") : t("productCard.keep")]
-				}) : null, /* @__PURE__ */ jsxs(Btn, {
-					"aria-disabled": true,
-					title: t("productCard.watch_soon"),
-					"aria-label": `${t("productCard.watch")}: ${t("productCard.watch_soon")}`,
-					className: "opacity-60 cursor-not-allowed",
-					children: [
-						/* @__PURE__ */ jsx(Eye, { size: 14 }),
-						" ",
-						t("productCard.watch"),
-						/* @__PURE__ */ jsxs("span", {
-							className: "text-xs text-[var(--muted)]",
-							children: ["· ", t("productCard.watch_soon_short")]
-						})
-					]
-				})]
-			}),
-			onFeedback ? /* @__PURE__ */ jsx("div", {
-				role: "group",
-				"aria-label": t("productCard.how_did_it_go"),
-				className: "flex flex-wrap gap-1.5 pt-3 border-t border-[var(--border)]",
-				children: FEEDBACK.map(({ key, labelKey, icon: Icon }) => {
-					const on = feedback === key;
-					return /* @__PURE__ */ jsxs("button", {
-						type: "button",
-						"aria-pressed": on,
-						onClick: () => onFeedback(key),
-						className: `inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border transition-colors ${on ? "bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--accent)]" : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]"}`,
-						children: [
-							/* @__PURE__ */ jsx(Icon, { size: 12 }),
-							" ",
-							t(labelKey)
-						]
-					}, key);
-				})
-			}) : null
-		]
-	});
 }
 // src/HistoryTab.tsx
 /**
@@ -2941,19 +3436,18 @@ function SessionCard({ session, onFeedback }) {
 * PersonalShopperPage — the Personal Shopper's one page.
 *
 * Top: the conversation spot, with one question ("What are you shopping
-* for?") and one button. Beside it, a short "how it works" card. Below, two
-* tabs: Saved picks (History, as product cards) and About me (preferences and
-* stores in one place).
+* for?"). Beside it, a short "how it works" card. Below, two tabs: Saved picks
+* (History, as product cards) and About me (preferences and stores in one
+* place).
 *
-* The button opens a new chat pinned to the personal-shopper-advisor agent
-* through the host's chat launcher, with the person's ask and a bounded copy of
-* their saved data staged in the composer (`advisorContext.ts`). The advisor
-* has no tool that reaches this app's API, so this staged message is how it
-* learns what is saved; the person sees it and sends it themselves.
-*
-* The conversation spot is where the on-page chat goes in a later step: that
-* step replaces this card's input with the chat embed's own composer, so the
-* page keeps exactly one text box for asking.
+* The conversation happens here (`Desk.tsx`): the backend opens the app's own
+* chat on the personal-shopper-advisor agent (`POST /chat/open`) and the page
+* shows it with the host's chat embed, whose composer is the page's one text
+* box. A host that cannot give the page that chat (no embed, no app chat
+* slots, or one that cannot pin the agent) keeps the hand-off this page had
+* before: the ask box and Ask open a new chat on the advisor in Sessions, with
+* a bounded copy of the saved data staged in the composer (`advisorContext.ts`)
+* for the person to read and send. Either way the page has one text box.
 */
 var SEGMENTS = [{
 	key: "picks",
@@ -2978,6 +3472,77 @@ var ADVISOR_LAUNCH = {
 };
 function PersonalShopperPage() {
 	const [activeTab, setActiveTab] = useState("picks");
+	const shopApi = useShopApi();
+	const desk = useQuery({
+		queryKey: ["personal-shopper", "desk"],
+		queryFn: async () => {
+			const opened = await shopApi.post("/chat/open", {});
+			if (typeof opened?.key !== "string" || !opened.key) throw new Error("bad_reply");
+			return opened.key;
+		},
+		enabled: ChatEmbed !== void 0,
+		retry: false,
+		staleTime: Infinity,
+		refetchOnWindowFocus: false
+	});
+	return /* @__PURE__ */ jsx("div", {
+		className: "h-full overflow-y-auto",
+		children: /* @__PURE__ */ jsxs("div", {
+			className: "max-w-5xl mx-auto pb-8",
+			children: [/* @__PURE__ */ jsx(PageHeader, {
+				title: t("personalShopperPage.personal_shopper"),
+				subtitle: t("personalShopperPage.subtitle")
+			}), /* @__PURE__ */ jsxs("div", {
+				className: "px-4 md:px-6 space-y-6",
+				children: [/* @__PURE__ */ jsxs("div", {
+					className: "flex flex-col gap-4 lg:flex-row",
+					children: [/* @__PURE__ */ jsxs("section", {
+						"data-slot": "conversation",
+						"aria-labelledby": "ps-ask-title",
+						className: "flex-1 min-w-0 lg:self-start p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3",
+						children: [/* @__PURE__ */ jsx("h2", {
+							id: "ps-ask-title",
+							className: "text-base font-semibold text-[var(--text)]",
+							children: t("personalShopperPage.ask_title")
+						}), ChatEmbed && desk.isSuccess ? /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("p", {
+							className: "text-xs text-[var(--muted)]",
+							children: t("personalShopperPage.ask_note")
+						}), /* @__PURE__ */ jsx(Desk, {
+							slotKey: desk.data,
+							Embed: ChatEmbed
+						})] }) : ChatEmbed && desk.isPending ? /* @__PURE__ */ jsx("p", {
+							role: "status",
+							className: "text-sm text-[var(--muted)] py-6",
+							children: t("desk.opening")
+						}) : /* @__PURE__ */ jsx(AskHandOff, {
+							note: desk.isError ? t("desk.fallback_note", { code: desk.error.message || "http_0" }) : null,
+							offerHandOff: activeTab === "picks"
+						})]
+					}), /* @__PURE__ */ jsx(HowItWorks, {})]
+				}), /* @__PURE__ */ jsxs("div", {
+					className: "space-y-4",
+					children: [
+						/* @__PURE__ */ jsx(SegmentedControl, {
+							value: activeTab,
+							onChange: (v) => setActiveTab(v),
+							segments: SEGMENTS.map((s) => ({
+								key: s.key,
+								label: t(s.labelKey)
+							}))
+						}),
+						activeTab === "picks" && /* @__PURE__ */ jsx(HistoryTab, {}),
+						activeTab === "about" && /* @__PURE__ */ jsx(AboutMe, {})
+					]
+				})]
+			})]
+		})
+	});
+}
+/**
+* The hand-off for a host without the on-page chat: the ask box and Ask open a
+* new chat on the advisor in Sessions, the staged text never sent for the person.
+*/
+function AskHandOff({ note, offerHandOff }) {
 	const [createError, setCreateError] = useState(null);
 	const [ask, setAsk] = useState("");
 	const [preparing, setPreparing] = useState(false);
@@ -3006,74 +3571,39 @@ function PersonalShopperPage() {
 		preparing,
 		shopApi
 	]);
-	return /* @__PURE__ */ jsx("div", {
-		className: "h-full overflow-y-auto",
-		children: /* @__PURE__ */ jsxs("div", {
-			className: "max-w-5xl mx-auto pb-8",
-			children: [/* @__PURE__ */ jsx(PageHeader, {
-				title: t("personalShopperPage.personal_shopper"),
-				subtitle: t("personalShopperPage.subtitle")
-			}), /* @__PURE__ */ jsxs("div", {
-				className: "px-4 md:px-6 space-y-6",
-				children: [/* @__PURE__ */ jsxs("div", {
-					className: "flex flex-col gap-4 lg:flex-row",
-					children: [/* @__PURE__ */ jsxs("section", {
-						"data-slot": "conversation",
-						"aria-labelledby": "ps-ask-title",
-						className: "flex-1 min-w-0 lg:self-start p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3",
-						children: [
-							/* @__PURE__ */ jsx("h2", {
-								id: "ps-ask-title",
-								className: "text-base font-semibold text-[var(--text)]",
-								children: t("personalShopperPage.ask_title")
-							}),
-							/* @__PURE__ */ jsxs("div", {
-								className: "flex flex-col gap-2 sm:flex-row",
-								children: [/* @__PURE__ */ jsx(Input, {
-									value: ask,
-									onChange: (e) => setAsk(e.target.value),
-									...ime.bindEnter({ onEnter: () => void startAdvisorSession() }),
-									maxLength: 500,
-									placeholder: t("personalShopperPage.ask_placeholder"),
-									"aria-label": t("personalShopperPage.ask_label"),
-									className: "w-full flex-1"
-								}), /* @__PURE__ */ jsxs(Btn, {
-									onClick: () => void startAdvisorSession(),
-									"aria-disabled": preparing,
-									"aria-busy": preparing,
-									primary: true,
-									className: "justify-center",
-									children: [/* @__PURE__ */ jsx(MessageCircle, { size: 14 }), preparing ? t("personalShopperPage.preparing") : t("personalShopperPage.ask_button")]
-								})]
-							}),
-							/* @__PURE__ */ jsx("p", {
-								className: "text-xs text-[var(--muted)]",
-								children: t("personalShopperPage.ask_note")
-							}),
-							/* @__PURE__ */ jsx(ErrorNotice, {
-								message: createError ? t("personalShopperPage.start_conversation_failed", { code: createError }) : null,
-								askAgent: activeTab === "picks" && !ask.trim()
-							})
-						]
-					}), /* @__PURE__ */ jsx(HowItWorks, {})]
-				}), /* @__PURE__ */ jsxs("div", {
-					className: "space-y-4",
-					children: [
-						/* @__PURE__ */ jsx(SegmentedControl, {
-							value: activeTab,
-							onChange: (v) => setActiveTab(v),
-							segments: SEGMENTS.map((s) => ({
-								key: s.key,
-								label: t(s.labelKey)
-							}))
-						}),
-						activeTab === "picks" && /* @__PURE__ */ jsx(HistoryTab, {}),
-						activeTab === "about" && /* @__PURE__ */ jsx(AboutMe, {})
-					]
-				})]
+	return /* @__PURE__ */ jsxs(Fragment, { children: [
+		/* @__PURE__ */ jsxs("div", {
+			className: "flex flex-col gap-2 sm:flex-row",
+			children: [/* @__PURE__ */ jsx(Input, {
+				value: ask,
+				onChange: (e) => setAsk(e.target.value),
+				...ime.bindEnter({ onEnter: () => void startAdvisorSession() }),
+				maxLength: 500,
+				placeholder: t("personalShopperPage.ask_placeholder"),
+				"aria-label": t("personalShopperPage.ask_label"),
+				className: "w-full flex-1"
+			}), /* @__PURE__ */ jsxs(Btn, {
+				onClick: () => void startAdvisorSession(),
+				"aria-disabled": preparing,
+				"aria-busy": preparing,
+				primary: true,
+				className: "justify-center",
+				children: [/* @__PURE__ */ jsx(MessageCircle, { size: 14 }), preparing ? t("personalShopperPage.preparing") : t("personalShopperPage.ask_button")]
 			})]
+		}),
+		/* @__PURE__ */ jsx("p", {
+			className: "text-xs text-[var(--muted)]",
+			children: t("personalShopperPage.ask_handoff_note")
+		}),
+		note ? /* @__PURE__ */ jsx("p", {
+			className: "text-xs text-[var(--muted)]",
+			children: note
+		}) : null,
+		/* @__PURE__ */ jsx(ErrorNotice, {
+			message: createError ? t("personalShopperPage.start_conversation_failed", { code: createError }) : null,
+			askAgent: offerHandOff && !ask.trim()
 		})
-	});
+	] });
 }
 var STEPS = [
 	{

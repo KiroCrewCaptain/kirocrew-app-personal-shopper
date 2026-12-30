@@ -1,9 +1,9 @@
 {
   "manifest": {
-    "description": "Un conseiller personnel qui fait des recherches sur de vraies boutiques et aide à résoudre des problèmes qui ne finissent pas forcément par un achat. Lancez le chat depuis l'app : il apporte vos préférences, boutiques et suggestions récentes enregistrées, que vous vérifiez avant l'envoi. Il n'achète jamais rien : c'est vous qui achetez.",
+    "description": "Un conseiller personnel qui fait des recherches sur de vraies boutiques et aide à résoudre des problèmes qui ne finissent pas forcément par un achat. Vous lui parlez sur la page même de l'app : ce que vous envoyez emporte vos préférences, boutiques et suggestions récentes enregistrées, et ses suggestions s'affichent en cartes que vous pouvez enregistrer. Il n'achète jamais rien : c'est vous qui achetez.",
     "display_name": "Personal Shopper",
     "highlight_1": "Diagnostique le problème avant de recommander quoi que ce soit – parfois la réponse n'est pas un achat",
-    "highlight_2": "Un chat lancé depuis l'app apporte les préférences les plus proches de votre demande, vos boutiques et vos suggestions récentes – vous les voyez avant l'envoi",
+    "highlight_2": "La conversation se passe sur la page de l'app, avec les préférences les plus proches de votre demande, vos boutiques et vos suggestions récentes – retirez n'importe quelle préférence avant l'envoi",
     "highlight_3": "Ne consulte que les boutiques que vous nommez, et signale que les prix viennent de pages publiques, pas de votre compte",
     "highlight_4": "Il n'a aucun moyen d'atteindre un panier ou un paiement",
     "highlight_5": "Rangez vos préférences en groupes dans l'onglet À propos de moi",
@@ -46,7 +46,8 @@
     "ask_title": "Que cherchez-vous ?",
     "ask_placeholder": "Des bottes de pluie à moins de 120 $, un cadeau pour une enfant de 9 ans…",
     "ask_button": "Demander",
-    "ask_note": "Ouvre une discussion avec vos tailles, boutiques et choix récents. Vous les vérifiez avant d'envoyer.",
+    "ask_note": "Vos tailles, boutiques et suggestions récentes enregistrées partent avec votre message.",
+    "ask_handoff_note": "Ouvre une discussion avec vos tailles, boutiques et choix récents. Vous les vérifiez avant d'envoyer.",
     "tab_saved_picks": "Choix enregistrés",
     "tab_about_me": "À propos de moi",
     "how_title": "Comment ça marche",
@@ -121,5 +122,22 @@
   },
   "common": {
     "something_went_wrong": "Une erreur s'est produite"
+  },
+  "desk": {
+    "opening": "Ouverture de votre chat…",
+    "goes_along": "Part avec votre message :",
+    "leave_out": "Retirer : {{text}}",
+    "more": "+{{count}} autres",
+    "left_out": "{{count}} retirée(s)",
+    "bring_back": "Les remettre",
+    "no_notes": "Rien d'enregistré pour l'instant. Ajoutez tailles, budgets et boutiques dans À propos de moi.",
+    "send_failed": "Envoi impossible ({{code}})",
+    "picks_title": "Suggestions de ce chat",
+    "picks_help": "Rien n'est enregistré tant que vous n'appuyez pas sur Enregistrer.",
+    "picks_invalid": "{{count}} bloc(s) des réponses n'ont pas pu être lus.",
+    "fallback_note": "Le chat ne peut pas s'ouvrir sur cette page ({{code}}). « Demander » l'ouvre dans Sessions.",
+    "nothing_goes": "Rien de l'app ne part avec votre message.",
+    "stores_chip": "Vos {{count}} boutiques",
+    "picks_chip": "Vos suggestions enregistrées récentes"
   }
 }

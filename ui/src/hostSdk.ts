@@ -25,5 +25,11 @@ export function fmtCurrency(value: number, currency = 'USD'): string {
 export const caution: Readonly<Record<string, string>> =
   ('guideCaution' in ui ? ui.guideCaution : undefined) ?? {}
 
+/**
+ * The host's embedded chat, or `undefined` on a host without it. The page then
+ * keeps the old hand-off: Ask opens the advisor's chat in Sessions.
+ */
+export const ChatEmbed = 'ChatEmbed' in sdk ? sdk.ChatEmbed : undefined
+
 /** The host's inline dropdown, or a native `<select>` on a host without one. */
 export const Select = ('Select' in ui ? ui.Select : undefined) ?? NativeSelect

@@ -1,9 +1,9 @@
 {
   "manifest": {
-    "description": "Um consultor pessoal que pesquisa lojas reais e ajuda a resolver problemas que podem não terminar em uma compra. Comece o chat pelo app e ele leva suas preferências, lojas e recomendações recentes salvas, para você conferir antes de enviar. Ele nunca compra nada: você compra.",
+    "description": "Um consultor pessoal que pesquisa lojas reais e ajuda a resolver problemas que podem não terminar em uma compra. Você conversa com ele na própria página do app: o que você envia leva suas preferências, lojas e recomendações recentes salvas, e as recomendações dele aparecem como cartões que você pode salvar. Ele nunca compra nada: você compra.",
     "display_name": "Personal Shopper",
     "highlight_1": "Diagnostica o problema antes de recomendar algo — às vezes a resposta não é uma compra",
-    "highlight_2": "Um chat iniciado pelo app leva as preferências mais próximas do seu pedido, suas lojas e recomendações recentes — você as vê antes de enviar",
+    "highlight_2": "A conversa acontece na página do app, com as preferências mais próximas do seu pedido, suas lojas e recomendações recentes — tire qualquer preferência antes de enviar",
     "highlight_3": "Pesquisa apenas as lojas que você indicar, e avisa que os preços vêm de páginas públicas, não da sua conta",
     "highlight_4": "Ele não tem como chegar ao carrinho ou ao checkout",
     "highlight_5": "Organize suas preferências salvas em grupos na aba Sobre mim",
@@ -46,7 +46,8 @@
     "ask_title": "O que você está procurando?",
     "ask_placeholder": "Botas de chuva por menos de US$ 120, um presente para uma criança de 9 anos…",
     "ask_button": "Perguntar",
-    "ask_note": "Abre um chat com seus tamanhos, lojas e escolhas recentes. Você confere antes de enviar.",
+    "ask_note": "Seus tamanhos, lojas e recomendações recentes salvos vão com o que você envia.",
+    "ask_handoff_note": "Abre um chat com seus tamanhos, lojas e escolhas recentes. Você confere antes de enviar.",
     "tab_saved_picks": "Escolhas salvas",
     "tab_about_me": "Sobre mim",
     "how_title": "Como funciona",
@@ -121,5 +122,22 @@
   },
   "common": {
     "something_went_wrong": "Algo deu errado"
+  },
+  "desk": {
+    "opening": "Abrindo seu chat…",
+    "goes_along": "Vai com sua mensagem:",
+    "leave_out": "Tirar: {{text}}",
+    "more": "+{{count}} mais",
+    "left_out": "{{count}} tiradas",
+    "bring_back": "Incluir de novo",
+    "no_notes": "Nada salvo ainda. Adicione tamanhos, orçamentos e lojas em Sobre mim.",
+    "send_failed": "Não foi possível enviar ({{code}})",
+    "picks_title": "Recomendações deste chat",
+    "picks_help": "Nada é salvo até você tocar em Salvar.",
+    "picks_invalid": "Não foi possível ler {{count}} bloco(s) das respostas.",
+    "fallback_note": "O chat não pode abrir nesta página ({{code}}). “Perguntar” o abre em Sessões.",
+    "nothing_goes": "Nada do app vai com sua mensagem.",
+    "stores_chip": "Suas {{count}} lojas",
+    "picks_chip": "Suas recomendações salvas recentes"
   }
 }

@@ -1,9 +1,9 @@
 {
   "manifest": {
-    "description": "Ein persönlicher Berater, der echte Shops recherchiert und Probleme löst, die nicht zwangsläufig in einem Kauf enden. Starten Sie den Chat in der App, und er bringt Ihre gespeicherten Vorlieben, Shops und letzten Empfehlungen mit – Sie prüfen sie vor dem Senden. Er kauft nie etwas – das tun Sie.",
+    "description": "Ein persönlicher Berater, der echte Shops recherchiert und Probleme löst, die nicht zwangsläufig in einem Kauf enden. Sie sprechen mit ihm direkt auf der Seite der App: Was Sie senden, bringt Ihre gespeicherten Vorlieben, Shops und letzten Empfehlungen mit, und seine Empfehlungen erscheinen als Karten, die Sie speichern können. Er kauft nie etwas – das tun Sie.",
     "display_name": "Personal Shopper",
     "highlight_1": "Analysiert das Problem, bevor er etwas empfiehlt – manchmal ist die Antwort gar kein Kauf",
-    "highlight_2": "Ein Chat aus der App bringt die Vorlieben, die am besten zu Ihrer Frage passen, Ihre Shops und letzten Empfehlungen mit – Sie sehen sie vor dem Senden",
+    "highlight_2": "Das Gespräch findet auf der Seite der App statt, mit den Vorlieben, die am besten zu Ihrer Frage passen, Ihren Shops und letzten Empfehlungen – jede Vorliebe können Sie vor dem Senden weglassen",
     "highlight_3": "Recherchiert nur die Shops, die Sie nennen, und weist darauf hin, dass Preise von öffentlichen Seiten kommen und nicht aus Ihrem Konto",
     "highlight_4": "Er kann Warenkorb und Kasse gar nicht erreichen",
     "highlight_5": "Ordne deine gespeicherten Vorlieben auf dem Tab Über mich in Gruppen",
@@ -46,7 +46,8 @@
     "ask_title": "Was suchst du?",
     "ask_placeholder": "Gummistiefel unter 120 $, ein Geschenk für eine Neunjährige…",
     "ask_button": "Fragen",
-    "ask_note": "Öffnet einen Chat mit deinen Größen, Shops und letzten Tipps. Du prüfst sie vor dem Senden.",
+    "ask_note": "Ihre gespeicherten Größen, Shops und letzten Empfehlungen gehen mit Ihrer Nachricht mit.",
+    "ask_handoff_note": "Öffnet einen Chat mit deinen Größen, Shops und letzten Tipps. Du prüfst sie vor dem Senden.",
     "tab_saved_picks": "Gespeicherte Tipps",
     "tab_about_me": "Über mich",
     "how_title": "So geht's",
@@ -121,5 +122,22 @@
   },
   "common": {
     "something_went_wrong": "Etwas ist schiefgelaufen"
+  },
+  "desk": {
+    "opening": "Ihr Chat wird geöffnet…",
+    "goes_along": "Geht mit Ihrer Nachricht mit:",
+    "leave_out": "Weglassen: {{text}}",
+    "more": "+{{count}} weitere",
+    "left_out": "{{count}} weggelassen",
+    "bring_back": "Wieder mitnehmen",
+    "no_notes": "Noch nichts gespeichert. Fügen Sie Größen, Budgets und Shops unter Über mich hinzu.",
+    "send_failed": "Senden fehlgeschlagen ({{code}})",
+    "picks_title": "Empfehlungen aus diesem Chat",
+    "picks_help": "Nichts wird gespeichert, bevor Sie Speichern drücken.",
+    "picks_invalid": "{{count}} Block/Blöcke in den Antworten konnten nicht gelesen werden.",
+    "fallback_note": "Der Chat kann auf dieser Seite nicht geöffnet werden ({{code}}). „Fragen“ öffnet ihn stattdessen in Sitzungen.",
+    "nothing_goes": "Nichts aus der App geht mit Ihrer Nachricht mit.",
+    "stores_chip": "Ihre {{count}} Shops",
+    "picks_chip": "Ihre letzten gespeicherten Empfehlungen"
   }
 }

@@ -161,3 +161,83 @@ def test_bot_prompt_states_the_limit_and_the_one_shot() -> None:
     assert "cannot answer it" in prompt
     assert "exactly one fenced block" in prompt
     assert "browser_" not in prompt and "playwright-cli" not in prompt
+
+
+# ── The desk chat (backend/desk.py) ──
+#
+# The page's conversation runs in the app's own chat slot, opened by the
+# backend. It holds the advisor's no-purchase guarantee only while that chat
+# runs the advisor agent pinned above, so these cases pin the chat path: the one
+# agent it opens on, the check before every send, the refusal on a host that
+# cannot stamp an agent (its slot would run the owner's default agent, with a
+# shell and a browser), and the app's grant holding no browser or tool reach.
+
+import asyncio  # noqa: E402
+import inspect  # noqa: E402
+
+from backend import desk  # noqa: E402
+
+from .desk_fakes import FakeChatSlots, OldChatSlots  # noqa: E402
+
+APP_JSON = Path(__file__).resolve().parents[1] / "app.json"
+
+#: What the app's grant may hold. Each other permission is a way for the app, or
+#: an agent in its chats, to reach past web_search and web_fetch.
+DESK_PERMISSIONS = {"api", "storage", "network", "chatSlots"}
+
+
+class _Ctx:
+    def __init__(self, slots: FakeChatSlots) -> None:
+        self.chat_slots = slots
+
+
+def test_the_desk_runs_the_advisor_and_nothing_else() -> None:
+    assert desk.ADVISOR_AGENT == _spec()["name"]
+    manifest = json.loads(APP_JSON.read_text(encoding="utf-8"))
+    # The advisor is the app's only registered agent: no other can be put on a chat.
+    assert manifest["agents"] == ["agents/advisor.json"]
+    slots = FakeChatSlots()
+    slot, _ = asyncio.run(desk.open_desk(_Ctx(slots), object()))
+    assert [o["agent"] for o in slots.opened] == [desk.ADVISOR_AGENT]
+    assert slot.agent == desk.ADVISOR_AGENT
+
+
+def test_the_desk_never_opens_without_naming_the_agent() -> None:
+    """A slot opened with no agent runs the owner's default agent: shell, browser, delegation."""
+    old = OldChatSlots()
+    try:
+        asyncio.run(desk.open_desk(_Ctx(old), object()))
+    except desk.DeskUnavailable as exc:
+        assert exc.code == "old_host"
+    else:
+        raise AssertionError("the desk opened a chat it could not pin to the advisor")
+    assert old.opened == []
+    # Every open call in the module names the agent.
+    source = inspect.getsource(desk)
+    assert source.count("open_fn(") == 1 and "agent=ADVISOR_AGENT" in source
+
+
+def test_a_desk_chat_switched_to_another_agent_is_never_sent_to() -> None:
+    slots = FakeChatSlots()
+    ctx = _Ctx(slots)
+    asyncio.run(desk.open_desk(ctx, object()))
+    for other in ("kirocrew", "", None):
+        slots.slots[desk.DESK_KEY].agent = other  # type: ignore[assignment]
+        try:
+            asyncio.run(desk.open_desk(ctx, object()))
+        except desk.DeskUnavailable as exc:
+            assert exc.code == "desk_agent_changed"
+        else:
+            raise AssertionError(f"the desk accepted a chat on {other!r}")
+    assert slots.sent == []
+
+
+def test_the_page_cannot_choose_the_agent_or_model() -> None:
+    source = inspect.getsource(desk.handle_send)
+    assert '{"message", "leaveOut", "sendId"}' in source
+
+
+def test_the_app_grant_reaches_no_browser_or_other_agent() -> None:
+    permissions = json.loads(APP_JSON.read_text(encoding="utf-8"))["permissions"]
+    assert set(permissions) <= DESK_PERMISSIONS, sorted(set(permissions) - DESK_PERMISSIONS)
+    assert not any("browser" in path for path in permissions["api"]), permissions["api"]
