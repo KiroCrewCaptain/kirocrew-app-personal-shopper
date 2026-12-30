@@ -52,6 +52,13 @@ ported here so an adopted user has everything a built-in user has:
   `preferences.db` and `sites.json` keep their names, so a user's existing data
   is read as is.
 
+## Added here, not in the built-in
+
+| What | Here |
+|---|---|
+| A Python copy of the page's saved-notes and `personal-shopper` block rules, kept equal to the page's by a shared fixture; no caller yet | `backend/shopper_context.py`, `tests/test_shopper_context.py`, `tests/fixtures/shopper-parity.json`, `ui/tests/shopperParity.test.ts` |
+| A Bot agent with the no-purchase excludes, not registered yet, and a check of the spec a real Kiro Crew projects for a Bot made on it | `agents/shopper-bot.json`, Bot cases in `tests/test_no_purchase_capability.py`, `tests/bot_projection_check.py` |
+
 ## What changed, and why
 
 | Built-in | Here | Why |

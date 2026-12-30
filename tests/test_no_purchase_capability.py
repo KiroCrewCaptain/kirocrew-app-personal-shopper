@@ -95,3 +95,69 @@ def test_advisor_prompt_states_the_limit_as_a_capability() -> None:
 
 def test_escalation_routes_are_disjoint_from_the_grant() -> None:
     assert not ALLOWED_TOOLS & set(ESCALATION_ROUTES)
+
+
+# ── The Shopper Bot (agents/shopper-bot.json) ──
+#
+# Not registered in app.json yet: kept so the agent a later version makes its Bot
+# on starts from excludes this test and ``tests/bot_projection_check.py`` have
+# already pinned.
+#
+# A Bot made with ``ctx.members.create(agent=...)`` does NOT run on this file: it
+# runs on Kiro Crew's ``kirocrew-mate-worker``, the owner's full default template
+# (shell, file write, the ``@kirocrew-core`` server with its browser, computer
+# use), and the agent file only ADDS its prompt and servers. Its ``tools`` list
+# narrows nothing. What does carry is ``excludedTools``, so this file must switch
+# off every route the worker would otherwise hold. These cases pin the file; the
+# spec a real host projects for the Bot is checked by
+# ``tests/bot_projection_check.py`` against a Kiro Crew checkout (its output on
+# a live gateway is in PR #9).
+
+BOT = Path(__file__).resolve().parents[1] / "agents" / "shopper-bot.json"
+
+#: What the Bot's worker holds by default and what each is a route to.
+BOT_MUST_EXCLUDE = {
+    "execute_bash": "a shell runs playwright-cli, whose click/attach auto-approve",
+    "fs_write": "writes a script or a config a later turn or tool runs",
+    "code": "Kiro Crew counts it as a file-write tool",
+    "fs_read": "reads the app's own store off disk",
+    "grep": "reads the app's own store off disk",
+    "glob": "locates the app's own store on disk",
+    "use_subagent": "delegates to an agent holding a shell",
+    "@kirocrew-core": "browser, send_message, pod and server tools, file sends",
+    "@kirocrew-core/browser": "drives the owner's browser to a checkout",
+    "@kirocrew-computer": "computer use clicks anything on screen",
+    "@kirocrew-cron": "schedules later work outside this turn",
+    "@kirocrew-guide": "proposes settings changes",
+    "@kirocrew-mate": "changes the Bot's own model, approval mode and goals",
+    "@kirocrew-work": "reports into the owner's work ledger",
+}
+
+
+def _bot() -> dict:
+    return json.loads(BOT.read_text(encoding="utf-8"))
+
+
+def test_bot_excludes_every_route_its_worker_holds() -> None:
+    missing = sorted(set(BOT_MUST_EXCLUDE) - set(_bot().get("excludedTools", [])))
+    assert not missing, "the Shopper Bot would hold: " + "; ".join(
+        f"{t} ({BOT_MUST_EXCLUDE[t]})" for t in missing
+    )
+
+
+def test_bot_grants_nothing() -> None:
+    """An approval in the file is refused at create (``agent_uncarried``) or widens the Bot."""
+    spec = _bot()
+    assert set(spec["tools"]) == ALLOWED_TOOLS
+    assert spec.get("mcpServers") == {}
+    assert spec.get("includeMcpJson") is False
+    for key in ("allowedTools", "permissions", "toolsSettings", "hooks", "resources", "skills"):
+        assert key not in spec, key
+
+
+def test_bot_prompt_states_the_limit_and_the_one_shot() -> None:
+    prompt = _bot()["prompt"]
+    assert "no browser, no shell, no file tools, and no way to delegate" in prompt
+    assert "cannot answer it" in prompt
+    assert "exactly one fenced block" in prompt
+    assert "browser_" not in prompt and "playwright-cli" not in prompt
