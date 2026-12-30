@@ -88,6 +88,36 @@ describe('Add picks from a chat', () => {
     expect(shopApi.post).toHaveBeenCalledTimes(1)
   })
 
+  it('does not mark a block of a new paste saved when an older save answers late', async () => {
+    let answer!: (v: unknown) => void
+    shopApi.post.mockImplementationOnce(() => new Promise((r) => { answer = r }))
+    await pasteAndCheck(block('{"problem":"reply A","products":[{"name":"Shoe A"}]}'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Save this pick: “reply A”' }))
+    const box = screen.getByRole('textbox', { name: 'Advisor reply' })
+    fireEvent.change(box, { target: { value: block('{"problem":"reply B","products":[{"name":"Shoe B"}]}') } })
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }))
+    expect(await screen.findByText('“reply B”')).toBeInTheDocument()
+    answer({ id: 'a' })
+    await waitFor(() => expect(shopApi.get).toHaveBeenCalledTimes(2))
+    expect(screen.queryByRole('status')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Save this pick: “reply B”' })).toBeInTheDocument()
+  })
+
+  it('cannot store the same block twice by pressing Check during a slow save', async () => {
+    let answer!: (v: unknown) => void
+    shopApi.post.mockImplementationOnce(() => new Promise((r) => { answer = r }))
+    await pasteAndCheck(block('{"problem":"knees","products":[{"name":"Pegasus"}]}'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Save this pick: “knees”' }))
+    const check = screen.getByRole('button', { name: 'Check' })
+    await waitFor(() => expect(check).toHaveAttribute('aria-disabled', 'true'))
+    fireEvent.click(check)
+    fireEvent.click(screen.getByRole('button', { name: 'Save this pick: “knees”' }))
+    expect(shopApi.post).toHaveBeenCalledTimes(1)
+    answer({ id: 'a' })
+    expect(await screen.findByRole('status')).toHaveTextContent('Saved.')
+    expect(shopApi.post).toHaveBeenCalledTimes(1)
+  })
+
   it('saves a block with no products as advice', async () => {
     await pasteAndCheck(block('{"problem":"echo","advice":"move the shelf"}'))
     fireEvent.click(await screen.findByRole('button', { name: 'Save advice: “echo”' }))

@@ -79,11 +79,13 @@ export function ProductCard({
             href={product.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-1 py-1 min-h-6 inline-flex items-center gap-1 max-w-full text-xs text-[var(--accent)] hover:underline"
+            className="mt-1 py-1 min-h-6 inline-flex items-start gap-1 max-w-full text-xs text-[var(--accent)] hover:underline"
           >
-            <Store size={12} className="flex-shrink-0" />
-            <span className="truncate">{t('productCard.open_on', { host })}</span>
-            <ExternalLink size={12} className="flex-shrink-0" />
+            <Store size={12} className="flex-shrink-0 mt-0.5" />
+            {/* Wraps instead of cutting: the end of a host name is the part that
+                says whose site it is. */}
+            <span className="min-w-0 break-all">{t('productCard.open_on', { host })}</span>
+            <ExternalLink size={12} className="flex-shrink-0 mt-0.5" />
           </a>
         ) : null}
       </div>
@@ -91,7 +93,6 @@ export function ProductCard({
       <div className="flex flex-wrap items-center gap-2">
         {onPick ? (
           <Btn
-            primary={picked}
             onClick={onPick}
             aria-pressed={!!picked}
             aria-label={t('productCard.keep_named', { name: product.name })}

@@ -56,6 +56,19 @@ describe('ProductCard', () => {
     expect(screen.getByRole('button', { name: 'Keep Boot' })).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it('keeps Kept a plain button with a check, so the block Save is the one filled button', () => {
+    render(<ProductCard product={{ name: 'Boot' }} picked onPick={() => {}} />)
+    const keep = screen.getByRole('button', { name: 'Keep Boot' })
+    expect(keep).not.toHaveAttribute('data-primary')
+    expect(keep.querySelector('svg')).not.toBeNull()
+  })
+
+  it('shows the whole store host, never cut at its end', () => {
+    render(<ProductCard product={{ name: 'Boot', url: 'https://shop.very-long-store-name-that-says-whose-site.example/p' }} />)
+    const text = screen.getByText('Open on shop.very-long-store-name-that-says-whose-site.example')
+    expect(text.className).not.toMatch(/\btruncate\b/)
+  })
+
   it('has no Keep and no feedback unless asked for', () => {
     render(<ProductCard product={{ name: 'Boot' }} />)
     expect(screen.queryByRole('button', { name: /^Keep/ })).toBeNull()

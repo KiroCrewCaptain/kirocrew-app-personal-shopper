@@ -172,20 +172,26 @@ function SavePicks({ onClose }: { onClose: () => void }) {
   const [skipped, setSkipped] = useState(0)
   // Products the person dropped, as "<block>:<product>"; everything else is kept.
   const [dropped, setDropped] = useState<ReadonlySet<string>>(new Set())
-  // Blocks already saved from this text. Kept across Check on the same text, so
-  // a second Check cannot offer the same block for saving twice.
-  const [saved, setSaved] = useState<ReadonlySet<number>>(new Set())
+  // Which paste the blocks below came from: it moves on with every edit of the
+  // text. A save marks "<paste>:<block>", so a save still on its way when the
+  // text changes marks its own paste only, never a block of the new one.
+  const [paste, setPaste] = useState(0)
+  // Blocks already saved, as "<paste>:<block>". Kept across Check on the same
+  // text, so a second Check cannot offer the same block for saving twice.
+  const [saved, setSaved] = useState<ReadonlySet<string>>(new Set())
 
   const save = useMutation({
-    mutationFn: ({ entry }: { entry: PickEntry; block: number }) => addHistory(shopApi, entry),
-    onSuccess: (_data, { block }) => {
-      setSaved((prev) => new Set(prev).add(block))
+    mutationFn: ({ entry }: { entry: PickEntry; key: string }) => addHistory(shopApi, entry),
+    onSuccess: (_data, { key }) => {
+      setSaved((prev) => new Set(prev).add(key))
       queryClient.invalidateQueries({ queryKey: ['personal-shopper', 'history'] })
     },
   })
 
   const check = () => {
-    if (!text.trim()) return
+    // Not while a save is on its way: resetting it here would re-enable Save
+    // for the same block before the first request has answered.
+    if (!text.trim() || save.isPending) return
     save.reset()
     const parsed = parsePickBlocks(text)
     if (!parsed.ok) {
@@ -235,15 +241,15 @@ function SavePicks({ onClose }: { onClose: () => void }) {
           setCheckError(null)
           setBlocks(null)
           setDropped(new Set())
-          setSaved(new Set())
-          save.reset()
+          setPaste((n) => n + 1)
+          if (!save.isPending) save.reset()
         }}
         maxLength={MAX_PASTE_CHARS}
         rows={3}
         aria-label={t('historyTab.save_picks_label')}
         className="w-full text-xs font-mono p-2 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text)]"
       />
-      <Btn onClick={check} aria-disabled={!text.trim()}>
+      <Btn onClick={check} aria-disabled={!text.trim() || save.isPending}>
         <Search size={14} /> {t('historyTab.check_picks_button')}
       </Btn>
       {/* No hand-off on these: the pasted text is unsaved. */}
@@ -269,8 +275,9 @@ function SavePicks({ onClose }: { onClose: () => void }) {
         }
         const { entry } = block
         const kept = entry.products.filter((_, j) => !dropped.has(`${i}:${j}`))
-        const isSaved = saved.has(i)
-        const busy = save.isPending && save.variables?.block === i
+        const key = `${paste}:${i}`
+        const isSaved = saved.has(key)
+        const busy = save.isPending && save.variables?.key === key
         const label = entry.products.length === 0
           ? t('historyTab.save_advice')
           : kept.length === 1
@@ -305,7 +312,7 @@ function SavePicks({ onClose }: { onClose: () => void }) {
                 primary
                 onClick={() => {
                   if (save.isPending || (entry.products.length > 0 && kept.length === 0)) return
-                  save.mutate({ entry: { ...entry, products: kept }, block: i })
+                  save.mutate({ entry: { ...entry, products: kept }, key })
                 }}
                 aria-disabled={save.isPending || (entry.products.length > 0 && kept.length === 0)}
                 aria-busy={busy}

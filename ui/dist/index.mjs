@@ -259,7 +259,7 @@ var CATALOGS = {
 			"description": "একজন ব্যক্তিগত পরামর্শদাতা, যে সত্যিকারের স্টোরের তথ্য খুঁজে দেখে এবং এমন সমস্যা সমাধানে সাহায্য করে যার শেষ কেনাকাটায় নাও হতে পারে। অ্যাপ থেকে আলাপ শুরু করলে এটি আপনার সংরক্ষিত পছন্দ, স্টোর আর সাম্প্রতিক সুপারিশ সঙ্গে আনে — পাঠানোর আগে আপনি দেখে নিতে পারেন। এটি কখনও কিছু কেনে না — কেনেন আপনি।",
 			"display_name": "Personal Shopper",
 			"use_case_1": "সিদ্ধান্ত, cart, account ও checkout নিজের নিয়ন্ত্রণে রেখে নাম দেওয়া public store থেকে product খুঁজে দেখুন।",
-			"configuration_1": "কোনো স্টোরের লগইন তথ্য লাগে না। অ্যাপে পছন্দ আর সাইট সংরক্ষণ করুন; পরামর্শদাতার সাথে কথা বলুন দরকারিগুলো চ্যাট বার্তায় তুলে দেয়, আর পাঠানোর আগে আপনি সেগুলো বদলাতে পারেন।",
+			"configuration_1": "দোকানের লগইন তথ্য লাগে না। আমার সম্পর্কে-এ আপনার পছন্দ আর দোকান সংরক্ষণ করুন; জিজ্ঞেস করুন দরকারি অংশ চ্যাট বার্তায় দেয়, আর পাঠানোর আগে আপনি বদলাতে পারেন।",
 			"highlight_1": "কিছু সুপারিশ করার আগে সমস্যাটি বোঝে — কখনও উত্তরটা কেনা নয়",
 			"highlight_2": "অ্যাপ থেকে আলাপ শুরু করলে আপনার প্রশ্নের সবচেয়ে কাছের পছন্দ, আপনার স্টোর আর সাম্প্রতিক সুপারিশ সঙ্গে আসে — পাঠানোর আগে দেখতে পান",
 			"highlight_3": "আপনি যে স্টোরগুলোর নাম বলেন কেবল সেগুলোই দেখে, আর জানিয়ে দেয় যে দাম সর্বজনীন পেজ থেকে, আপনার অ্যাকাউন্ট থেকে নয়",
@@ -388,7 +388,7 @@ var CATALOGS = {
 			"highlight_5": "Ordne deine gespeicherten Vorlieben auf dem Tab Über mich in Gruppen",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Recherchiere Produkte in benannten öffentlichen Shops und behalte Entscheidung, Warenkorb, Konto und Bezahlvorgang selbst unter Kontrolle.",
-			"configuration_1": "Keine Shop-Zugangsdaten nötig. Speichern Sie Vorlieben und Seiten in der App; „Beratungsgespräch starten“ übernimmt die passenden in die Chatnachricht, und Sie können sie vor dem Senden ändern."
+			"configuration_1": "Keine Shop-Zugangsdaten nötig. Speichere deine Vorlieben und Shops unter Über mich; Fragen kopiert die passenden in die Chatnachricht, und du kannst sie vor dem Senden ändern."
 		},
 		historyTab: {
 			"loading_history": "Verlauf wird geladen…",
@@ -634,7 +634,7 @@ var CATALOGS = {
 			"highlight_5": "Organiza tus preferencias guardadas en grupos en la pestaña Sobre mí",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Investiga productos en las tiendas públicas indicadas mientras mantienes bajo tu control la decisión, el carrito, la cuenta y el pago.",
-			"configuration_1": "No se necesitan credenciales de tiendas. Guarda Preferencias y Sitios en la app; Hablar con el asesor copia los relevantes en el mensaje del chat y puedes editarlos antes de enviar."
+			"configuration_1": "No se necesitan credenciales de tiendas. Guarda tus preferencias y tiendas en Sobre mí; Preguntar copia las relevantes en el mensaje del chat y puedes editarlas antes de enviar."
 		},
 		historyTab: {
 			"loading_history": "Cargando el historial…",
@@ -757,7 +757,7 @@ var CATALOGS = {
 			"highlight_5": "Rangez vos préférences en groupes dans l'onglet À propos de moi",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Recherche des produits dans les boutiques publiques indiquées tout en gardant le contrôle de la décision, du panier, du compte et du paiement.",
-			"configuration_1": "Aucun identifiant de boutique n'est nécessaire. Enregistrez Préférences et Sites dans l'app ; Parler au conseiller copie ceux qui comptent dans le message du chat, modifiables avant l'envoi."
+			"configuration_1": "Aucun identifiant de boutique n'est nécessaire. Enregistrez vos préférences et vos boutiques dans À propos de moi ; Demander copie celles qui comptent dans le message, que vous pouvez modifier avant d'envoyer."
 		},
 		historyTab: {
 			"loading_history": "Chargement de l'historique…",
@@ -874,7 +874,7 @@ var CATALOGS = {
 			"description": "एक निजी सलाहकार जो असली स्टोर की जानकारी जुटाता है और उन समस्याओं को हल करने में मदद करता है जिनका अंत खरीद पर होना ज़रूरी नहीं। ऐप से चैट शुरू करो, तो यह तुम्हारी सहेजी पसंद, स्टोर और हाल की सिफ़ारिशें साथ लाता है — भेजने से पहले तुम देख सकते हो। यह कभी कुछ नहीं खरीदता — खरीदते तुम हो।",
 			"display_name": "Personal Shopper",
 			"use_case_1": "निर्णय, cart, account और checkout अपने नियंत्रण में रखते हुए नामित सार्वजनिक स्टोर से उत्पादों की जानकारी जुटाएँ।",
-			"configuration_1": "स्टोर की कोई साख नहीं चाहिए। ऐप में पसंद और साइटें सहेजो; सलाहकार से बात करें ज़रूरी चीज़ें चैट संदेश में डाल देता है, और भेजने से पहले तुम उन्हें बदल सकते हो।",
+			"configuration_1": "दुकान की लॉगिन जानकारी नहीं चाहिए। मेरे बारे में में अपनी पसंद और दुकानें सहेजें; पूछें काम की चीज़ें चैट संदेश में डालता है, और भेजने से पहले आप उन्हें बदल सकते हैं।",
 			"highlight_1": "कुछ सुझाने से पहले समस्या समझता है — कभी-कभी जवाब खरीदना नहीं होता",
 			"highlight_2": "ऐप से चैट शुरू करने पर तुम्हारे सवाल से सबसे मिलती पसंद, तुम्हारे स्टोर और हाल की सिफ़ारिशें साथ आती हैं — भेजने से पहले दिखती हैं",
 			"highlight_3": "सिर्फ़ उन्हीं स्टोर को देखता है जिनका नाम तुम लेते हो, और बताता है कि दाम सार्वजनिक पेज से हैं, तुम्हारे खाते से नहीं",
@@ -1003,7 +1003,7 @@ var CATALOGS = {
 			"highlight_5": "Organizza le preferenze salvate in gruppi nella scheda Su di me",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Cerca prodotti nei negozi pubblici indicati mantenendo sotto il tuo controllo decisione, carrello, account e pagamento.",
-			"configuration_1": "Non servono credenziali dei negozi. Salva Preferenze e Siti nell'app; Parla con il consulente copia quelli pertinenti nel messaggio della chat e puoi modificarli prima di inviare."
+			"configuration_1": "Non servono credenziali dei negozi. Salva preferenze e negozi in Su di me; Chiedi copia quelli utili nel messaggio della chat e puoi modificarli prima di inviare."
 		},
 		historyTab: {
 			"loading_history": "Caricamento della cronologia…",
@@ -1118,7 +1118,7 @@ var CATALOGS = {
 	ja: {
 		manifest: {
 			"use_case_1": "指定した公開ストアの商品を調査しながら、意思決定、カート、アカウント、購入手続きを自分で管理します。",
-			"configuration_1": "ストアの認証情報は不要です。アプリに好みとサイトを保存すると、「アドバイザーと会話を始める」が関連するものをチャットのメッセージに入れます。送信前に編集できます。",
+			"configuration_1": "お店の認証情報は不要です。「わたしについて」に好みとお店を保存します。「相談する」が関係するものをチャットのメッセージに入れ、送る前に編集できます。",
 			"description": "実際のストアを調べ、購入で終わるとは限らない問題の解決を手伝うパーソナルアドバイザーです。アプリから会話を始めると、保存した好み・ストア・最近のおすすめを添えます。送信前に確認できます。購入は一切行いません — 決めるのはあなたです。",
 			"display_name": "Personal Shopper",
 			"highlight_1": "何かを薦める前に問題を見極めます — 買わないことが答えの場合もあります",
@@ -1241,7 +1241,7 @@ var CATALOGS = {
 	ko: {
 		manifest: {
 			"use_case_1": "지정한 공개 스토어의 제품을 조사하면서 결정, 장바구니, 계정, 결제를 직접 관리합니다.",
-			"configuration_1": "스토어 자격 증명은 필요 없습니다. 앱에 취향과 사이트를 저장하면 '어드바이저와 대화 시작'이 관련 항목을 채팅 메시지에 넣고, 보내기 전에 수정할 수 있습니다.",
+			"configuration_1": "상점 자격 증명은 필요 없습니다. 내 정보에 선호와 상점을 저장하세요. 물어보기를 누르면 관련 내용이 채팅 메시지에 들어가고, 보내기 전에 고칠 수 있습니다.",
 			"description": "실제 스토어를 조사하고, 구매로 끝나지 않을 수도 있는 문제의 해결을 돕는 개인 어드바이저입니다. 앱에서 대화를 시작하면 저장한 취향, 스토어, 최근 추천을 함께 가져오며, 보내기 전에 확인할 수 있습니다. 절대 직접 구매하지 않습니다 — 구매는 사용자가 합니다.",
 			"display_name": "Personal Shopper",
 			"highlight_1": "무언가를 추천하기 전에 문제를 먼저 진단합니다 — 답이 구매가 아닐 때도 있습니다",
@@ -1372,7 +1372,7 @@ var CATALOGS = {
 			"highlight_5": "Organize suas preferências salvas em grupos na aba Sobre mim",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Pesquise produtos nas lojas públicas indicadas, mantendo decisão, carrinho, conta e checkout sob seu controle.",
-			"configuration_1": "Não são necessárias credenciais de lojas. Salve Preferências e Sites no app; Falar com o consultor copia os relevantes para a mensagem do chat, e você pode editá-los antes de enviar."
+			"configuration_1": "Não é preciso credencial de loja. Salve suas preferências e lojas em Sobre mim; Perguntar copia as relevantes para a mensagem do chat, e você pode editar antes de enviar."
 		},
 		historyTab: {
 			"loading_history": "Carregando o histórico…",
@@ -1489,7 +1489,7 @@ var CATALOGS = {
 			"description": "Личный советник, который изучает реальные магазины и помогает решать задачи, которые не обязательно заканчиваются покупкой. Начните чат из приложения — он возьмёт с собой сохранённые предпочтения, магазины и недавние подборки, и вы проверите их перед отправкой. Он никогда ничего не покупает — покупаете вы.",
 			"display_name": "Personal Shopper",
 			"use_case_1": "Ищите товары в названных публичных магазинах, сохраняя за собой решение, корзину, учётную запись и оформление покупки.",
-			"configuration_1": "Учётные данные магазинов не нужны. Сохраните предпочтения и сайты в приложении; «Начать разговор с консультантом» скопирует нужное в сообщение чата, и до отправки его можно изменить.",
+			"configuration_1": "Данные для входа в магазины не нужны. Сохраните предпочтения и магазины на вкладке «Обо мне»; «Спросить» добавит нужное в сообщение чата, и его можно изменить перед отправкой.",
 			"highlight_1": "Сначала разбирается в задаче и только потом что-то советует — иногда покупка вовсе не нужна",
 			"highlight_2": "Чат из приложения берёт предпочтения, ближайшие к вашему запросу, ваши магазины и недавние подборки — вы видите их до отправки",
 			"highlight_3": "Изучает только те магазины, которые вы назвали, и предупреждает, что цены взяты с общедоступных страниц, а не из вашего аккаунта",
@@ -1610,7 +1610,7 @@ var CATALOGS = {
 	"zh-CN": {
 		manifest: {
 			"use_case_1": "在指定的公共商店中研究产品，同时由你掌控决策、购物车、账号和结账。",
-			"configuration_1": "无需商店凭据。在应用里保存偏好和网站；“开始咨询对话”会把相关内容放进聊天消息，发送前你可以修改。",
+			"configuration_1": "无需商店凭据。在“关于我”里保存你的偏好和商店；“提问”会把相关内容放进聊天消息，发送前你可以修改。",
 			"description": "一位会去查真实商店资料的私人顾问，帮你解决未必以购买收场的问题。从应用里开始对话时，它会带上你存的偏好、商店和最近的推荐，发送前你可以先看一遍。它从不下单——下单的人是你。",
 			"display_name": "Personal Shopper",
 			"highlight_1": "先诊断问题再推荐——有时答案根本不是买东西",
@@ -2554,19 +2554,19 @@ function ProductCard({ product, feedback, onFeedback, picked, onPick }) {
 						href: product.url,
 						target: "_blank",
 						rel: "noopener noreferrer",
-						className: "mt-1 py-1 min-h-6 inline-flex items-center gap-1 max-w-full text-xs text-[var(--accent)] hover:underline",
+						className: "mt-1 py-1 min-h-6 inline-flex items-start gap-1 max-w-full text-xs text-[var(--accent)] hover:underline",
 						children: [
 							/* @__PURE__ */ jsx(Store, {
 								size: 12,
-								className: "flex-shrink-0"
+								className: "flex-shrink-0 mt-0.5"
 							}),
 							/* @__PURE__ */ jsx("span", {
-								className: "truncate",
+								className: "min-w-0 break-all",
 								children: t("productCard.open_on", { host })
 							}),
 							/* @__PURE__ */ jsx(ExternalLink, {
 								size: 12,
-								className: "flex-shrink-0"
+								className: "flex-shrink-0 mt-0.5"
 							})
 						]
 					}) : null
@@ -2575,7 +2575,6 @@ function ProductCard({ product, feedback, onFeedback, picked, onPick }) {
 			/* @__PURE__ */ jsxs("div", {
 				className: "flex flex-wrap items-center gap-2",
 				children: [onPick ? /* @__PURE__ */ jsxs(Btn, {
-					primary: picked,
 					onClick: onPick,
 					"aria-pressed": !!picked,
 					"aria-label": t("productCard.keep_named", { name: product.name }),
@@ -2742,16 +2741,17 @@ function SavePicks({ onClose }) {
 	const [blocks, setBlocks] = useState(null);
 	const [skipped, setSkipped] = useState(0);
 	const [dropped, setDropped] = useState(/* @__PURE__ */ new Set());
+	const [paste, setPaste] = useState(0);
 	const [saved, setSaved] = useState(/* @__PURE__ */ new Set());
 	const save = useMutation({
 		mutationFn: ({ entry }) => addHistory(shopApi, entry),
-		onSuccess: (_data, { block }) => {
-			setSaved((prev) => new Set(prev).add(block));
+		onSuccess: (_data, { key }) => {
+			setSaved((prev) => new Set(prev).add(key));
 			queryClient.invalidateQueries({ queryKey: ["personal-shopper", "history"] });
 		}
 	});
 	const check = () => {
-		if (!text.trim()) return;
+		if (!text.trim() || save.isPending) return;
 		save.reset();
 		const parsed = parsePickBlocks(text);
 		if (!parsed.ok) {
@@ -2800,8 +2800,8 @@ function SavePicks({ onClose }) {
 					setCheckError(null);
 					setBlocks(null);
 					setDropped(/* @__PURE__ */ new Set());
-					setSaved(/* @__PURE__ */ new Set());
-					save.reset();
+					setPaste((n) => n + 1);
+					if (!save.isPending) save.reset();
 				},
 				maxLength: MAX_PASTE_CHARS,
 				rows: 3,
@@ -2810,7 +2810,7 @@ function SavePicks({ onClose }) {
 			}),
 			/* @__PURE__ */ jsxs(Btn, {
 				onClick: check,
-				"aria-disabled": !text.trim(),
+				"aria-disabled": !text.trim() || save.isPending,
 				children: [
 					/* @__PURE__ */ jsx(Search, { size: 14 }),
 					" ",
@@ -2835,8 +2835,9 @@ function SavePicks({ onClose }) {
 				}, i);
 				const { entry } = block;
 				const kept = entry.products.filter((_, j) => !dropped.has(`${i}:${j}`));
-				const isSaved = saved.has(i);
-				const busy = save.isPending && save.variables?.block === i;
+				const key = `${paste}:${i}`;
+				const isSaved = saved.has(key);
+				const busy = save.isPending && save.variables?.key === key;
 				const label = entry.products.length === 0 ? t("historyTab.save_advice") : kept.length === 1 ? t("historyTab.save_kept_one") : t("historyTab.save_kept", { count: String(kept.length) });
 				return /* @__PURE__ */ jsxs("div", {
 					className: "space-y-2 pt-3 border-t border-[var(--border)]",
@@ -2885,7 +2886,7 @@ function SavePicks({ onClose }) {
 										...entry,
 										products: kept
 									},
-									block: i
+									key
 								});
 							},
 							"aria-disabled": save.isPending || entry.products.length > 0 && kept.length === 0,

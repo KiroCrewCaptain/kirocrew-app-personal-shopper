@@ -18,8 +18,8 @@ that echoes. It works on the real need first, and asks when it needs to know
 more. It is told to suggest a product only when buying is actually the best
 answer, and it says why each pick fits.
 
-The page also keeps your own lists: **Preferences** (your sizes, budgets and
-things to avoid) and **Sites** (the stores you use).
+The page also keeps your own lists on **About me**: your preferences (sizes,
+budgets and things to avoid) and your stores.
 
 **Get started:** Personal Shopper already comes with Kiro Crew, switched off. Open
 **Apps → Library**, choose **Show N disabled apps** (N is how many apps are
@@ -46,8 +46,8 @@ hand the job to another assistant that could. The app's tests check this
 
 ### 1. Find a gift or a product that really fits
 
-Your niece turns nine and loves astronomy, and you have $40. Choose **Start
-advisor conversation**, say who it is for, your budget and which store to check,
+Your niece turns nine and loves astronomy, and you have $40. Choose **Ask**,
+say who it is for, your budget and which store to check,
 then add what matters (here: no telescope, she draws a lot and likes doing things
 on her own). The advisor suggests a few gifts, says why each one fits her, and
 picks a combination inside the budget. In this capture it could not read the
@@ -178,7 +178,7 @@ shows it with example data.
   a copy in the message box, and it leaves only when you press send.
 - **Once sent, it is part of the chat.** Like anything else you write in a chat,
   Kiro Crew's memory may keep facts from that message (the advisor chat keeps
-  memory on). Deleting a preference, store or History row in the app later does
+  memory on). Deleting a preference, store or saved pick in the app later does
   not remove what memory kept: forget it on Kiro Crew's Memory page, or start
   the chat with the lines you do not want sent removed from the message box.
 - **Your chats** with the advisor are ordinary Kiro Crew chats, saved with your
