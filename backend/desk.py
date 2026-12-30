@@ -17,11 +17,15 @@ chat on any other agent is refused rather than carried there. A host whose
 ``chat_slots.open`` cannot stamp an agent (below App Kit level 24) gets no desk
 at all: a slot opened without one would run the owner's default agent.
 
+Every message the person writes carries the saved notes as they are now (or a
+short section saying none go along), so a ``/clear``, a left-out preference or
+a deleted one takes effect on the next message. The notes are bounded
+(``shopper_context.MAX_CONTEXT_CHARS``). A command (a message starting with
+``/``) is sent alone: notes after it would become its arguments.
+
 Nothing here is stored. The picks are read from the chat's own transcript on
 each request and returned; only the person's Save on the page writes them, to
-``POST /history``. The one thing kept, in memory only, is a hash of the saved
-notes last added to the chat, so an unchanged copy is not repeated on every
-message.
+``POST /history``.
 
 Nothing here imports ``kiro_crew``: the seam is read off the context.
 """
@@ -29,7 +33,6 @@ Nothing here imports ``kiro_crew``: the seam is read off the context.
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import inspect
 import logging
 import re
@@ -57,9 +60,19 @@ PICK_ROWS = 200
 #: A ``sendId`` the gateway accepts; any other is dropped, never rewritten.
 _SEND_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
 
-#: The saved-notes hash last added to the desk chat, per slot key. In memory
-#: only: after a gateway restart the notes go along once more.
-_last_notes: dict[str, str] = {}
+#: The section sent when nothing saved goes along (nothing saved, or all left out).
+NO_NOTES = "\n".join(
+    [
+        sc.START_MARKER,
+        "Nothing from the app goes with this message: nothing is saved there, or I left "
+        "it out this time. Do not use saved notes from my earlier messages.",
+        sc.END_MARKER,
+    ]
+)
+#: ``@name`` and ``$name`` at the start of a word: in a typed message the chat
+#: reads them as a prompt or a skill. A saved note is data, so its words never do.
+_INVOKE = re.compile(r"(?<!\S)([@$])(?=[A-Za-z_])")
+_INERT = {"@": "\uff20", "$": "\uff04"}
 
 
 class DeskUnavailable(Exception):
@@ -111,7 +124,6 @@ async def open_desk(ctx: Any, state: Any) -> tuple[Any, bool]:
     slot, created = await open_fn(state, DESK_KEY, agent=ADVISOR_AGENT)
     _check_agent(slot)
     if created:
-        _last_notes.pop(str(getattr(slot, "key", DESK_KEY)), None)
         set_title = getattr(slots, "set_title", None)
         if callable(set_title):
             set_title(state, slot, DESK_TITLE, only_untitled=True)
@@ -144,6 +156,9 @@ async def handle_open(request: web.Request, ctx: Any) -> web.Response:
 
 async def _saved_notes(ctx: Any, ask: str, leave_out: set[str]) -> str | None:
     """The saved-notes section for *ask* (``shopper_context``), or ``None`` when empty.
+
+    ``@`` and ``$`` that start a word are swapped for their full-width forms, so a
+    saved line cannot call a prompt or a skill in the typed message it rides in.
 
     The same reads and ranking the page's ``loadAdvisorContext`` makes, minus the
     preferences the person left out. A read that fails leaves its section out.
@@ -184,7 +199,7 @@ async def _saved_notes(ctx: Any, ask: str, leave_out: set[str]) -> str | None:
     except Exception:  # noqa: BLE001
         logger.warning("personal-shopper: history unreadable for the desk", exc_info=True)
         history = []
-    return sc.format_advisor_message(
+    notes = sc.format_advisor_message(
         "",
         preferences,
         len(every),
@@ -196,23 +211,15 @@ async def _saved_notes(ctx: Any, ask: str, leave_out: set[str]) -> str | None:
         ],
         [h for h in history if isinstance(h, dict) and sc._is_str(h.get("problem"))],
     )
+    return None if notes is None else _INVOKE.sub(lambda m: _INERT[m.group(1)], notes)
 
 
-def _digest(notes: str) -> str:
-    return hashlib.sha256(notes.encode("utf-8", "surrogatepass")).hexdigest()
-
-
-def _with_notes(key: str, message: str, notes: str | None) -> tuple[str, str]:
-    """The text to send and whether the notes go: ``"sent"``, ``"same"`` or ``"none"``.
-
-    The hash is recorded only once the send is accepted (``handle_send``), so a
-    refused send does not mark the notes as shared.
-    """
+def _with_notes(message: str, notes: str | None) -> tuple[str, str]:
+    """The text to send and what went with it: ``"sent"``, ``"none"`` or ``"command"``."""
+    if message.lstrip().startswith("/"):
+        return message, "command"
     if notes is None:
-        _last_notes.pop(key, None)
-        return message, "none"
-    if _last_notes.get(key) == _digest(notes):
-        return message, "same"
+        return f"{message}\n\n{NO_NOTES}", "none"
     return f"{message}\n\n{notes}", "sent"
 
 
@@ -248,7 +255,7 @@ async def handle_send(request: web.Request, ctx: Any) -> web.Response:
         return _refusal(exc)
     key = str(getattr(slot, "key", DESK_KEY))
     notes = await _saved_notes(ctx, message, set(leave_out))
-    text, shared = _with_notes(key, sc.well_formed(message), notes)
+    text, shared = _with_notes(sc.well_formed(message), notes)
     try:
         # Checked again right before the send: nothing awaits between here and it.
         _check_agent(slot)
@@ -258,8 +265,6 @@ async def handle_send(request: web.Request, ctx: Any) -> web.Response:
     except RuntimeError as exc:
         logger.warning("personal-shopper: desk send refused: %s", exc)
         return _error(409, "not_ready", "the desk chat is not ready; try again")
-    if shared == "sent" and notes is not None:
-        _last_notes[key] = _digest(notes)
     return web.json_response({"ok": True, "key": key, "queued": task is None, "notes": shared})
 
 

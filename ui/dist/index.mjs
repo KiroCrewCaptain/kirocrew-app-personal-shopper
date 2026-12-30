@@ -394,7 +394,10 @@ var CATALOGS = {
 			"picks_title": "এই আলাপের সুপারিশ",
 			"picks_help": "আপনি সংরক্ষণ না চাপা পর্যন্ত কিছুই সংরক্ষিত হয় না।",
 			"picks_invalid": "উত্তরের {{count}}টি ব্লক পড়া গেল না।",
-			"fallback_note": "এই পেজে আলাপ খোলা যাচ্ছে না ({{code}})। জিজ্ঞেস করুন চাপলে সেশনে খুলবে।"
+			"fallback_note": "এই পেজে আলাপ খোলা যাচ্ছে না ({{code}})। জিজ্ঞেস করুন চাপলে সেশনে খুলবে।",
+			"nothing_goes": "অ্যাপ থেকে কিছুই আপনার বার্তার সঙ্গে যাচ্ছে না।",
+			"stores_chip": "আপনার {{count}}টি স্টোর",
+			"picks_chip": "আপনার সাম্প্রতিক সংরক্ষিত সুপারিশ"
 		}
 	},
 	de: {
@@ -532,7 +535,10 @@ var CATALOGS = {
 			"picks_title": "Empfehlungen aus diesem Chat",
 			"picks_help": "Nichts wird gespeichert, bevor Sie Speichern drücken.",
 			"picks_invalid": "{{count}} Block/Blöcke in den Antworten konnten nicht gelesen werden.",
-			"fallback_note": "Der Chat kann auf dieser Seite nicht geöffnet werden ({{code}}). „Fragen“ öffnet ihn stattdessen in Sitzungen."
+			"fallback_note": "Der Chat kann auf dieser Seite nicht geöffnet werden ({{code}}). „Fragen“ öffnet ihn stattdessen in Sitzungen.",
+			"nothing_goes": "Nichts aus der App geht mit Ihrer Nachricht mit.",
+			"stores_chip": "Ihre {{count}} Shops",
+			"picks_chip": "Ihre letzten gespeicherten Empfehlungen"
 		}
 	},
 	en: {
@@ -670,7 +676,10 @@ var CATALOGS = {
 			"picks_title": "Picks from this chat",
 			"picks_help": "Nothing is saved until you press Save.",
 			"picks_invalid": "{{count}} block(s) in the replies could not be read.",
-			"fallback_note": "The chat can't open on this page ({{code}}). Ask opens it in Sessions instead."
+			"fallback_note": "The chat can't open on this page ({{code}}). Ask opens it in Sessions instead.",
+			"nothing_goes": "Nothing from the app goes with your message.",
+			"stores_chip": "Your {{count}} stores",
+			"picks_chip": "Your recent saved picks"
 		}
 	},
 	es: {
@@ -808,7 +817,10 @@ var CATALOGS = {
 			"picks_title": "Recomendaciones de este chat",
 			"picks_help": "No se guarda nada hasta que pulses Guardar.",
 			"picks_invalid": "No se pudieron leer {{count}} bloque(s) de las respuestas.",
-			"fallback_note": "El chat no puede abrirse en esta página ({{code}}). «Preguntar» lo abre en Sesiones."
+			"fallback_note": "El chat no puede abrirse en esta página ({{code}}). «Preguntar» lo abre en Sesiones.",
+			"nothing_goes": "Nada de la app va con tu mensaje.",
+			"stores_chip": "Tus {{count}} tiendas",
+			"picks_chip": "Tus recomendaciones guardadas recientes"
 		}
 	},
 	fr: {
@@ -946,7 +958,10 @@ var CATALOGS = {
 			"picks_title": "Suggestions de ce chat",
 			"picks_help": "Rien n'est enregistré tant que vous n'appuyez pas sur Enregistrer.",
 			"picks_invalid": "{{count}} bloc(s) des réponses n'ont pas pu être lus.",
-			"fallback_note": "Le chat ne peut pas s'ouvrir sur cette page ({{code}}). « Demander » l'ouvre dans Sessions."
+			"fallback_note": "Le chat ne peut pas s'ouvrir sur cette page ({{code}}). « Demander » l'ouvre dans Sessions.",
+			"nothing_goes": "Rien de l'app ne part avec votre message.",
+			"stores_chip": "Vos {{count}} boutiques",
+			"picks_chip": "Vos suggestions enregistrées récentes"
 		}
 	},
 	hi: {
@@ -1084,7 +1099,10 @@ var CATALOGS = {
 			"picks_title": "इस चैट की सिफ़ारिशें",
 			"picks_help": "जब तक तुम सहेजो नहीं दबाते, कुछ नहीं सहेजा जाता।",
 			"picks_invalid": "जवाबों के {{count}} ब्लॉक पढ़े नहीं जा सके।",
-			"fallback_note": "इस पेज पर चैट नहीं खुल सकती ({{code}})। पूछें दबाने पर यह सेशन में खुलेगी।"
+			"fallback_note": "इस पेज पर चैट नहीं खुल सकती ({{code}})। पूछें दबाने पर यह सेशन में खुलेगी।",
+			"nothing_goes": "ऐप से कुछ भी तुम्हारे संदेश के साथ नहीं जा रहा।",
+			"stores_chip": "तुम्हारे {{count}} स्टोर",
+			"picks_chip": "तुम्हारी हाल की सहेजी सिफ़ारिशें"
 		}
 	},
 	it: {
@@ -1222,7 +1240,10 @@ var CATALOGS = {
 			"picks_title": "Consigli da questa chat",
 			"picks_help": "Non viene salvato nulla finché non premi Salva.",
 			"picks_invalid": "Non è stato possibile leggere {{count}} blocco/i nelle risposte.",
-			"fallback_note": "La chat non può aprirsi in questa pagina ({{code}}). «Chiedi» la apre in Sessioni."
+			"fallback_note": "La chat non può aprirsi in questa pagina ({{code}}). «Chiedi» la apre in Sessioni.",
+			"nothing_goes": "Niente dell'app va con il tuo messaggio.",
+			"stores_chip": "I tuoi {{count}} negozi",
+			"picks_chip": "I tuoi consigli salvati di recente"
 		}
 	},
 	ja: {
@@ -1360,7 +1381,10 @@ var CATALOGS = {
 			"picks_title": "このチャットのおすすめ",
 			"picks_help": "保存を押すまで何も保存されません。",
 			"picks_invalid": "返信内の{{count}}個のブロックを読めませんでした。",
-			"fallback_note": "このページではチャットを開けません（{{code}}）。「相談する」でセッションに開きます。"
+			"fallback_note": "このページではチャットを開けません（{{code}}）。「相談する」でセッションに開きます。",
+			"nothing_goes": "アプリからは何もメッセージに添えられません。",
+			"stores_chip": "ストア {{count}} 件",
+			"picks_chip": "最近保存したおすすめ"
 		}
 	},
 	ko: {
@@ -1498,7 +1522,10 @@ var CATALOGS = {
 			"picks_title": "이 채팅의 추천",
 			"picks_help": "저장을 누르기 전에는 아무것도 저장되지 않습니다.",
 			"picks_invalid": "답변의 블록 {{count}}개를 읽지 못했습니다.",
-			"fallback_note": "이 페이지에서는 채팅을 열 수 없습니다 ({{code}}). 물어보기를 누르면 세션에서 열립니다."
+			"fallback_note": "이 페이지에서는 채팅을 열 수 없습니다 ({{code}}). 물어보기를 누르면 세션에서 열립니다.",
+			"nothing_goes": "앱에서 메시지와 함께 가는 것이 없습니다.",
+			"stores_chip": "내 스토어 {{count}}개",
+			"picks_chip": "최근 저장한 추천"
 		}
 	},
 	pt: {
@@ -1636,7 +1663,10 @@ var CATALOGS = {
 			"picks_title": "Recomendações deste chat",
 			"picks_help": "Nada é salvo até você tocar em Salvar.",
 			"picks_invalid": "Não foi possível ler {{count}} bloco(s) das respostas.",
-			"fallback_note": "O chat não pode abrir nesta página ({{code}}). “Perguntar” o abre em Sessões."
+			"fallback_note": "O chat não pode abrir nesta página ({{code}}). “Perguntar” o abre em Sessões.",
+			"nothing_goes": "Nada do app vai com sua mensagem.",
+			"stores_chip": "Suas {{count}} lojas",
+			"picks_chip": "Suas recomendações salvas recentes"
 		}
 	},
 	ru: {
@@ -1774,7 +1804,10 @@ var CATALOGS = {
 			"picks_title": "Подборки из этого чата",
 			"picks_help": "Ничего не сохраняется, пока вы не нажмёте «Сохранить».",
 			"picks_invalid": "Не удалось прочитать блоков в ответах: {{count}}.",
-			"fallback_note": "Чат не открывается на этой странице ({{code}}). «Спросить» откроет его в разделе «Сеансы»."
+			"fallback_note": "Чат не открывается на этой странице ({{code}}). «Спросить» откроет его в разделе «Сеансы».",
+			"nothing_goes": "Из приложения с сообщением ничего не уйдёт.",
+			"stores_chip": "Ваши магазины: {{count}}",
+			"picks_chip": "Ваши недавние сохранённые подборки"
 		}
 	},
 	"zh-CN": {
@@ -1912,7 +1945,10 @@ var CATALOGS = {
 			"picks_title": "这次对话的推荐",
 			"picks_help": "按“保存”之前，什么都不会存下来。",
 			"picks_invalid": "回复里有 {{count}} 个块读不出来。",
-			"fallback_note": "这个页面打不开对话（{{code}}）。点“提问”会在会话页打开。"
+			"fallback_note": "这个页面打不开对话（{{code}}）。点“提问”会在会话页打开。",
+			"nothing_goes": "这条消息不会带上应用里的任何东西。",
+			"stores_chip": "你的 {{count}} 家商店",
+			"picks_chip": "你最近存下的推荐"
 		}
 	}
 };
@@ -2667,6 +2703,27 @@ function ProductCard({ product, feedback, onFeedback, picked, onPick }) {
 	});
 }
 var HIDE = ["header"];
+/**
+* The codes `POST /chat/send` answers when it refused before sending. Only these
+* prove the message did not go, so only these show the page's own line; any
+* other failure (a lost answer, a gateway error) may have landed, and the
+* embed's own "not confirmed" notice covers it and takes itself back.
+*/
+var SEND_REFUSALS = /* @__PURE__ */ new Set([
+	"desk_agent_changed",
+	"desk_refused",
+	"desk_loading",
+	"not_ready",
+	"old_host",
+	"no_chat_slots",
+	"owner_only",
+	"invalid_field_type",
+	"field_too_long",
+	"unknown_field",
+	"invalid_json",
+	"body_not_object"
+]);
+var PICKS_KEY = ["personal-shopper", "desk-picks"];
 function Desk({ slotKey, Embed }) {
 	const shopApi = useShopApi();
 	const queryClient = useQueryClient();
@@ -2674,10 +2731,23 @@ function Desk({ slotKey, Embed }) {
 	const [sendError, setSendError] = useState(null);
 	const leaveOutRef = useRef(leaveOut);
 	leaveOutRef.current = leaveOut;
-	const wasRunning = useRef(false);
+	const lastRows = useRef(null);
+	const chipsRef = useRef(null);
 	const prefs = useQuery({
 		queryKey: ["personal-shopper", "preferences"],
 		queryFn: () => shopApi.get("/preferences")
+	});
+	const sites = useQuery({
+		queryKey: ["personal-shopper", "sites"],
+		queryFn: () => shopApi.get("/sites")
+	});
+	const recent = useQuery({
+		queryKey: [
+			"personal-shopper",
+			"history",
+			"desk"
+		],
+		queryFn: () => shopApi.get(`/history?limit=5`)
 	});
 	const onSend = useCallback(async (message, meta) => {
 		setSendError(null);
@@ -2688,24 +2758,39 @@ function Desk({ slotKey, Embed }) {
 				...meta?.sendId ? { sendId: meta.sendId } : {}
 			});
 		} catch (e) {
-			setSendError(e instanceof Error && e.message || "http_0");
+			const code = e instanceof Error ? e.message : "";
+			if (SEND_REFUSALS.has(code)) setSendError(code);
 			throw e;
 		}
 	}, [shopApi]);
-	const onRead = useCallback(({ running }) => {
-		if (wasRunning.current && !running) queryClient.invalidateQueries({ queryKey: ["personal-shopper", "desk-picks"] });
-		wasRunning.current = running;
+	const onStatus = useCallback((status) => {
+		if (status.state !== "shown") return;
+		const rows = `${status.mids.length}:${status.mids[status.mids.length - 1] ?? ""}`;
+		if (lastRows.current !== null && lastRows.current !== rows) queryClient.invalidateQueries({ queryKey: PICKS_KEY });
+		lastRows.current = rows;
 	}, [queryClient]);
+	const leave = (id) => {
+		setLeaveOut((prev) => new Set(prev).add(id));
+		requestAnimationFrame(() => {
+			(chipsRef.current?.querySelector("button"))?.focus();
+		});
+	};
 	const all = prefs.data?.preferences ?? [];
 	const kept = all.filter((p) => !leaveOut.has(p.id));
+	const storeCount = Array.isArray(sites.data?.sites) ? sites.data.sites.length : 0;
+	const hasPicks = Array.isArray(recent.data?.sessions) && recent.data.sessions.length > 0;
+	const loaded = prefs.isSuccess && sites.isSuccess && recent.isSuccess;
+	const goesAlong = kept.length > 0 || storeCount > 0 || hasPicks;
+	const plainChip = "inline-flex items-center text-xs px-2.5 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--text)]";
 	const chips = /* @__PURE__ */ jsxs("div", {
+		ref: chipsRef,
 		className: "px-3 pb-2 space-y-1",
 		children: [
-			all.length === 0 && prefs.isSuccess ? /* @__PURE__ */ jsx("p", {
+			loaded && !goesAlong ? /* @__PURE__ */ jsx("p", {
 				className: "text-xs text-[var(--muted)]",
-				children: t("desk.no_notes")
+				children: all.length === 0 ? t("desk.no_notes") : t("desk.nothing_goes")
 			}) : null,
-			kept.length > 0 ? /* @__PURE__ */ jsxs("div", {
+			goesAlong ? /* @__PURE__ */ jsxs("div", {
 				className: "flex flex-wrap items-center gap-1.5",
 				children: [
 					/* @__PURE__ */ jsx("span", {
@@ -2718,7 +2803,7 @@ function Desk({ slotKey, Embed }) {
 							className: "inline-flex items-center gap-1 text-xs pl-2.5 pr-1 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--text)]",
 							children: [text, /* @__PURE__ */ jsx("button", {
 								type: "button",
-								onClick: () => setLeaveOut((prev) => new Set(prev).add(p.id)),
+								onClick: () => leave(p.id),
 								"aria-label": t("desk.leave_out", { text }),
 								className: "p-1 rounded-full text-[var(--muted)] hover:text-[var(--text)]",
 								children: /* @__PURE__ */ jsx(X, { size: 12 })
@@ -2728,6 +2813,14 @@ function Desk({ slotKey, Embed }) {
 					kept.length > 6 ? /* @__PURE__ */ jsx("span", {
 						className: "text-xs text-[var(--muted)]",
 						children: t("desk.more", { count: String(kept.length - 6) })
+					}) : null,
+					storeCount > 0 ? /* @__PURE__ */ jsx("span", {
+						className: plainChip,
+						children: t("desk.stores_chip", { count: String(storeCount) })
+					}) : null,
+					hasPicks ? /* @__PURE__ */ jsx("span", {
+						className: plainChip,
+						children: t("desk.picks_chip")
 					}) : null
 				]
 			}) : null,
@@ -2761,7 +2854,7 @@ function Desk({ slotKey, Embed }) {
 				startAtBottom: true,
 				hide: HIDE,
 				onSend,
-				onRead,
+				onStatus,
 				aboveComposer: chips,
 				composerMaxHeight: 160
 			})
@@ -2774,8 +2867,10 @@ function DeskPicks() {
 	const [dropped, setDropped] = useState(/* @__PURE__ */ new Set());
 	const [saved, setSaved] = useState(/* @__PURE__ */ new Set());
 	const picks = useQuery({
-		queryKey: ["personal-shopper", "desk-picks"],
-		queryFn: () => shopApi.get("/chat/picks")
+		queryKey: PICKS_KEY,
+		queryFn: () => shopApi.get("/chat/picks"),
+		staleTime: 0,
+		refetchOnMount: "always"
 	});
 	const save = useMutation({
 		mutationFn: ({ entry }) => shopApi.post("/history", entry),

@@ -135,6 +135,9 @@
     "picks_title": "这次对话的推荐",
     "picks_help": "按“保存”之前，什么都不会存下来。",
     "picks_invalid": "回复里有 {{count}} 个块读不出来。",
-    "fallback_note": "这个页面打不开对话（{{code}}）。点“提问”会在会话页打开。"
+    "fallback_note": "这个页面打不开对话（{{code}}）。点“提问”会在会话页打开。",
+    "nothing_goes": "这条消息不会带上应用里的任何东西。",
+    "stores_chip": "你的 {{count}} 家商店",
+    "picks_chip": "你最近存下的推荐"
   }
 }

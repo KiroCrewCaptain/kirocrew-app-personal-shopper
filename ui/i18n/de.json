@@ -135,6 +135,9 @@
     "picks_title": "Empfehlungen aus diesem Chat",
     "picks_help": "Nichts wird gespeichert, bevor Sie Speichern drücken.",
     "picks_invalid": "{{count}} Block/Blöcke in den Antworten konnten nicht gelesen werden.",
-    "fallback_note": "Der Chat kann auf dieser Seite nicht geöffnet werden ({{code}}). „Fragen“ öffnet ihn stattdessen in Sitzungen."
+    "fallback_note": "Der Chat kann auf dieser Seite nicht geöffnet werden ({{code}}). „Fragen“ öffnet ihn stattdessen in Sitzungen.",
+    "nothing_goes": "Nichts aus der App geht mit Ihrer Nachricht mit.",
+    "stores_chip": "Ihre {{count}} Shops",
+    "picks_chip": "Ihre letzten gespeicherten Empfehlungen"
   }
 }

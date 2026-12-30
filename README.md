@@ -183,8 +183,8 @@ shows it with example data.
   it). Nothing on the About me or Saved picks tabs is sent anywhere until
   you send a chat message that includes it: the page adds a copy to your
   message (the preferences shown above the box, minus any you removed), and
-  it leaves only when you press send. The copy is added again only when what
-  is saved has changed.
+  it leaves only when you press send. Every message carries the copy as it is
+  then, so a change or a removed preference counts from the next message.
 - **Once sent, it is part of the chat.** Like anything else you write in a chat,
   Kiro Crew's memory may keep facts from that message (the advisor chat keeps
   memory on). Deleting a preference, store or saved pick in the app later does

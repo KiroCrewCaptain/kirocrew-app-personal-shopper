@@ -183,7 +183,7 @@ APP_JSON = Path(__file__).resolve().parents[1] / "app.json"
 
 #: What the app's grant may hold. Each other permission is a way for the app, or
 #: an agent in its chats, to reach past web_search and web_fetch.
-DESK_PERMISSIONS = {"api", "storage", "network", "chatSlots", "hiddenSessions"}
+DESK_PERMISSIONS = {"api", "storage", "network", "chatSlots"}
 
 
 class _Ctx:

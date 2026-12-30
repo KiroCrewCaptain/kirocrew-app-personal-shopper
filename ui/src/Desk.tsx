@@ -7,22 +7,23 @@
  * sends to the chat on the advisor agent. The generic `POST /api/chat` would
  * create a chat with no app owner, so the embed never sends itself.
  *
- * Above the composer, chips show the saved preferences that go along; the
- * person can leave any of them out for the rest of this visit. Below the chat,
- * the `personal-shopper` blocks in the advisor's replies show as product cards
- * (`GET /chat/picks`, read again when a turn ends). Nothing is saved until the
- * person presses a block's Save, which posts it to `POST /history`, as a
- * pasted block's Save does on Saved picks.
+ * Above the composer, chips show what goes along: the saved preferences (the
+ * person can leave any out for the rest of this visit), the stores and the
+ * recent saved picks. Below the chat, the `personal-shopper` blocks in the
+ * advisor's replies show as product cards (`GET /chat/picks`, read again
+ * whenever the chat's rows change). Nothing is saved until the person presses
+ * a block's Save, which posts it to `POST /history`, as a pasted block's Save
+ * does on Saved picks.
  */
 
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bookmark, Check, Lightbulb, X } from 'lucide-react'
-import type { ChatEmbedProps, ChatEmbedRead, ChatEmbedSendMeta } from '@kirocrew/app-sdk'
+import type { ChatEmbedProps, ChatEmbedSendMeta, ChatPanelStatus } from '@kirocrew/app-sdk'
 import { Btn, ErrorNotice } from '@kirocrew/app-sdk/ui'
 import type { ComponentType } from 'react'
 import { useShopApi } from './api'
-import { clean } from './advisorContext'
+import { MAX_HISTORY, clean } from './advisorContext'
 import type { PickEntry } from './pickBlock'
 import { ProductCard } from './ProductCard'
 import { t } from './i18n'
@@ -41,6 +42,29 @@ export interface DeskPick extends PickEntry {
   id: string
 }
 
+/**
+ * The codes `POST /chat/send` answers when it refused before sending. Only these
+ * prove the message did not go, so only these show the page's own line; any
+ * other failure (a lost answer, a gateway error) may have landed, and the
+ * embed's own "not confirmed" notice covers it and takes itself back.
+ */
+export const SEND_REFUSALS: ReadonlySet<string> = new Set([
+  'desk_agent_changed',
+  'desk_refused',
+  'desk_loading',
+  'not_ready',
+  'old_host',
+  'no_chat_slots',
+  'owner_only',
+  'invalid_field_type',
+  'field_too_long',
+  'unknown_field',
+  'invalid_json',
+  'body_not_object',
+])
+
+const PICKS_KEY = ['personal-shopper', 'desk-picks'] as const
+
 export function Desk({ slotKey, Embed }: { slotKey: string; Embed: ComponentType<ChatEmbedProps> }) {
   const shopApi = useShopApi()
   const queryClient = useQueryClient()
@@ -49,11 +73,21 @@ export function Desk({ slotKey, Embed }: { slotKey: string; Embed: ComponentType
   // A ref, so `onSend` keeps one identity while the chips change.
   const leaveOutRef = useRef(leaveOut)
   leaveOutRef.current = leaveOut
-  const wasRunning = useRef(false)
+  const lastRows = useRef<string | null>(null)
+  const chipsRef = useRef<HTMLDivElement>(null)
 
   const prefs = useQuery({
     queryKey: ['personal-shopper', 'preferences'],
     queryFn: () => shopApi.get<{ preferences: Preference[] }>('/preferences'),
+  })
+  // The other two things that go along, so the line above the box says what leaves.
+  const sites = useQuery({
+    queryKey: ['personal-shopper', 'sites'],
+    queryFn: () => shopApi.get<{ sites: unknown[] }>('/sites'),
+  })
+  const recent = useQuery({
+    queryKey: ['personal-shopper', 'history', 'desk'],
+    queryFn: () => shopApi.get<{ sessions: unknown[] }>(`/history?limit=${MAX_HISTORY}`),
   })
 
   const onSend = useCallback(
@@ -66,7 +100,8 @@ export function Desk({ slotKey, Embed }: { slotKey: string; Embed: ComponentType
           ...(meta?.sendId ? { sendId: meta.sendId } : {}),
         })
       } catch (e) {
-        setSendError((e instanceof Error && e.message) || 'http_0')
+        const code = e instanceof Error ? e.message : ''
+        if (SEND_REFUSALS.has(code)) setSendError(code)
         // Rethrown: the embed hands the text back to the composer.
         throw e
       }
@@ -74,25 +109,44 @@ export function Desk({ slotKey, Embed }: { slotKey: string; Embed: ComponentType
     [shopApi],
   )
 
-  // A turn that ends may have written picks: read them again then.
-  const onRead = useCallback(
-    ({ running }: ChatEmbedRead) => {
-      if (wasRunning.current && !running) {
-        void queryClient.invalidateQueries({ queryKey: ['personal-shopper', 'desk-picks'] })
+  // A new row in the chat may carry picks, whoever's turn wrote it (this page or
+  // Sessions): read them again whenever the rows the embed shows change.
+  const onStatus = useCallback(
+    (status: ChatPanelStatus) => {
+      if (status.state !== 'shown') return
+      const rows = `${status.mids.length}:${status.mids[status.mids.length - 1] ?? ''}`
+      if (lastRows.current !== null && lastRows.current !== rows) {
+        void queryClient.invalidateQueries({ queryKey: PICKS_KEY })
       }
-      wasRunning.current = running
+      lastRows.current = rows
     },
     [queryClient],
   )
 
+  const leave = (id: string) => {
+    setLeaveOut((prev) => new Set(prev).add(id))
+    // The pressed button goes away: keep the keyboard in the chips.
+    requestAnimationFrame(() => {
+      const next = chipsRef.current?.querySelector<HTMLButtonElement>('button')
+      next?.focus()
+    })
+  }
+
   const all = prefs.data?.preferences ?? []
   const kept = all.filter((p) => !leaveOut.has(p.id))
+  const storeCount = Array.isArray(sites.data?.sites) ? sites.data.sites.length : 0
+  const hasPicks = Array.isArray(recent.data?.sessions) && recent.data.sessions.length > 0
+  const loaded = prefs.isSuccess && sites.isSuccess && recent.isSuccess
+  const goesAlong = kept.length > 0 || storeCount > 0 || hasPicks
+  const plainChip = 'inline-flex items-center text-xs px-2.5 py-0.5 rounded-full bg-[var(--accent-subtle)] text-[var(--text)]'
   const chips = (
-    <div className="px-3 pb-2 space-y-1">
-      {all.length === 0 && prefs.isSuccess ? (
-        <p className="text-xs text-[var(--muted)]">{t('desk.no_notes')}</p>
+    <div ref={chipsRef} className="px-3 pb-2 space-y-1">
+      {loaded && !goesAlong ? (
+        <p className="text-xs text-[var(--muted)]">
+          {all.length === 0 ? t('desk.no_notes') : t('desk.nothing_goes')}
+        </p>
       ) : null}
-      {kept.length > 0 ? (
+      {goesAlong ? (
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-[var(--muted)]">{t('desk.goes_along')}</span>
           {kept.slice(0, MAX_CHIPS).map((p) => {
@@ -105,7 +159,7 @@ export function Desk({ slotKey, Embed }: { slotKey: string; Embed: ComponentType
                 {text}
                 <button
                   type="button"
-                  onClick={() => setLeaveOut((prev) => new Set(prev).add(p.id))}
+                  onClick={() => leave(p.id)}
                   aria-label={t('desk.leave_out', { text })}
                   className="p-1 rounded-full text-[var(--muted)] hover:text-[var(--text)]"
                 >
@@ -119,6 +173,8 @@ export function Desk({ slotKey, Embed }: { slotKey: string; Embed: ComponentType
               {t('desk.more', { count: String(kept.length - MAX_CHIPS) })}
             </span>
           ) : null}
+          {storeCount > 0 ? <span className={plainChip}>{t('desk.stores_chip', { count: String(storeCount) })}</span> : null}
+          {hasPicks ? <span className={plainChip}>{t('desk.picks_chip')}</span> : null}
         </div>
       ) : null}
       {leaveOut.size > 0 ? (
@@ -142,7 +198,7 @@ export function Desk({ slotKey, Embed }: { slotKey: string; Embed: ComponentType
           startAtBottom
           hide={HIDE}
           onSend={onSend}
-          onRead={onRead}
+          onStatus={onStatus}
           aboveComposer={chips}
           composerMaxHeight={160}
         />
@@ -160,8 +216,12 @@ function DeskPicks() {
   const [saved, setSaved] = useState<ReadonlySet<string>>(new Set())
 
   const picks = useQuery({
-    queryKey: ['personal-shopper', 'desk-picks'],
+    queryKey: PICKS_KEY,
     queryFn: () => shopApi.get<{ picks: DeskPick[]; invalid: number }>('/chat/picks'),
+    // The host's client keeps data fresh forever by default; these are read
+    // again on every visit and every change of the chat's rows (`onStatus`).
+    staleTime: 0,
+    refetchOnMount: 'always',
   })
 
   const save = useMutation({

@@ -36,7 +36,6 @@ class DeskTestCase(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self) -> None:
         self._tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self._tmp, True)
-        desk._last_notes.clear()
         self.ctx = make_ctx(Path(self._tmp))
         self.slots = self.slots_class()
         self.ctx.chat_slots = self.slots  # type: ignore[attr-defined]
@@ -146,25 +145,31 @@ class TestSend(DeskTestCase):
         self.assertEqual(sent["meta"], {"sendId": "abc_1"})
         self.assertIs(sent["user_origin"], True)
 
-    async def test_unchanged_notes_are_not_repeated_and_changed_ones_are(self) -> None:
+    async def test_every_message_carries_the_notes_as_they_are_now(self) -> None:
         await self._add_pref("Shoe size US 10")
         await self.post("/chat/send", {"message": "one"})
         status, body = await self.post("/chat/send", {"message": "two"})
-        self.assertEqual((status, body["notes"]), (200, "same"))
-        self.assertEqual(self.slots.sent[1]["message"], "two")
+        self.assertEqual((status, body["notes"]), (200, "sent"))
+        self.assertIn("- Shoe size US 10", self.slots.sent[1]["message"])
         await self._add_pref("Under $150")
-        status, body = await self.post("/chat/send", {"message": "three"})
-        self.assertEqual(body["notes"], "sent")
+        await self.post("/chat/send", {"message": "three"})
         self.assertIn("- Under $150", self.slots.sent[2]["message"])
 
-    async def test_a_refused_send_does_not_mark_the_notes_shared(self) -> None:
+    async def test_after_a_clear_the_next_message_still_carries_the_notes(self) -> None:
+        """Review point 1: a ``/clear`` (or a first ``/help``) used to mark them sent."""
+        await self._add_pref("Allergic to wool")
+        await self.post("/chat/send", {"message": "/help"})
+        await self.post("/chat/send", {"message": "socks"})
+        await self.post("/chat/send", {"message": "/clear"})
+        status, body = await self.post("/chat/send", {"message": "socks again"})
+        self.assertEqual((status, body["notes"]), (200, "sent"))
+        self.assertIn("- Allergic to wool", self.slots.sent[3]["message"])
+
+    async def test_a_command_is_sent_alone(self) -> None:
         await self._add_pref("Shoe size US 10")
-        self.slots.send_error = RuntimeError("rows unread")
-        status, body = await self.post("/chat/send", {"message": "one"})
-        self.assertEqual((status, body["code"]), (409, "not_ready"))
-        self.slots.send_error = None
-        status, body = await self.post("/chat/send", {"message": "one"})
-        self.assertEqual(body["notes"], "sent")
+        status, body = await self.post("/chat/send", {"message": "/clear"})
+        self.assertEqual((status, body["notes"]), (200, "command"))
+        self.assertEqual(self.slots.sent[0]["message"], "/clear")
 
     async def test_a_left_out_preference_stays_out(self) -> None:
         keep = await self._add_pref("Shoe size US 10")
@@ -175,10 +180,40 @@ class TestSend(DeskTestCase):
         self.assertNotIn("wool", message)
         self.assertTrue(keep)
 
-    async def test_nothing_saved_sends_the_message_alone(self) -> None:
+    async def test_nothing_saved_sends_a_section_saying_so(self) -> None:
         status, body = await self.post("/chat/send", {"message": "boots"})
         self.assertEqual((status, body["notes"]), (200, "none"))
-        self.assertEqual(self.slots.sent[0]["message"], "boots")
+        self.assertEqual(self.slots.sent[0]["message"], "boots\n\n" + desk.NO_NOTES)
+
+    async def test_leaving_out_the_last_item_tells_the_advisor(self) -> None:
+        """Review point 2: once sent, leaving out the only note must reach the advisor."""
+        only = await self._add_pref("Allergic to wool")
+        await self.post("/chat/send", {"message": "socks"})
+        self.assertIn("wool", self.slots.sent[0]["message"])
+        status, body = await self.post("/chat/send", {"message": "socks", "leaveOut": [only]})
+        self.assertEqual((status, body["notes"]), (200, "none"))
+        message = self.slots.sent[1]["message"]
+        self.assertNotIn("wool", message)
+        self.assertIn("Do not use saved notes from my earlier messages", message)
+        self.assertTrue(message.endswith(desk.NO_NOTES))
+
+    async def test_a_saved_word_cannot_call_a_prompt_or_a_skill(self) -> None:
+        await self._add_pref("Ask @shopping-prompt and $checkout-skill; budget $150; me@x.com")
+        await self.post("/chat/send", {"message": "boots @mine"})
+        message = self.slots.sent[0]["message"]
+        self.assertTrue(message.startswith("boots @mine\n\n"))
+        notes = message.split("\n\n", 1)[1]
+        self.assertNotIn(" @shopping", notes)
+        self.assertNotIn(" $checkout", notes)
+        self.assertIn("\uff20shopping-prompt", notes)
+        self.assertIn("\uff04checkout-skill", notes)
+        # Money and addresses keep their own characters.
+        self.assertIn("$150", notes)
+        self.assertIn("me@x.com", notes)
+
+    def test_the_page_grant_names_the_desk_chat(self) -> None:
+        manifest = json.loads((Path(__file__).resolve().parents[1] / "app.json").read_text("utf-8"))
+        self.assertIn(f"/api/chat/slots/{desk.DESK_KEY}", manifest["permissions"]["api"])
 
     async def test_a_bad_send_id_is_dropped_not_rewritten(self) -> None:
         await self.post("/chat/send", {"message": "boots", "sendId": "bad id!"})

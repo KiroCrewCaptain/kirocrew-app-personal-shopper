@@ -135,6 +135,9 @@
     "picks_title": "Recomendaciones de este chat",
     "picks_help": "No se guarda nada hasta que pulses Guardar.",
     "picks_invalid": "No se pudieron leer {{count}} bloque(s) de las respuestas.",
-    "fallback_note": "El chat no puede abrirse en esta página ({{code}}). «Preguntar» lo abre en Sesiones."
+    "fallback_note": "El chat no puede abrirse en esta página ({{code}}). «Preguntar» lo abre en Sesiones.",
+    "nothing_goes": "Nada de la app va con tu mensaje.",
+    "stores_chip": "Tus {{count}} tiendas",
+    "picks_chip": "Tus recomendaciones guardadas recientes"
   }
 }

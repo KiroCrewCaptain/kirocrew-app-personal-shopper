@@ -135,6 +135,9 @@
     "picks_title": "Picks from this chat",
     "picks_help": "Nothing is saved until you press Save.",
     "picks_invalid": "{{count}} block(s) in the replies could not be read.",
-    "fallback_note": "The chat can't open on this page ({{code}}). Ask opens it in Sessions instead."
+    "fallback_note": "The chat can't open on this page ({{code}}). Ask opens it in Sessions instead.",
+    "nothing_goes": "Nothing from the app goes with your message.",
+    "stores_chip": "Your {{count}} stores",
+    "picks_chip": "Your recent saved picks"
   }
 }

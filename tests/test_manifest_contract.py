@@ -184,13 +184,16 @@ class TestTheManifest(unittest.TestCase):
         # Adoption takes the commit Kiro Crew pins (0.1.3, the built-in's grant);
         # a later version reaches an adopted copy as an update, and the owner
         # approves what it adds. So the grant here is the built-in's plus exactly
-        # the on-page chat's additions, each named so a further one is a decision.
+        # the on-page chat's two additions, each named so a further one is a decision.
         permissions, base = manifest["permissions"], builtin["permissions"]
         self.assertEqual(
             {k: v for k, v in permissions.items() if k != "api"},
-            {**{k: v for k, v in base.items() if k != "api"}, "chatSlots": True, "hiddenSessions": True},
+            {**{k: v for k, v in base.items() if k != "api"}, "chatSlots": True},
         )
-        self.assertEqual(permissions["api"], [*base["api"], "/api/chat", "/api/chat/*"])
+        # The page reaches only its own desk chat: the embed's read, approve,
+        # question, note and stop routes, all under this one slot.
+        desk_chat = "/api/chat/slots/personal-shopper-desk"
+        self.assertEqual(permissions["api"], [*base["api"], desk_chat])
         self.assertEqual(manifest["platform"], builtin["platform"])
         self.assertGreaterEqual(_semver(manifest["version"]), _semver(builtin["version"]))
 

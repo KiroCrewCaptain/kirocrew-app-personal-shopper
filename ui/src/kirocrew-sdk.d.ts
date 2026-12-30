@@ -84,7 +84,15 @@ declare module '@kirocrew/app-sdk' {
     composerMaxHeight?: number
     hide?: readonly ChatEmbedHideKey[]
     onRead?: (read: ChatEmbedRead) => void
+    /** Level 47. An older host never calls it. */
+    onStatus?: (status: ChatPanelStatus) => void
   }
+
+  export type ChatPanelStatus =
+    | { state: 'opening' }
+    | { state: 'shown'; mids: string[] }
+    | { state: 'failed'; error: string }
+    | { state: 'gone' }
 
   // Read through hostSdk.ts only: not a name every supported host exports.
   export const ChatEmbed: import('react').ComponentType<ChatEmbedProps> | undefined

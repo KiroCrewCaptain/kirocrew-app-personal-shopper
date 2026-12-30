@@ -9,7 +9,8 @@
  * whose desk cannot open falls back to the hand-off, still with one text box.
  */
 import { beforeEach, describe, it, expect, vi } from 'vitest'
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { StubChatEmbed, lastEmbed } from './stubs/chatEmbed'
 import { renderWithProviders } from './helpers'
 import { t } from '../src/i18n'
@@ -34,6 +35,8 @@ const api = vi.hoisted(() => ({
   send: null as null | ((body: unknown) => Promise<unknown>),
   picks: { picks: [] as unknown[], invalid: 0 },
   preferences: [] as { id: string; text: string }[],
+  sites: [] as unknown[],
+  sessions: [] as unknown[],
   posts: [] as { path: string; body: unknown }[],
   picksReads: 0,
 }))
@@ -42,6 +45,8 @@ vi.mock('../src/api', () => ({
   useShopApi: () => ({
     get: (path: string) => {
       if (path === '/preferences') return Promise.resolve({ preferences: api.preferences })
+      if (path === '/sites') return Promise.resolve({ sites: api.sites })
+      if (path.startsWith('/history')) return Promise.resolve({ sessions: api.sessions })
       if (path === '/chat/picks') {
         api.picksReads += 1
         return Promise.resolve(api.picks)
@@ -67,6 +72,8 @@ beforeEach(() => {
   api.send = null
   api.picks = { picks: [], invalid: 0 }
   api.preferences = []
+  api.sites = []
+  api.sessions = []
   api.posts = []
   api.picksReads = 0
   lastEmbed.props = null
@@ -127,6 +134,55 @@ describe('the desk chat on the page', () => {
     expect(sends()[1]).toMatchObject({ leaveOut: [] })
   })
 
+  it('says nothing saved only when nothing at all goes along', async () => {
+    renderWithProviders(<PersonalShopperPage />)
+    expect(await screen.findByText(t('desk.no_notes'))).toBeInTheDocument()
+  })
+
+  it('shows saved stores and picks as going along, with no preference saved', async () => {
+    api.sites = [{ id: 's1', name: 'REI', url: 'https://www.rei.com' }]
+    api.sessions = [{ id: 'h1', problem: 'boots' }]
+    renderWithProviders(<PersonalShopperPage />)
+    expect(await screen.findByText(t('desk.stores_chip', { count: '1' }))).toBeInTheDocument()
+    expect(screen.getByText(t('desk.picks_chip'))).toBeInTheDocument()
+    expect(screen.getByText(t('desk.goes_along'))).toBeInTheDocument()
+    expect(screen.queryByText(t('desk.no_notes'))).toBeNull()
+  })
+
+  it('says nothing goes along once the last preference is left out', async () => {
+    api.preferences = [{ id: 'p1', text: 'Shoe size US 10' }]
+    renderWithProviders(<PersonalShopperPage />)
+    fireEvent.click(await screen.findByRole('button', { name: t('desk.leave_out', { text: 'Shoe size US 10' }) }))
+    expect(await screen.findByText(t('desk.nothing_goes'))).toBeInTheDocument()
+    expect(screen.queryByText(t('desk.no_notes'))).toBeNull()
+  })
+
+  it('keeps the keyboard in the chips after a chip is left out', async () => {
+    api.preferences = [
+      { id: 'p1', text: 'Shoe size US 10' },
+      { id: 'p2', text: 'Under $150' },
+    ]
+    renderWithProviders(<PersonalShopperPage />)
+    fireEvent.click(await screen.findByRole('button', { name: t('desk.leave_out', { text: 'Shoe size US 10' }) }))
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('button', { name: t('desk.leave_out', { text: 'Under $150' }) })),
+    )
+  })
+
+  it('shows no red line for a send whose answer was lost', async () => {
+    api.send = () => Promise.reject(new TypeError('Failed to fetch'))
+    renderWithProviders(<PersonalShopperPage />)
+    await screen.findByRole('textbox', { name: 'Message' })
+    await typeAndSend('boots')
+    await waitFor(() => expect(sends()).toHaveLength(1))
+    // The embed's own "not confirmed" notice covers it and takes itself back.
+    expect(screen.queryByRole('alert')).toBeNull()
+    api.send = () => Promise.reject(new Error('http_504'))
+    await typeAndSend('boots')
+    await waitFor(() => expect(sends()).toHaveLength(2))
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
   it('keeps the text and says why when a send is refused', async () => {
     api.send = () => Promise.reject(new Error('desk_agent_changed'))
     renderWithProviders(<PersonalShopperPage />)
@@ -179,14 +235,26 @@ describe('picks from the desk chat', () => {
     expect(await within(section).findByRole('status')).toHaveTextContent(t('historyTab.save_picks_saved'))
   })
 
-  it('reads them again when a turn ends', async () => {
+  it('reads them again on a new visit, under a host client that never goes stale', async () => {
+    // The dashboard's client keeps data fresh forever; the cache below is old.
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
+    client.setQueryData(['personal-shopper', 'desk-picks'], { picks: [], invalid: 0 })
+    api.picks = { picks: [PICK], invalid: 0 }
+    render(<QueryClientProvider client={client}><PersonalShopperPage /></QueryClientProvider>)
+    expect(await screen.findByRole('region', { name: t('desk.picks_title') })).toBeInTheDocument()
+    expect(api.picksReads).toBe(1)
+  })
+
+  it('reads them again when the chat shows new rows, whoever wrote them', async () => {
     renderWithProviders(<PersonalShopperPage />)
     await screen.findByRole('textbox', { name: 'Message' })
     await waitFor(() => expect(api.picksReads).toBe(1))
-    api.picks = { picks: [PICK], invalid: 0 }
-    act(() => lastEmbed.props?.onRead?.({ at: 1, running: true }))
+    act(() => lastEmbed.props?.onStatus?.({ state: 'shown', mids: ['u1'] }))
+    act(() => lastEmbed.props?.onStatus?.({ state: 'shown', mids: ['u1'] }))
     expect(api.picksReads).toBe(1)
-    act(() => lastEmbed.props?.onRead?.({ at: 2, running: false }))
+    api.picks = { picks: [PICK], invalid: 0 }
+    // A reply written by a turn run in Sessions: no running/idle edge on this page.
+    act(() => lastEmbed.props?.onStatus?.({ state: 'shown', mids: ['u1', 'a1'] }))
     expect(await screen.findByRole('region', { name: t('desk.picks_title') })).toBeInTheDocument()
     expect(api.picksReads).toBe(2)
   })

@@ -35,13 +35,11 @@
     "api": [
       "/api/apps/personal-shopper",
       "/api/apps/personal-shopper/*",
-      "/api/chat",
-      "/api/chat/*"
+      "/api/chat/slots/personal-shopper-desk"
     ],
     "storage": true,
     "network": true,
-    "chatSlots": true,
-    "hiddenSessions": true
+    "chatSlots": true
   },
   "agents": [
     "agents/advisor.json"

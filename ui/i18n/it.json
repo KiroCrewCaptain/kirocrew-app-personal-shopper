@@ -135,6 +135,9 @@
     "picks_title": "Consigli da questa chat",
     "picks_help": "Non viene salvato nulla finché non premi Salva.",
     "picks_invalid": "Non è stato possibile leggere {{count}} blocco/i nelle risposte.",
-    "fallback_note": "La chat non può aprirsi in questa pagina ({{code}}). «Chiedi» la apre in Sessioni."
+    "fallback_note": "La chat non può aprirsi in questa pagina ({{code}}). «Chiedi» la apre in Sessioni.",
+    "nothing_goes": "Niente dell'app va con il tuo messaggio.",
+    "stores_chip": "I tuoi {{count}} negozi",
+    "picks_chip": "I tuoi consigli salvati di recente"
   }
 }
