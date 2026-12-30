@@ -391,6 +391,83 @@ class TestNestedRecordFieldsAreValidated(RoutesTestCase):
         self.assertEqual(resp.status, 200)
 
 
+class TestHistoryRowsAreBounded(RoutesTestCase):
+    """Rows are pasted from advisor replies and staged back into the next chat."""
+
+    async def _post(self, body: dict) -> tuple[int, str | None]:
+        resp = await self.client.post(f"{_PREFIX}/history", json=body)
+        return resp.status, (await resp.json()).get("code")
+
+    async def test_a_full_row_within_the_caps_is_accepted(self) -> None:
+        status, _ = await self._post(
+            {
+                "problem": "p" * 500,
+                "advice": "a" * 4000,
+                "products": [
+                    {"name": "n" * 300, "url": "https://store.example/" + "u" * 2000, "price": 0}
+                ]
+                * 20,
+            }
+        )
+        self.assertEqual(status, 201)
+
+    async def test_oversized_fields_are_refused(self) -> None:
+        cases = [
+            ({"problem": "p" * 501}, "field_too_long"),
+            ({"problem": "x", "advice": "a" * 4001}, "field_too_long"),
+            ({"problem": "x", "products": [{"name": "n"}] * 21}, "too_many_items"),
+            ({"problem": "x", "products": [{"name": "n" * 301}]}, "field_too_long"),
+            (
+                {"problem": "x", "products": [{"name": "n", "url": "https://e/" + "u" * 2048}]},
+                "field_too_long",
+            ),
+        ]
+        for body, code in cases:
+            with self.subTest(body=str(body)[:60]):
+                self.assertEqual(await self._post(body), (400, code))
+
+    async def test_a_non_http_link_or_negative_price_is_refused(self) -> None:
+        for product in (
+            {"name": "n", "url": "javascript:alert(1)"},
+            {"name": "n", "url": "data:text/html,x"},
+            {"name": "n", "price": -1},
+        ):
+            with self.subTest(product=product):
+                self.assertEqual(
+                    await self._post({"problem": "x", "products": [product]}),
+                    (400, "invalid_field_type"),
+                )
+
+
+class TestHalfAnEmojiIsAClientError(RoutesTestCase):
+    """A lone surrogate parses as JSON but cannot be stored as UTF-8."""
+
+    async def test_a_lone_surrogate_anywhere_in_the_body_is_a_400(self) -> None:
+        cases = [
+            ("POST", "/history", '{"problem": "wet feet \\ud83d"}'),
+            ("POST", "/history", '{"problem": "x", "advice": "\\ude00 ok"}'),
+            ("POST", "/history", '{"problem": "x", "products": [{"name": "Shoe \\ud83d"}]}'),
+            ("POST", "/preferences", '{"text": "size 10 \\ud83d"}'),
+            ("PUT", "/sites", '{"sites": [{"id": "a", "name": "\\ud83d", "url": "https://e"}]}'),
+        ]
+        for method, path, body in cases:
+            with self.subTest(path=path, body=body):
+                resp = await self.client.request(
+                    method, f"{_PREFIX}{path}", data=body,
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(resp.status, 400)
+                self.assertEqual((await resp.json())["code"], "invalid_text")
+
+    async def test_a_whole_emoji_is_stored(self) -> None:
+        resp = await self.client.post(
+            f"{_PREFIX}/history", json={"problem": "wet feet \U0001f45f", "advice": "dry \U0001f600"}
+        )
+        self.assertEqual(resp.status, 201)
+        listed = await (await self.client.get(f"{_PREFIX}/history")).json()
+        self.assertEqual(listed["sessions"][0]["problem"], "wet feet \U0001f45f")
+
+
 class TestTheSuiteHasNoSideEffects(RoutesTestCase):
     """A test must not write outside its own temporary directory.
 

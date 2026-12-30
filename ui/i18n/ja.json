@@ -1,11 +1,11 @@
 {
   "manifest": {
     "use_case_1": "指定した公開ストアの商品を調査しながら、意思決定、カート、アカウント、購入手続きを自分で管理します。",
-    "configuration_1": "ストアの認証情報は不要です。必要に応じて Preferences と Sites を自分用のメモとして保存し、関連する条件とストア名をアドバイザーとの会話に貼り付けます。",
-    "description": "実際のストアを調べ、購入で終わるとは限らない問題の解決を手伝うパーソナルアドバイザーです。「好み」タブはあなた用の参照リストで、大事なものはチャットに貼ってください。購入は一切行いません — 決めるのはあなたです。",
+    "configuration_1": "ストアの認証情報は不要です。アプリに好みとサイトを保存すると、「アドバイザーと会話を始める」が関連するものをチャットのメッセージに入れます。送信前に編集できます。",
+    "description": "実際のストアを調べ、購入で終わるとは限らない問題の解決を手伝うパーソナルアドバイザーです。アプリから会話を始めると、保存した好み・ストア・最近のおすすめを添えます。送信前に確認できます。購入は一切行いません — 決めるのはあなたです。",
     "display_name": "Personal Shopper",
     "highlight_1": "何かを薦める前に問題を見極めます — 買わないことが答えの場合もあります",
-    "highlight_2": "大事な好みはチャットに貼ってください — アドバイザーが読むのはあなたのメッセージで、「好み」タブではありません",
+    "highlight_2": "アプリから会話を始めると、質問に近い好み、ストア、最近のおすすめが添えられます — 送信前に確認できます",
     "highlight_3": "あなたが挙げたストアだけを調べ、価格はアカウント経由ではなく公開ページのものだと明示します",
     "highlight_4": "カートや決済に到達する手段をそもそも持ちません",
     "highlight_5": "保存した好みは「好み」タブでグループに整理できます",
@@ -25,18 +25,33 @@
     "mark_liked": "高評価にする",
     "mark_purchased": "購入済みにする",
     "mark_skipped": "スキップにする",
-    "change_feedback": "評価を変更"
+    "change_feedback": "評価を変更",
+    "save_picks_title": "チャットのおすすめを保存",
+    "save_picks_help": "アドバイザーの返信、または personal-shopper ブロックだけ（ブロックのコピーボタンでも可）をコピーしてここに貼り付け、「確認」を選んでください。各ブロックが1行で表示されるので、保存したいものを選びます。",
+    "save_picks_label": "アドバイザーの返信",
+    "save_picks_button": "履歴に保存",
+    "save_picks_saved": "履歴に保存しました。",
+    "save_picks_failed": "保存できませんでした（{{code}}）。",
+    "pick_error_no_block": "personal-shopper ブロックが見つかりません。返信の最後に付けるようアドバイザーに頼んでください。",
+    "pick_error_too_large": "テキストが大きすぎて保存できません。",
+    "pick_error_invalid": "ブロックを読み取れませんでした（{{code}}）。",
+    "check_picks_button": "確認",
+    "pick_preview": "「{{problem}}」— 商品: {{count}}",
+    "several_blocks_note": "このテキストには {{count}} 個のブロックがあります。アドバイザーが読んだストアのページにも含まれることがあるので、アドバイザー自身のものだけを保存してください。",
+    "blocks_left_out": "前の {{count}} 個のブロックは省略しました。最後のものだけを表示しています。"
   },
   "personalShopperPage": {
     "personal_shopper": "Personal Shopper",
     "say_something_like_help_me_find_running_shoes_or": "「ランニングシューズを探して」や「娘の誕生日が近い」のように話しかけてください",
-    "start_a_conversation_with_your_personal_advisor": "どのチャットセッションでもパーソナルアドバイザーと会話を始められます。",
+    "start_with_saved_notes": "保存した好み、ストア、最近のおすすめがメッセージに入ります。送信前に確認できます。",
     "start_advisor_conversation": "アドバイザーと会話を始める",
     "start_conversation_failed": "会話を開始できませんでした（{{code}}）",
     "your_life_problem_advisor_solves_first_shops_sec": "暮らしの困りごとのアドバイザー — まず解決、それから買い物",
     "tab_preferences": "好み",
     "tab_history": "履歴",
-    "tab_sites": "サイト"
+    "tab_sites": "サイト",
+    "ask_label": "何についてお手伝いしましょうか？",
+    "preparing": "準備中…"
   },
   "preferencesTab": {
     "add": "追加",
@@ -60,7 +75,7 @@
     "edit_named_preference": "好み「{{text}}」を編集",
     "delete_named_preference": "好み「{{text}}」を削除",
     "add_your_first_preference": "上から追加してください。",
-    "the_advisor_cannot_read_this_list_paste_what_ma": "アドバイザーはこの一覧を読めません。尋ねるときに大事なものをチャットに貼ってください。"
+    "shared_when_you_start_note": "「アドバイザーと会話を始める」は、質問に近い好みをチャットのメッセージに入れます。送信前に確認・編集できます。"
   },
   "sitesTab": {
     "add_shopping_site": "ショッピングサイトを追加",
@@ -72,11 +87,11 @@
     "no_sites_configured": "サイトが未設定です",
     "privacy": "プライバシー",
     "remove_site": "サイトを削除",
-    "shopping_sources_the_advisor_can_browse_login_en": "アドバイザーはこの一覧を読めません。チャットでストア名を挙げれば、そのストアを調べます — これはあなた用の参照リストです。",
+    "shared_when_you_start_note": "「アドバイザーと会話を始める」は、これらのストアをチャットのメッセージに並べます。アドバイザーが調べるのは、ここにあるストアかチャットで挙げたストアだけです。",
     "site_name_e_g_example_store": "サイト名（例：Example Store）",
     "site_name_label": "サイト名",
     "site_url_label": "サイトの URL",
-    "the_advisor_only_visits_sites_you_ve_enabled_her": "ここの内容が端末から出ることはありません。",
+    "privacy_note": "このリストは、含めたメッセージを送信するまであなたのマシンから出ません。",
     "the_advisor_opens_sites_in_the_browser_panel_dur": "アドバイザーが読むのは公開されているストアページだけです。ログインもあなたのセッションの利用もできないため、価格と在庫は公開ページのものです。",
     "url_e_g_store_example_com": "URL（例：store.example.com）",
     "remove_named_site": "「{{name}}」を削除",

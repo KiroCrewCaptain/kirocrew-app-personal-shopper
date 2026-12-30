@@ -136,7 +136,7 @@ export function SitesTab() {
         role="note"
         className="text-sm px-3 py-2 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text)] leading-relaxed"
       >
-        {t('sitesTab.shopping_sources_the_advisor_can_browse_login_en')}
+        {t('sitesTab.shared_when_you_start_note')}
       </p>
 
       {/* The hand-off is offered only while the site form's name and URL are
@@ -173,10 +173,9 @@ export function SitesTab() {
 
           {/* No login badge and no enable toggle. Both described a mechanism
               that no longer exists: the advisor reads public pages with no
-              store session, and it cannot read this list at all -- so an
-              "enabled" switch would gate nothing while looking like it gates
-              the agent. The list is a reference the user reads from; a store
-              is researched when they name it in the conversation. */}
+              store session, and it sees this list only as the lines "Start
+              conversation" stages in the message -- so an "enabled" switch
+              would gate nothing while looking like it gates the agent. */}
 
           {/* Remove (hover). `aria-disabled` while a save runs, not
               `disabled`: the press that started it holds focus here, and a
@@ -236,7 +235,7 @@ export function SitesTab() {
           <strong>{t('sitesTab.how_login_works')}</strong> {t('sitesTab.the_advisor_opens_sites_in_the_browser_panel_dur')}
         </p>
         <p>
-          <strong>{t('sitesTab.privacy')}</strong> {t('sitesTab.the_advisor_only_visits_sites_you_ve_enabled_her')}
+          <strong>{t('sitesTab.privacy')}</strong> {t('sitesTab.privacy_note')}
         </p>
       </div>
     </div>

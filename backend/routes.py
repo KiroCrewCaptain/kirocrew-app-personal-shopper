@@ -148,7 +148,33 @@ async def _json_object(
         return None, _bad_request("invalid JSON", "invalid_json")
     if not isinstance(body, dict):
         return None, _bad_request("body must be a JSON object", "body_not_object")
+    if not _is_storable_text(body):
+        return None, _bad_request("text contains half of a surrogate pair", "invalid_text")
     return body, None
+
+
+def _is_storable_text(value: Any) -> bool:
+    """True when every string (keys included) encodes as UTF-8.
+
+    JSON's ``\\ud83d`` escape parses to a lone surrogate (half an emoji), which
+    sqlite cannot store and ``json.dumps`` with ``ensure_ascii=False`` cannot
+    write: the write raises ``UnicodeEncodeError`` and the client got a 500 that
+    no retry fixes. Refusing it here makes it a 400 for every route.
+    """
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, str):
+            try:
+                item.encode("utf-8")
+            except UnicodeEncodeError:
+                return False
+        elif isinstance(item, dict):
+            stack.extend(item.keys())
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+    return True
 
 
 def _opt_str(body: dict[str, Any], key: str) -> tuple[str | None, web.Response | None]:
@@ -253,6 +279,39 @@ _PRODUCT_SPEC: dict[str, tuple[type, ...]] = {
     "price": (int, float),
     "feedback": (str,),
 }
+# Caps on a History row. Rows are pasted from advisor replies (the page's "Save
+# picks from a chat"), and the page stages recent rows back into the next chat,
+# so an unbounded row would grow every later prompt. The page applies tighter
+# caps first; these hold for any caller.
+_HISTORY_MAX_PROBLEM = 500
+_HISTORY_MAX_ADVICE = 4000
+_HISTORY_MAX_PRODUCTS = 20
+_PRODUCT_MAX_NAME = 300
+_PRODUCT_MAX_URL = 2048
+
+
+def _check_product_bounds(products: list[dict[str, Any]]) -> web.Response | None:
+    """Length caps, an http(s)-only ``url`` and a finite, non-negative ``price``."""
+    if len(products) > _HISTORY_MAX_PRODUCTS:
+        return _bad_request("too many products", "too_many_items")
+    for index, item in enumerate(products):
+        if len(item["name"]) > _PRODUCT_MAX_NAME:
+            return _bad_request(f"products[{index}].name is too long", "field_too_long")
+        url = item.get("url")
+        if url is not None:
+            if len(url) > _PRODUCT_MAX_URL:
+                return _bad_request(f"products[{index}].url is too long", "field_too_long")
+            if not url.lower().startswith(("http://", "https://")):
+                return _bad_request(
+                    f"products[{index}].url must be an http(s) link", "invalid_field_type"
+                )
+        price = item.get("price")
+        # _strict_loads already refuses NaN/Infinity; a negative price is refused here.
+        if price is not None and price < 0:
+            return _bad_request(f"products[{index}].price must not be negative", "invalid_field_type")
+    return None
+
+
 _SITE_SPEC: dict[str, tuple[type, ...]] = {
     "id": (str,),
     "name": (str,),
@@ -454,6 +513,13 @@ async def _handle_add_history(request: web.Request, ctx: Any) -> web.Response:
     err = _check_records(products, "products", _PRODUCT_SPEC, required=("name",))
     if err is not None:
         return err
+    err = _check_product_bounds(products)
+    if err is not None:
+        return err
+    if len(problem) > _HISTORY_MAX_PROBLEM:
+        return _bad_request("problem is too long", "field_too_long")
+    if advice is not None and len(advice) > _HISTORY_MAX_ADVICE:
+        return _bad_request("advice is too long", "field_too_long")
 
     store = await _get_store(ctx)
     entry_id = await asyncio.to_thread(

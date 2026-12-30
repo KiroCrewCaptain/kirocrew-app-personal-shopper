@@ -3,13 +3,19 @@
  *
  * Three tabs: Preferences, History, Sites. Chat lives in the main chat
  * surface — the "Start conversation" button opens a new session pinned to
- * the personal-shopper-advisor agent through the host's chat launcher.
+ * the personal-shopper-advisor agent through the host's chat launcher, with
+ * the person's ask and a bounded copy of their saved data staged in the
+ * composer (`advisorContext.ts`). The advisor has no tool that reaches this
+ * app's API, so this staged message is how it learns what is saved; the
+ * person sees it and sends it themselves.
  */
 
 import { useState, useCallback } from 'react'
 import { MessageCirclePlus, ShoppingBag } from 'lucide-react'
-import { useChatLauncher } from '@kirocrew/app-sdk'
-import { Btn, ErrorNotice, PageHeader, SegmentedControl } from '@kirocrew/app-sdk/ui'
+import { useChatLauncher, useImeGuard } from '@kirocrew/app-sdk'
+import { Btn, ErrorNotice, Input, PageHeader, SegmentedControl } from '@kirocrew/app-sdk/ui'
+import { useShopApi } from './api'
+import { formatAdvisorMessage, loadAdvisorContext } from './advisorContext'
 import { PreferencesTab } from './PreferencesTab'
 import { HistoryTab } from './HistoryTab'
 import { SitesTab } from './SitesTab'
@@ -31,7 +37,8 @@ export const ADVISOR_AGENT = 'personal-shopper-advisor'
  * their behaviour: persistent memory, and no per-chat session folder. Both are
  * honoured only for a NEW session (no `slotKey`), which is what this opens. A
  * host older than App Kit level 1 ignores them and opens a plain new chat with
- * the agent selected.
+ * the agent selected. `message` is added per launch with `autoSend: false`:
+ * it is staged for the person to read and send, never sent for them.
  */
 export const ADVISOR_LAUNCH = {
   agent: ADVISOR_AGENT,
@@ -42,19 +49,31 @@ export const ADVISOR_LAUNCH = {
 export default function PersonalShopperPage() {
   const [activeTab, setActiveTab] = useState<Tab>('preferences')
   const [createError, setCreateError] = useState<string | null>(null)
+  const [ask, setAsk] = useState('')
+  const [preparing, setPreparing] = useState(false)
   const { openChat } = useChatLauncher()
+  const shopApi = useShopApi()
+  const ime = useImeGuard()
 
-  const startAdvisorSession = useCallback(() => {
+  const startAdvisorSession = useCallback(async () => {
+    if (preparing) return
     setCreateError(null)
+    setPreparing(true)
     try {
-      openChat(ADVISOR_LAUNCH)
+      // A failed read leaves its section out; it never blocks the chat.
+      const message = formatAdvisorMessage(ask, await loadAdvisorContext(shopApi, ask))
+      // `autoSend: false` is explicit: a host older than the two options above
+      // would otherwise send the staged text before the person has read it.
+      openChat(message ? { ...ADVISOR_LAUNCH, message, autoSend: false } : ADVISOR_LAUNCH)
     } catch (e) {
       // The launcher hands off to the chat page, which owns creating the session
       // and reports its own failures there. A throw here is the hand-off itself
       // failing, so it is shown rather than leaving a button that did nothing.
       setCreateError((e instanceof Error && e.message) || t('common.something_went_wrong'))
+    } finally {
+      setPreparing(false)
     }
-  }, [openChat])
+  }, [ask, openChat, preparing, shopApi])
 
   return (
     <div className="flex flex-col h-full">
@@ -69,14 +88,20 @@ export default function PersonalShopperPage() {
           <ShoppingBag size={20} className="text-[var(--accent)]" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-[var(--text)]">
-            {t('personalShopperPage.start_a_conversation_with_your_personal_advisor')}
+          <Input
+            value={ask}
+            onChange={(e) => setAsk(e.target.value)}
+            {...ime.bindEnter({ onEnter: () => void startAdvisorSession() })}
+            maxLength={500}
+            placeholder={t('personalShopperPage.say_something_like_help_me_find_running_shoes_or')}
+            aria-label={t('personalShopperPage.ask_label')}
+          />
+          <p className="text-xs text-[var(--muted)] mt-1">
+            {t('personalShopperPage.start_with_saved_notes')}
           </p>
-          <p className="text-xs text-[var(--muted)] mt-0.5">
-            {t('personalShopperPage.say_something_like_help_me_find_running_shoes_or')}
-          </p>
-          {/* The hand-off is offered only on the History tab: the Preferences and
-              Sites tabs mount forms whose typed text is unsaved. */}
+          {/* The hand-off is offered only on the History tab with an empty ask:
+              the Preferences and Sites tabs mount forms whose typed text is
+              unsaved, and so is a typed ask. */}
           <ErrorNotice
             className="mt-1"
             message={
@@ -84,12 +109,12 @@ export default function PersonalShopperPage() {
                 ? t('personalShopperPage.start_conversation_failed', { code: createError })
                 : null
             }
-            askAgent={activeTab === 'history'}
+            askAgent={activeTab === 'history' && !ask.trim()}
           />
         </div>
-        <Btn onClick={startAdvisorSession} primary>
+        <Btn onClick={() => void startAdvisorSession()} aria-disabled={preparing} aria-busy={preparing} primary>
           <MessageCirclePlus size={14} />
-          {t('personalShopperPage.start_advisor_conversation')}
+          {preparing ? t('personalShopperPage.preparing') : t('personalShopperPage.start_advisor_conversation')}
         </Btn>
       </div>
 

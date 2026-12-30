@@ -195,15 +195,15 @@ export function PreferencesTab() {
       ) : null}
 
       {/* Stated at the point of interaction, not only on the App Store card:
-          the advisor cannot read this store, so a preference typed here does
-          not reach it until the user says it in the conversation. Given the
-          same weight as the form above it -- as a muted footnote it read as
-          fine print next to an affordance that looks fully functional. */}
+          the advisor has no tool that reads this store, so a preference
+          reaches it only through the message "Start conversation" stages,
+          which the person sees before sending. Given the same weight as the
+          form above it -- as a muted footnote it read as fine print. */}
       <p
         role="note"
         className="text-sm px-3 py-2 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text)] leading-relaxed"
       >
-        {t('preferencesTab.the_advisor_cannot_read_this_list_paste_what_ma')}
+        {t('preferencesTab.shared_when_you_start_note')}
       </p>
 
       {preferences.length === 0 && (
