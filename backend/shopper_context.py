@@ -14,7 +14,8 @@ the same place. A cut never splits an astral character (an emoji), and a lone
 surrogate becomes U+FFFD, as the page's ``cut`` and ``wellFormed`` do.
 
 One rule is stricter here: a product ``url`` must be a plain ``http(s)://host...``
-link with no space, control character or backslash. The browser's URL parser also
+link with no space, control character or backslash, and a host of letters,
+digits, dots and hyphens only (no IPv6 literal, no non-ASCII name). The browser's URL parser also
 accepts and repairs those; the backend refuses them. An accepted link is
 normalised the way the browser normalises the plain ones (scheme and host in
 lower case, ``/`` for an empty path, no default port); an empty ``?`` or ``#``
@@ -45,6 +46,10 @@ _FOOTER_RESERVE = 2 + 60 + 1 + len(END_MARKER)
 
 # JavaScript's ``\s``, so squeezing and trimming match the page's.
 _WS = "\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
+#: The same characters spelled out, for ``str.strip``.
+_WS_CHARS = "\t\n\v\f\r \u00a0\u1680" + "".join(map(chr, range(0x2000, 0x200B))) + (
+    "\u2028\u2029\u202f\u205f\u3000\ufeff"
+)
 _WS_RUN = re.compile(f"[{_WS}]+")
 _CONTROL = re.compile("[\u0000-\u001f\u007f\u2028\u2029]+")
 _MARKERS = re.compile(
@@ -70,9 +75,6 @@ def _u16_cut(text: str, units: int) -> str:
     return "".join(out)
 
 
-_EDGES = re.compile(f"^[{_WS}]+|[{_WS}]+$")
-
-
 _LONE_SURROGATE = re.compile("[\ud800-\udfff]")
 
 
@@ -85,8 +87,12 @@ def well_formed(text: str) -> str:
 
 
 def _trim(text: str) -> str:
-    """JavaScript's ``.trim()``."""
-    return _EDGES.sub("", text)
+    """JavaScript's ``.trim()``.
+
+    ``str.strip``, not a ``[...]+$`` pattern: that one backtracks over every run of
+    spaces inside the text, seconds on a 50,000-character paste.
+    """
+    return text.strip(_WS_CHARS)
 
 
 def _is_str(value: Any) -> bool:
@@ -127,6 +133,17 @@ def _is_number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
+def _finite(value: Any) -> bool:
+    """``Number.isFinite`` for a JSON number: a whole number past a float's range is
+    ``Infinity`` in JavaScript, where ``math.isfinite`` raises ``OverflowError``."""
+    if not _is_number(value):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except OverflowError:
+        return False
+
+
 def _preference_line(pref: dict[str, Any]) -> str:
     raw_tags = pref.get("tags")
     tags = [clean(tag, 40) for tag in (raw_tags if isinstance(raw_tags, list) else [])]
@@ -146,7 +163,7 @@ def _history_line(row: dict[str, Any]) -> str:
         verdict = feedback.get(raw_name) if _is_str(raw_name) else None
         verdict = verdict if verdict in ("liked", "purchased", "skipped") else ""
         price = product.get("price")
-        price_text = _js_number(price) if _is_number(price) and math.isfinite(price) else ""
+        price_text = _js_number(price) if _finite(price) else ""
         detail = ", ".join(part for part in (price_text, verdict) if part)
         parts.append(f"{name} ({detail})" if detail else name)
     head = " ".join(
@@ -250,6 +267,9 @@ MAX_BLOCKS = 5
 
 _BLOCK = re.compile(r"```personal-shopper[ \t]*\r?\n(.*?)```", re.DOTALL)
 _URL_BAD = re.compile(r"[\u0000-\u0020\u007f\\]")
+#: A host the page and the backend both read the same way. An IPv6 literal, a
+#: non-ASCII name and any other character are refused rather than rewritten.
+_HOST = re.compile(r"[a-z0-9.-]+")
 
 
 def _safe_url(value: Any) -> str | None | bool:
@@ -268,6 +288,8 @@ def _safe_url(value: Any) -> str | None | bool:
         return None
     scheme = parts.scheme.lower()
     if scheme not in ("http", "https") or not parts.hostname or "@" in parts.netloc:
+        return None
+    if not _HOST.fullmatch(parts.hostname):
         return None
     if not text.lower().startswith(f"{scheme}://"):
         return None
@@ -317,7 +339,7 @@ def _parse_body(body: str) -> dict[str, Any]:
             product["url"] = url
         price = item.get("price")
         if price is not None:
-            if not _is_number(price) or not math.isfinite(price) or price < 0 or price > MAX_PRICE:
+            if not _finite(price) or price < 0 or price > MAX_PRICE:
                 return {"ok": False, "error": "invalid_product"}
             product["price"] = price
         products.append(product)

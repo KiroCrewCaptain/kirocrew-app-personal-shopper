@@ -1,8 +1,8 @@
 /**
  * The page's two text rules still give what `tests/fixtures/shopper-parity.json`
- * records. The backend's Python copy (`backend/shopper_context.py`, used by Quick
- * ask) is checked against the same file by `tests/test_shopper_context.py`, so an
- * edit to one copy alone fails one of the two.
+ * records. The backend's Python copy (`backend/shopper_context.py`) is checked
+ * against the same file by `tests/test_shopper_context.py`, so an edit to one
+ * copy alone fails one of the two.
  */
 import { describe, expect, it } from 'vitest'
 import cases from '../../tests/fixtures/shopper-parity.json'

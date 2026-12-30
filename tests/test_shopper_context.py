@@ -8,6 +8,7 @@ in one copy only fails here or there.
 from __future__ import annotations
 
 import json
+import time
 import unittest
 from pathlib import Path
 
@@ -61,6 +62,23 @@ class TestLoneSurrogates(unittest.TestCase):
         )
 
 
+class TestReviewCases(unittest.TestCase):
+    """Cases from the review of #9 at 5d3aa6b."""
+
+    def test_a_309_digit_price_is_no_price_in_a_history_line(self) -> None:
+        row = {"problem": "p", "products": [{"name": "n", "price": 10**309}]}
+        got = format_advisor_message("", [], 0, False, [], [row])
+        self.assertIn("- p -> n\n", got)
+
+    def test_a_long_space_run_is_trimmed_at_once(self) -> None:
+        start = time.perf_counter()
+        self.assertEqual(
+            parse_pick_blocks("{" + " " * 49_990 + "x"), {"ok": False, "error": "no_block"}
+        )
+        # The backtracking pattern this replaced took seconds here.
+        self.assertLess(time.perf_counter() - start, 0.5)
+
+
 class TestTheStricterLink(unittest.TestCase):
     """Links the browser repairs are refused here; none is ever widened."""
 
@@ -73,6 +91,9 @@ class TestTheStricterLink(unittest.TestCase):
             "ftp://e.com/",
             "https://",
             "https://e.com:99999/",
+            "https://[::1]:8443/x",
+            "https://a|b.com/",
+            "https://bücher.example/",
         ):
             with self.subTest(url=url):
                 self.assertIsNone(_safe_url(url))
