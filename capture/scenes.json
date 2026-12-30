@@ -7,7 +7,7 @@
   "init_storage": {
     "mc-nav": "0"
   },
-  "ready": "text=Your life-problem advisor",
+  "ready": "text=What are you shopping for?",
   "setup": [
     {
       "name": "turn the app on",
@@ -288,8 +288,8 @@
         "light",
         "dark"
       ],
-      "ready_after": "text=Running shoes: US 9.5, wide toe box",
-      "alt": "The Personal Shopper page in Kiro Crew: a Start advisor conversation button above the Preferences tab, which lists saved sizes, budgets, home constraints and gift ideas in named groups"
+      "ready_after": "text=My knees ache after weekend 10K runs",
+      "alt": "The Personal Shopper page in Kiro Crew: a What are you shopping for? box with an Ask button beside a How it works card, and below it the Saved picks tab with product cards that show the price, an Open on the store link, Watch price, and Liked, Bought or Skipped"
     },
     {
       "name": "use-case-preferences",
@@ -297,8 +297,13 @@
       "themes": [
         "light"
       ],
-      "ready_after": "text=Running shoes: US 9.5, wide toe box",
       "steps": [
+        {
+          "click": "role=radio[name='About me']"
+        },
+        {
+          "wait_for": "text=Running shoes: US 9.5, wide toe box"
+        },
         {
           "fill": "input[placeholder^='Add a preference']",
           "value": "Wool makes me itch: cotton or synthetic knits only"
@@ -313,7 +318,7 @@
           "wait_hidden": "role=option[name='Sizes & fit']"
         }
       ],
-      "alt": "Adding a preference: Wool makes me itch, cotton or synthetic knits only is typed in the Add a preference box, Sizes & fit is chosen as its group, and the Add button is next to it"
+      "alt": "Adding a preference on the About me tab: Wool makes me itch, cotton or synthetic knits only is typed in the Add a preference box, Sizes & fit is chosen as its group, and the Add button is next to it; the saved stores are listed beside it"
     },
     {
       "name": "sites",
@@ -323,11 +328,11 @@
       ],
       "steps": [
         {
-          "click": "role=radio[name='Sites']"
+          "click": "role=radio[name='About me']"
         }
       ],
       "ready_after": "text=Trailhead Outfitters",
-      "alt": "The Sites tab: three saved stores (Trailhead Outfitters, Maple & Pine Home, Northwind Books) under a note that the advisor cannot read this list, with How research works and Privacy notes"
+      "alt": "The About me tab: saved preferences in named groups under What you like, and three saved stores (Trailhead Outfitters, Maple & Pine Home, Northwind Books) under Your stores, with How research works and Privacy notes"
     },
     {
       "name": "history",
@@ -335,13 +340,9 @@
       "themes": [
         "light"
       ],
-      "steps": [
-        {
-          "click": "role=radio[name='History']"
-        }
-      ],
+      "steps": [],
       "ready_after": "text=My knees ache after weekend 10K runs",
-      "alt": "Example data on the History tab: three past advice sessions with the problem, the advice, recommended products with prices, and Liked, Purchased or Skipped marks; the living-room echo session says advice alone was the solution"
+      "alt": "Example data on the Saved picks tab: three past asks with the advice and each recommended product as a card with its price, an Open on the store link and Liked, Bought or Skipped marks; the living-room echo ask says advice alone was the solution"
     },
     {
       "name": "library",
@@ -368,7 +369,7 @@
       ],
       "steps": [
         {
-          "click": "text=Start advisor conversation"
+          "click": "role=button[name='Ask']"
         },
         {
           "wait_for": "textarea[aria-label='Message input']"
@@ -411,7 +412,7 @@
       ],
       "steps": [
         {
-          "click": "text=Start advisor conversation"
+          "click": "role=button[name='Ask']"
         },
         {
           "wait_for": "textarea[aria-label='Message input']"
@@ -458,9 +459,12 @@
     "name": "walkthrough",
     "theme": "light",
     "path": "/personal-shopper",
-    "ready_after": "text=Running shoes: US 9.5, wide toe box",
-    "alt": "A walkthrough of Personal Shopper: adding a preference and filing it under Sizes & fit, viewing the saved stores on the Sites tab, then an advisor chat about a birthday gift in which the advisor says it could not look at Northwind Books because its search was blocked, lists kinds of gift with rough prices, and after the follow-up suggests a star wheel, a sketchbook and drawing books and names its top pick",
+    "ready_after": "text=What are you shopping for?",
+    "alt": "A walkthrough of Personal Shopper: adding a preference and filing it under Sizes & fit, with the saved stores beside it on the About me tab, then an advisor chat about a birthday gift in which the advisor says it could not look at Northwind Books because its search was blocked, lists kinds of gift with rough prices, and after the follow-up suggests a star wheel, a sketchbook and drawing books and names its top pick",
     "steps": [
+      {
+        "click": "role=radio[name='About me']"
+      },
       {
         "wait_for": "text=Running shoes: US 9.5, wide toe box"
       },
@@ -503,9 +507,6 @@
         "over": "#main-content"
       },
       {
-        "click": "role=radio[name='Sites']"
-      },
-      {
         "wait_for": "text=Trailhead Outfitters"
       },
       {
@@ -515,7 +516,7 @@
         "caption": ""
       },
       {
-        "click": "text=Start advisor conversation"
+        "click": "role=button[name='Ask']"
       },
       {
         "wait_for": "text=Set up a daily reminder",

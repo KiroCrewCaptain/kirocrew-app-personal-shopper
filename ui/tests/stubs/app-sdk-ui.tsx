@@ -10,8 +10,9 @@ import type { SelectProps } from '@kirocrew/app-sdk/ui'
 export const Btn = forwardRef<
   HTMLButtonElement,
   ButtonHTMLAttributes<HTMLButtonElement> & { danger?: boolean; primary?: boolean }
->(function Btn({ danger: _danger, primary: _primary, ...rest }, ref) {
-  return <button ref={ref} {...rest} />
+>(function Btn({ danger: _danger, primary, ...rest }, ref) {
+  // `data-primary` marks the host's filled style, so a test can tell which button is the main one.
+  return <button ref={ref} {...(primary ? { 'data-primary': '' } : {})} {...rest} />
 })
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(

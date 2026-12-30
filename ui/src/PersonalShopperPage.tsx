@@ -1,32 +1,37 @@
 /**
- * PersonalShopperPage — management panel for the Personal Shopper advisor.
+ * PersonalShopperPage — the Personal Shopper's one page.
  *
- * Three tabs: Preferences, History, Sites. Chat lives in the main chat
- * surface — the "Start conversation" button opens a new session pinned to
- * the personal-shopper-advisor agent through the host's chat launcher, with
- * the person's ask and a bounded copy of their saved data staged in the
- * composer (`advisorContext.ts`). The advisor has no tool that reaches this
- * app's API, so this staged message is how it learns what is saved; the
- * person sees it and sends it themselves.
+ * Top: the conversation spot, with one question ("What are you shopping
+ * for?") and one button. Beside it, a short "how it works" card. Below, two
+ * tabs: Saved picks (History, as product cards) and About me (preferences and
+ * stores in one place).
+ *
+ * The button opens a new chat pinned to the personal-shopper-advisor agent
+ * through the host's chat launcher, with the person's ask and a bounded copy of
+ * their saved data staged in the composer (`advisorContext.ts`). The advisor
+ * has no tool that reaches this app's API, so this staged message is how it
+ * learns what is saved; the person sees it and sends it themselves.
+ *
+ * The conversation spot is where the on-page chat goes in a later step: that
+ * step replaces this card's input with the chat embed's own composer, so the
+ * page keeps exactly one text box for asking.
  */
 
 import { useState, useCallback } from 'react'
-import { MessageCirclePlus, ShoppingBag } from 'lucide-react'
+import { Bookmark, MessageCircle, Search, ShieldCheck, UserRound } from 'lucide-react'
 import { useChatLauncher, useImeGuard } from '@kirocrew/app-sdk'
 import { Btn, ErrorNotice, Input, PageHeader, SegmentedControl } from '@kirocrew/app-sdk/ui'
 import { useShopApi } from './api'
 import { formatAdvisorMessage, loadAdvisorContext } from './advisorContext'
-import { PreferencesTab } from './PreferencesTab'
+import { AboutMe } from './AboutMe'
 import { HistoryTab } from './HistoryTab'
-import { SitesTab } from './SitesTab'
 import { t } from './i18n'
 
-type Tab = 'preferences' | 'history' | 'sites'
+type Tab = 'picks' | 'about'
 
 const SEGMENTS: { key: Tab; labelKey: string }[] = [
-  { key: 'preferences', labelKey: 'personalShopperPage.tab_preferences' },
-  { key: 'history', labelKey: 'personalShopperPage.tab_history' },
-  { key: 'sites', labelKey: 'personalShopperPage.tab_sites' },
+  { key: 'picks', labelKey: 'personalShopperPage.tab_saved_picks' },
+  { key: 'about', labelKey: 'personalShopperPage.tab_about_me' },
 ]
 
 export const ADVISOR_AGENT = 'personal-shopper-advisor'
@@ -47,7 +52,7 @@ export const ADVISOR_LAUNCH = {
 } as const
 
 export default function PersonalShopperPage() {
-  const [activeTab, setActiveTab] = useState<Tab>('preferences')
+  const [activeTab, setActiveTab] = useState<Tab>('picks')
   const [createError, setCreateError] = useState<string | null>(null)
   const [ask, setAsk] = useState('')
   const [preparing, setPreparing] = useState(false)
@@ -76,61 +81,109 @@ export default function PersonalShopperPage() {
   }, [ask, openChat, preparing, shopApi])
 
   return (
-    <div className="flex flex-col h-full">
-      <PageHeader
-        title={t('personalShopperPage.personal_shopper')}
-        subtitle={t('personalShopperPage.your_life_problem_advisor_solves_first_shops_sec')}
-      />
-
-      {/* Hero CTA — prominent start-conversation area */}
-      <div className="mx-4 mb-4 p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center gap-4">
-        <div className="w-10 h-10 rounded-lg bg-[var(--accent-subtle)] flex items-center justify-center flex-shrink-0">
-          <ShoppingBag size={20} className="text-[var(--accent)]" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <Input
-            value={ask}
-            onChange={(e) => setAsk(e.target.value)}
-            {...ime.bindEnter({ onEnter: () => void startAdvisorSession() })}
-            maxLength={500}
-            placeholder={t('personalShopperPage.say_something_like_help_me_find_running_shoes_or')}
-            aria-label={t('personalShopperPage.ask_label')}
-          />
-          <p className="text-xs text-[var(--muted)] mt-1">
-            {t('personalShopperPage.start_with_saved_notes')}
-          </p>
-          {/* The hand-off is offered only on the History tab with an empty ask:
-              the Preferences and Sites tabs mount forms whose typed text is
-              unsaved, and so is a typed ask. */}
-          <ErrorNotice
-            className="mt-1"
-            message={
-              createError
-                ? t('personalShopperPage.start_conversation_failed', { code: createError })
-                : null
-            }
-            askAgent={activeTab === 'history' && !ask.trim()}
-          />
-        </div>
-        <Btn onClick={() => void startAdvisorSession()} aria-disabled={preparing} aria-busy={preparing} primary>
-          <MessageCirclePlus size={14} />
-          {preparing ? t('personalShopperPage.preparing') : t('personalShopperPage.start_advisor_conversation')}
-        </Btn>
-      </div>
-
-      <div className="px-4 pb-2">
-        <SegmentedControl
-          value={activeTab}
-          onChange={(v) => setActiveTab(v as Tab)}
-          segments={SEGMENTS.map((s) => ({ key: s.key, label: t(s.labelKey) }))}
+    <div className="h-full overflow-y-auto">
+      <div className="max-w-5xl mx-auto pb-8">
+        {/* PageHeader carries its own gutter; the content below uses the same one. */}
+        <PageHeader
+          title={t('personalShopperPage.personal_shopper')}
+          subtitle={t('personalShopperPage.subtitle')}
         />
-      </div>
 
-      <div className="flex-1 overflow-y-auto px-4 pb-4">
-        {activeTab === 'preferences' && <PreferencesTab />}
-        {activeTab === 'history' && <HistoryTab />}
-        {activeTab === 'sites' && <SitesTab />}
+        <div className="px-4 md:px-6 space-y-6">
+          <div className="flex flex-col gap-4 lg:flex-row">
+            {/* The conversation spot. The on-page chat replaces this card's
+                input with its own composer; nothing else asks for text here. */}
+            <section
+              data-slot="conversation"
+              aria-labelledby="ps-ask-title"
+              className="flex-1 min-w-0 lg:self-start p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3"
+            >
+              <h2 id="ps-ask-title" className="text-base font-semibold text-[var(--text)]">
+                {t('personalShopperPage.ask_title')}
+              </h2>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Input
+                  value={ask}
+                  onChange={(e) => setAsk(e.target.value)}
+                  {...ime.bindEnter({ onEnter: () => void startAdvisorSession() })}
+                  maxLength={500}
+                  placeholder={t('personalShopperPage.ask_placeholder')}
+                  aria-label={t('personalShopperPage.ask_label')}
+                  className="w-full flex-1"
+                />
+                <Btn
+                  onClick={() => void startAdvisorSession()}
+                  aria-disabled={preparing}
+                  aria-busy={preparing}
+                  primary
+                  className="justify-center"
+                >
+                  <MessageCircle size={14} />
+                  {preparing ? t('personalShopperPage.preparing') : t('personalShopperPage.ask_button')}
+                </Btn>
+              </div>
+              <p className="text-xs text-[var(--muted)]">{t('personalShopperPage.ask_note')}</p>
+              {/* The hand-off is offered only on Saved picks with an empty ask:
+                  About me mounts forms whose typed text is unsaved, and so is a
+                  typed ask. */}
+              <ErrorNotice
+                message={
+                  createError
+                    ? t('personalShopperPage.start_conversation_failed', { code: createError })
+                    : null
+                }
+                askAgent={activeTab === 'picks' && !ask.trim()}
+              />
+            </section>
+
+            <HowItWorks />
+          </div>
+
+          <div className="space-y-4">
+            <SegmentedControl
+              value={activeTab}
+              onChange={(v) => setActiveTab(v as Tab)}
+              segments={SEGMENTS.map((s) => ({ key: s.key, label: t(s.labelKey) }))}
+            />
+            {activeTab === 'picks' && <HistoryTab />}
+            {activeTab === 'about' && <AboutMe />}
+          </div>
+        </div>
       </div>
     </div>
+  )
+}
+
+const STEPS = [
+  { icon: MessageCircle, key: 'personalShopperPage.how_step_ask' },
+  { icon: Search, key: 'personalShopperPage.how_step_look' },
+  { icon: Bookmark, key: 'personalShopperPage.how_step_keep' },
+  { icon: UserRound, key: 'personalShopperPage.how_step_buy' },
+]
+
+function HowItWorks() {
+  return (
+    <aside
+      aria-labelledby="ps-how-title"
+      className="lg:w-[340px] flex-shrink-0 lg:self-start flex flex-col gap-3 p-5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]"
+    >
+      {/* On a narrow screen only the "never buys" line shows, so the saved
+          picks stay near the top; the steps show beside the ask card. */}
+      <h2 id="ps-how-title" className="hidden lg:block text-sm font-semibold text-[var(--text)]">
+        {t('personalShopperPage.how_title')}
+      </h2>
+      <ol className="hidden lg:block space-y-2">
+        {STEPS.map(({ icon: Icon, key }) => (
+          <li key={key} className="flex items-start gap-2 text-sm text-[var(--text)]">
+            <Icon size={14} className="mt-0.5 flex-shrink-0 text-[var(--accent)]" />
+            <span>{t(key)}</span>
+          </li>
+        ))}
+      </ol>
+      <p className="flex items-start gap-2 text-xs text-[var(--muted)]">
+        <ShieldCheck size={14} className="flex-shrink-0 text-[var(--ok)]" />
+        {t('personalShopperPage.never_buys')}
+      </p>
+    </aside>
   )
 }

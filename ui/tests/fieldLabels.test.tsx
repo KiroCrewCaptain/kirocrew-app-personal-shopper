@@ -27,7 +27,7 @@ beforeEach(() => {
     if (path === '/preferences') return { preferences: [] }
     if (path === '/groups') return { groups: [] }
     if (path === '/sites') return { sites: [] }
-    return { sessions: [] }
+    return { sessions: [{ id: 'h', date: '2026-08-01', problem: 'p', advice: '', products: [], feedback: {}, created_at: '' }] }
   })
 })
 
@@ -46,9 +46,9 @@ describe('Personal Shopper field names', () => {
     expect(screen.getByRole('textbox', { name: 'Site URL' })).toBeInTheDocument()
   })
 
-  it('names the history search field', async () => {
+  it('names the saved-picks search field', async () => {
     renderWithProviders(<HistoryTab />)
-    expect(await screen.findByRole('textbox', { name: 'Search past sessions' })).toBeInTheDocument()
+    expect(await screen.findByRole('textbox', { name: 'Search saved picks' })).toBeInTheDocument()
   })
 
   it('takes the names from the catalog in another language', async () => {

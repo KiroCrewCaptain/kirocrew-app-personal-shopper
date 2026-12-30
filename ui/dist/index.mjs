@@ -1,11 +1,11 @@
 import * as sdk from "@kirocrew/app-sdk";
 import { activeLocale, useAppApi, useChatLauncher, useImeGuard, useLanguageGeneration } from "@kirocrew/app-sdk";
-import { useCallback, useMemo, useState } from "react";
-import { Clock, Folder, FolderPlus, Globe, Lightbulb, MessageCirclePlus, Pencil, Plus, Save, Search, ShoppingBag, ShoppingCart, SkipForward, Tag, ThumbsUp, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Bookmark, Check, CirclePlus, ClipboardPaste, Clock, ExternalLink, Eye, Folder, FolderPlus, Globe, Heart, Lightbulb, MessageCircle, Pencil, Plus, Search, ShieldCheck, ShoppingCart, SkipForward, Store, Tag, ThumbsUp, Trash2, UserRound, X } from "lucide-react";
 import * as ui from "@kirocrew/app-sdk/ui";
 import { Btn, EmptyState, ErrorNotice, Input, PageHeader, SegmentedControl } from "@kirocrew/app-sdk/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Fragment, jsx, jsxs } from "react/jsx-runtime";
+import { jsx, jsxs } from "react/jsx-runtime";
 // src/api.ts
 /**
 * Personal Shopper API client: the host's permission-scoped client
@@ -106,11 +106,11 @@ function formatAdvisorMessage(ask, ctx) {
 		});
 	}
 	if (ctx.sites.length) sections.push({
-		title: "Stores I keep in my Sites list:",
+		title: "My stores:",
 		lines: ctx.sites.slice(0, 15).map((s) => `- ${clean(s.name, 80)}: ${clean(s.url, 200)}`)
 	});
 	if (ctx.history.length) sections.push({
-		title: "Recent picks from my History (with my feedback):",
+		title: "My recent saved picks (with my feedback):",
 		lines: ctx.history.slice(0, 5).map(historyLine)
 	});
 	if (!sections.length) return askText ? cut(wellFormed(askText), MAX_ASK) : null;
@@ -259,55 +259,58 @@ var CATALOGS = {
 			"description": "একজন ব্যক্তিগত পরামর্শদাতা, যে সত্যিকারের স্টোরের তথ্য খুঁজে দেখে এবং এমন সমস্যা সমাধানে সাহায্য করে যার শেষ কেনাকাটায় নাও হতে পারে। অ্যাপ থেকে আলাপ শুরু করলে এটি আপনার সংরক্ষিত পছন্দ, স্টোর আর সাম্প্রতিক সুপারিশ সঙ্গে আনে — পাঠানোর আগে আপনি দেখে নিতে পারেন। এটি কখনও কিছু কেনে না — কেনেন আপনি।",
 			"display_name": "Personal Shopper",
 			"use_case_1": "সিদ্ধান্ত, cart, account ও checkout নিজের নিয়ন্ত্রণে রেখে নাম দেওয়া public store থেকে product খুঁজে দেখুন।",
-			"configuration_1": "কোনো স্টোরের লগইন তথ্য লাগে না। অ্যাপে পছন্দ আর সাইট সংরক্ষণ করুন; পরামর্শদাতার সাথে কথা বলুন দরকারিগুলো চ্যাট বার্তায় তুলে দেয়, আর পাঠানোর আগে আপনি সেগুলো বদলাতে পারেন।",
+			"configuration_1": "দোকানের লগইন তথ্য লাগে না। আমার সম্পর্কে-এ আপনার পছন্দ আর দোকান সংরক্ষণ করুন; জিজ্ঞেস করুন দরকারি অংশ চ্যাট বার্তায় দেয়, আর পাঠানোর আগে আপনি বদলাতে পারেন।",
 			"highlight_1": "কিছু সুপারিশ করার আগে সমস্যাটি বোঝে — কখনও উত্তরটা কেনা নয়",
 			"highlight_2": "অ্যাপ থেকে আলাপ শুরু করলে আপনার প্রশ্নের সবচেয়ে কাছের পছন্দ, আপনার স্টোর আর সাম্প্রতিক সুপারিশ সঙ্গে আসে — পাঠানোর আগে দেখতে পান",
 			"highlight_3": "আপনি যে স্টোরগুলোর নাম বলেন কেবল সেগুলোই দেখে, আর জানিয়ে দেয় যে দাম সর্বজনীন পেজ থেকে, আপনার অ্যাকাউন্ট থেকে নয়",
 			"highlight_4": "কার্ট বা চেকআউট পর্যন্ত পৌঁছানোর কোনো উপায়ই এর নেই",
-			"highlight_5": "পছন্দ ট্যাবে সংরক্ষণ করা পছন্দগুলো দলে সাজিয়ে নিন",
+			"highlight_5": "আমার সম্পর্কে ট্যাবে সংরক্ষিত পছন্দগুলো দলে সাজান",
 			"page_label": "Personal Shopper"
 		},
 		historyTab: {
-			"liked": "পছন্দ",
 			"loading_history": "ইতিহাস লোড হচ্ছে…",
-			"no_history_yet": "এখনও কোনো ইতিহাস নেই",
+			"no_history_yet": "এখনো কোনো সংরক্ষিত পছন্দ নেই",
 			"no_products_recommended_advice_was_the_solution": "কোনো পণ্য সুপারিশ করা হয়নি — পরামর্শই ছিল সমাধান",
-			"no_sessions_matching": "“{{query}}” এর সাথে মেলে এমন কোনো সেশন নেই",
-			"purchased": "কেনা হয়েছে",
-			"search_past_sessions": "আগের সেশন খোঁজো…",
-			"search_label": "আগের সেশন অনুসন্ধান",
-			"skipped": "বাদ দেওয়া",
-			"your_past_advisor_conversations_and_recommendati": "তোমার আগের পরামর্শ-আলাপ আর সুপারিশ এখানে দেখা যাবে।",
-			"mark_liked": "পছন্দ হিসেবে চিহ্নিত করো",
-			"mark_purchased": "কেনা হিসেবে চিহ্নিত করো",
-			"mark_skipped": "বাদ দেওয়া হিসেবে চিহ্নিত করো",
-			"change_feedback": "মত বদলাও",
-			"save_picks_title": "চ্যাটের সুপারিশ সংরক্ষণ করুন",
-			"save_picks_help": "পরামর্শদাতার উত্তর, বা শুধু তার personal-shopper ব্লক (ব্লকের কপি বোতামও চলবে), কপি করে এখানে পেস্ট করুন, তারপর যাচাই বেছে নিন। প্রতিটি ব্লক এক লাইনে দেখায়; যেটি চান সেটি সংরক্ষণ করুন।",
+			"no_sessions_matching": "\"{{query}}\"-এর সাথে কিছু মেলেনি",
+			"search_past_sessions": "সংরক্ষিত পছন্দ খুঁজুন...",
+			"search_label": "সংরক্ষিত পছন্দ খুঁজুন",
+			"your_past_advisor_conversations_and_recommendati": "ওপরে জিজ্ঞেস করুন, তারপর যেগুলো ভালো লাগে সংরক্ষণ করুন। সেগুলো এখানে দেখাবে।",
+			"save_picks_title": "চ্যাট থেকে পছন্দ যোগ করুন",
+			"save_picks_help": "উপদেষ্টার উত্তর (বা শুধু তার personal-shopper ব্লক) কপি করুন, এখানে পেস্ট করুন আর যাচাই বেছে নিন। প্রতিটি পছন্দ শুরুতে রাখা থাকে; যেগুলো চান না সরিয়ে দিন, তারপর একসাথে সংরক্ষণ করুন।",
 			"save_picks_label": "পরামর্শদাতার উত্তর",
-			"save_picks_button": "ইতিহাসে সংরক্ষণ করুন",
-			"save_picks_saved": "ইতিহাসে সংরক্ষিত হয়েছে।",
+			"save_picks_saved": "সংরক্ষিত।",
 			"save_picks_failed": "সংরক্ষণ করা যায়নি ({{code}})।",
 			"pick_error_no_block": "কোনো personal-shopper ব্লক পাওয়া যায়নি। পরামর্শদাতাকে শেষে একটি দিতে বলুন।",
 			"pick_error_too_large": "লেখাটি সংরক্ষণের জন্য খুব বড়।",
 			"pick_error_invalid": "ব্লকটি পড়া যায়নি ({{code}})।",
 			"check_picks_button": "যাচাই",
-			"pick_preview": "“{{problem}}” — পণ্য: {{count}}",
 			"several_blocks_note": "এই লেখায় {{count}}টি ব্লক আছে। পরামর্শদাতা যে স্টোর পেজ পড়েছে তাতেও একটি থাকতে পারে, তাই শুধু পরামর্শদাতার নিজেরটি সংরক্ষণ করুন।",
-			"blocks_left_out": "আগের {{count}}টি ব্লক বাদ দেওয়া হয়েছে; শুধু শেষেরগুলো দেখানো হচ্ছে।"
+			"blocks_left_out": "আগের {{count}}টি ব্লক বাদ দেওয়া হয়েছে; শুধু শেষেরগুলো দেখানো হচ্ছে।",
+			"add_from_chat": "চ্যাট থেকে পছন্দ যোগ করুন",
+			"close_paste": "বন্ধ করুন",
+			"advice_only_block": "কোনো পণ্য নেই, শুধু পরামর্শ।",
+			"save_advice": "পরামর্শ সংরক্ষণ করুন",
+			"save_kept": "{{count}}টি পছন্দ সংরক্ষণ করুন",
+			"save_kept_one": "এই পছন্দটি সংরক্ষণ করুন"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
-			"say_something_like_help_me_find_running_shoes_or": "এমন কিছু বলো যেমন “দৌড়ানোর জুতো খুঁজতে সাহায্য করো” বা “আমার মেয়ের জন্মদিন আসছে”",
-			"start_with_saved_notes": "আপনার সংরক্ষিত পছন্দ, স্টোর আর সাম্প্রতিক সুপারিশ বার্তায় যায়। পাঠানোর আগে আপনি দেখতে পান।",
-			"start_advisor_conversation": "পরামর্শদাতার সাথে কথা বলুন",
 			"start_conversation_failed": "কথা বলা শুরু করা যায়নি ({{code}})",
-			"your_life_problem_advisor_solves_first_shops_sec": "রোজকার সমস্যার পরামর্শদাতা — আগে সমাধান, পরে কেনাকাটা",
-			"tab_preferences": "পছন্দ",
-			"tab_history": "ইতিহাস",
-			"tab_sites": "সাইট",
-			"ask_label": "আপনার কী বিষয়ে সাহায্য দরকার?",
-			"preparing": "প্রস্তুত হচ্ছে…"
+			"ask_label": "আপনি কী খুঁজছেন?",
+			"preparing": "প্রস্তুত হচ্ছে…",
+			"subtitle": "কী দরকার বলুন। এটি আপনার দোকানগুলো দেখে। সিদ্ধান্ত আর কেনা আপনার।",
+			"ask_title": "আপনি কী খুঁজছেন?",
+			"ask_placeholder": "$120-এর কমে বৃষ্টির বুট, ৯ বছরের মেয়ের জন্য উপহার…",
+			"ask_button": "জিজ্ঞেস করুন",
+			"ask_note": "আপনার সাইজ, দোকান আর সাম্প্রতিক পছন্দ যোগ করে চ্যাট খোলে। পাঠানোর আগে আপনি দেখে নেন।",
+			"tab_saved_picks": "সংরক্ষিত পছন্দ",
+			"tab_about_me": "আমার সম্পর্কে",
+			"how_title": "কীভাবে কাজ করে",
+			"how_step_ask": "নিজের ভাষায় বলুন কী দরকার।",
+			"how_step_look": "এটি আপনার ব্যবহৃত দোকানগুলো দেখে।",
+			"how_step_keep": "যেগুলো ভালো লাগে সংরক্ষণ করুন।",
+			"how_step_buy": "কেনাকাটা আপনি দোকানের নিজের সাইটে করেন।",
+			"never_buys": "এটি কখনো আপনার হয়ে কেনে না, সাইন ইন করে না বা টাকা দেয় না।"
 		},
 		preferencesTab: {
 			"add": "যোগ করো",
@@ -331,7 +334,7 @@ var CATALOGS = {
 			"edit_named_preference": "“{{text}}” পছন্দ সম্পাদনা করো",
 			"delete_named_preference": "“{{text}}” পছন্দ মুছে ফেলো",
 			"add_your_first_preference": "উপরে একটি যোগ করো।",
-			"shared_when_you_start_note": "পরামর্শদাতার সাথে কথা বলুন আপনার প্রশ্নের সবচেয়ে কাছের পছন্দগুলো চ্যাট বার্তায় তুলে দেয়। পাঠানোর আগে দেখে বা বদলে নিতে পারেন।"
+			"shared_when_you_start_note": "জিজ্ঞেস করুন আপনার প্রশ্নের সবচেয়ে কাছের পছন্দগুলো চ্যাট বার্তায় দেয়। পাঠানোর আগে আপনি দেখে বা বদলে নিতে পারেন।"
 		},
 		sitesTab: {
 			"add_shopping_site": "কেনাকাটার সাইট যোগ করো",
@@ -343,7 +346,7 @@ var CATALOGS = {
 			"no_sites_configured": "কোনো সাইট সেট করা নেই",
 			"privacy": "গোপনীয়তা",
 			"remove_site": "সাইট সরাও",
-			"shared_when_you_start_note": "পরামর্শদাতার সাথে কথা বলুন এই স্টোরগুলো চ্যাট বার্তায় লিখে দেয়। পরামর্শদাতা কেবল সেখানে লেখা বা চ্যাটে বলা স্টোরই দেখে।",
+			"shared_when_you_start_note": "জিজ্ঞেস করুন এই দোকানগুলো চ্যাট বার্তায় লেখে। উপদেষ্টা শুধু এখানে লেখা বা চ্যাটে বলা দোকানেই খোঁজে।",
 			"site_name_e_g_example_store": "সাইটের নাম (যেমন Example Store)",
 			"site_name_label": "সাইটের নাম",
 			"site_url_label": "সাইটের URL",
@@ -352,6 +355,25 @@ var CATALOGS = {
 			"url_e_g_store_example_com": "URL (যেমন store.example.com)",
 			"remove_named_site": "{{name}} সরাও",
 			"save_failed": "সংরক্ষণ করা যায়নি। ত্রুটি কোড: {{code}}"
+		},
+		productCard: {
+			"liked": "ভালো লেগেছে",
+			"bought": "কিনেছি",
+			"skipped": "বাদ দিয়েছি",
+			"watch": "দামে নজর রাখুন",
+			"watch_soon": "শিগগিরই আসছে",
+			"open_on": "{{host}}-এ খুলুন",
+			"how_did_it_go": "কেমন হলো?",
+			"keep": "রাখুন",
+			"kept": "রাখা হয়েছে",
+			"keep_named": "{{name}} রাখুন",
+			"watch_soon_short": "শিগগির"
+		},
+		aboutMe: {
+			"likes_title": "আপনার পছন্দ",
+			"likes_help": "সাইজ, বাজেট আর যা এড়াতে চান।",
+			"stores_title": "আপনার দোকান",
+			"stores_help": "যেখান থেকে কিনতে ভালোবাসেন।"
 		},
 		common: { "something_went_wrong": "কিছু ভুল হয়েছে" }
 	},
@@ -363,52 +385,55 @@ var CATALOGS = {
 			"highlight_2": "Ein Chat aus der App bringt die Vorlieben, die am besten zu Ihrer Frage passen, Ihre Shops und letzten Empfehlungen mit – Sie sehen sie vor dem Senden",
 			"highlight_3": "Recherchiert nur die Shops, die Sie nennen, und weist darauf hin, dass Preise von öffentlichen Seiten kommen und nicht aus Ihrem Konto",
 			"highlight_4": "Er kann Warenkorb und Kasse gar nicht erreichen",
-			"highlight_5": "Ordnen Sie Ihre gespeicherten Vorlieben im Tab Vorlieben in Gruppen",
+			"highlight_5": "Ordne deine gespeicherten Vorlieben auf dem Tab Über mich in Gruppen",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Recherchiere Produkte in benannten öffentlichen Shops und behalte Entscheidung, Warenkorb, Konto und Bezahlvorgang selbst unter Kontrolle.",
-			"configuration_1": "Keine Shop-Zugangsdaten nötig. Speichern Sie Vorlieben und Seiten in der App; „Beratungsgespräch starten“ übernimmt die passenden in die Chatnachricht, und Sie können sie vor dem Senden ändern."
+			"configuration_1": "Keine Shop-Zugangsdaten nötig. Speichere deine Vorlieben und Shops unter Über mich; Fragen kopiert die passenden in die Chatnachricht, und du kannst sie vor dem Senden ändern."
 		},
 		historyTab: {
-			"liked": "Gefällt mir",
 			"loading_history": "Verlauf wird geladen…",
-			"no_history_yet": "Noch kein Verlauf",
+			"no_history_yet": "Noch keine gespeicherten Tipps",
 			"no_products_recommended_advice_was_the_solution": "Keine Produkte empfohlen — der Rat war die Lösung",
-			"no_sessions_matching": "Keine Sitzungen für „{{query}}“",
-			"purchased": "Gekauft",
-			"search_past_sessions": "Frühere Sitzungen durchsuchen…",
-			"search_label": "Frühere Sitzungen durchsuchen",
-			"skipped": "Übersprungen",
-			"your_past_advisor_conversations_and_recommendati": "Deine früheren Berater-Gespräche und Empfehlungen erscheinen hier.",
-			"mark_liked": "Als „gefällt mir“ markieren",
-			"mark_purchased": "Als gekauft markieren",
-			"mark_skipped": "Als übersprungen markieren",
-			"change_feedback": "Bewertung ändern",
-			"save_picks_title": "Empfehlungen aus einem Chat speichern",
-			"save_picks_help": "Kopieren Sie die Antwort des Beraters oder nur den personal-shopper-Block (auch über die Kopieren-Schaltfläche des Blocks), fügen Sie sie hier ein und wählen Sie Prüfen. Jeder Block erscheint als eine Zeile; speichern Sie den gewünschten.",
+			"no_sessions_matching": "Nichts passt zu \"{{query}}\"",
+			"search_past_sessions": "Gespeicherte Tipps durchsuchen...",
+			"search_label": "Gespeicherte Tipps durchsuchen",
+			"your_past_advisor_conversations_and_recommendati": "Frag oben und speichere die Tipps, die dir gefallen. Sie erscheinen hier.",
+			"save_picks_title": "Tipps aus einem Chat hinzufügen",
+			"save_picks_help": "Kopiere die Antwort des Beraters (oder nur ihren personal-shopper-Block), füge sie hier ein und wähle Prüfen. Jeder Tipp ist zuerst behalten; nimm heraus, was du nicht willst, und speichere den Rest zusammen.",
 			"save_picks_label": "Antwort des Beraters",
-			"save_picks_button": "Im Verlauf speichern",
-			"save_picks_saved": "Im Verlauf gespeichert.",
+			"save_picks_saved": "Gespeichert.",
 			"save_picks_failed": "Speichern fehlgeschlagen ({{code}}).",
 			"pick_error_no_block": "Kein personal-shopper-Block gefunden. Bitten Sie den Berater, mit einem zu enden.",
 			"pick_error_too_large": "Der Text ist zu groß zum Speichern.",
 			"pick_error_invalid": "Der Block konnte nicht gelesen werden ({{code}}).",
 			"check_picks_button": "Prüfen",
-			"pick_preview": "„{{problem}}“ – Produkte: {{count}}",
 			"several_blocks_note": "Dieser Text enthält {{count}} Blöcke. Auch eine Shopseite, die der Berater gelesen hat, kann einen enthalten – speichern Sie nur den des Beraters.",
-			"blocks_left_out": "{{count}} frühere Blöcke wurden ausgelassen; nur die letzten werden gezeigt."
+			"blocks_left_out": "{{count}} frühere Blöcke wurden ausgelassen; nur die letzten werden gezeigt.",
+			"add_from_chat": "Tipps aus einem Chat hinzufügen",
+			"close_paste": "Schließen",
+			"advice_only_block": "Keine Produkte, nur ein Rat.",
+			"save_advice": "Rat speichern",
+			"save_kept": "{{count}} Tipps speichern",
+			"save_kept_one": "Diesen Tipp speichern"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
-			"say_something_like_help_me_find_running_shoes_or": "Sag etwas wie „hilf mir, Laufschuhe zu finden“ oder „meine Tochter hat bald Geburtstag“",
-			"start_with_saved_notes": "Ihre gespeicherten Vorlieben, Shops und letzten Empfehlungen kommen in die Nachricht. Sie sehen sie vor dem Senden.",
-			"start_advisor_conversation": "Beratungsgespräch starten",
 			"start_conversation_failed": "Gespräch konnte nicht gestartet werden ({{code}})",
-			"your_life_problem_advisor_solves_first_shops_sec": "Dein Berater für Alltagsprobleme — löst zuerst, kauft später",
-			"tab_preferences": "Vorlieben",
-			"tab_history": "Verlauf",
-			"tab_sites": "Seiten",
-			"ask_label": "Wobei brauchen Sie Hilfe?",
-			"preparing": "Wird vorbereitet…"
+			"ask_label": "Was suchst du?",
+			"preparing": "Wird vorbereitet…",
+			"subtitle": "Sag, was du brauchst. Es schaut in deinen Shops. Du entscheidest und kaufst.",
+			"ask_title": "Was suchst du?",
+			"ask_placeholder": "Gummistiefel unter 120 $, ein Geschenk für eine Neunjährige…",
+			"ask_button": "Fragen",
+			"ask_note": "Öffnet einen Chat mit deinen Größen, Shops und letzten Tipps. Du prüfst sie vor dem Senden.",
+			"tab_saved_picks": "Gespeicherte Tipps",
+			"tab_about_me": "Über mich",
+			"how_title": "So geht's",
+			"how_step_ask": "Sag in deinen Worten, was du brauchst.",
+			"how_step_look": "Es schaut in den Shops, die du nutzt.",
+			"how_step_keep": "Speichere die Tipps, die dir gefallen.",
+			"how_step_buy": "Du kaufst auf der Seite des Shops selbst.",
+			"never_buys": "Es kauft nie, meldet sich nie an und zahlt nie für dich."
 		},
 		preferencesTab: {
 			"add": "Hinzufügen",
@@ -432,7 +457,7 @@ var CATALOGS = {
 			"edit_named_preference": "Vorliebe „{{text}}“ bearbeiten",
 			"delete_named_preference": "Vorliebe „{{text}}“ löschen",
 			"add_your_first_preference": "Füge oben eine hinzu.",
-			"shared_when_you_start_note": "„Beratungsgespräch starten“ übernimmt die Vorlieben, die am besten zu Ihrer Frage passen, in die Chatnachricht. Sie können sie vor dem Senden prüfen oder ändern."
+			"shared_when_you_start_note": "Fragen kopiert die Vorlieben, die am besten zu deiner Frage passen, in die Chatnachricht. Du kannst sie vor dem Senden prüfen oder ändern."
 		},
 		sitesTab: {
 			"add_shopping_site": "Shopping-Seite hinzufügen",
@@ -444,7 +469,7 @@ var CATALOGS = {
 			"no_sites_configured": "Keine Seiten eingerichtet",
 			"privacy": "Datenschutz",
 			"remove_site": "Seite entfernen",
-			"shared_when_you_start_note": "„Beratungsgespräch starten“ listet diese Shops in der Chatnachricht auf. Der Berater recherchiert nur Shops, die dort stehen oder die Sie im Chat nennen.",
+			"shared_when_you_start_note": "Fragen listet diese Shops in der Chatnachricht auf. Der Berater recherchiert nur in Shops, die dort stehen oder im Chat genannt werden.",
 			"site_name_e_g_example_store": "Seitenname (z. B. Example Store)",
 			"site_name_label": "Name der Website",
 			"site_url_label": "URL der Website",
@@ -453,6 +478,25 @@ var CATALOGS = {
 			"url_e_g_store_example_com": "URL (z. B. store.example.com)",
 			"remove_named_site": "{{name}} entfernen",
 			"save_failed": "Speichern fehlgeschlagen. Fehlercode: {{code}}"
+		},
+		productCard: {
+			"liked": "Gefällt mir",
+			"bought": "Gekauft",
+			"skipped": "Übersprungen",
+			"watch": "Preis beobachten",
+			"watch_soon": "Kommt bald",
+			"open_on": "Auf {{host}} öffnen",
+			"how_did_it_go": "Wie war es?",
+			"keep": "Behalten",
+			"kept": "Wird behalten",
+			"keep_named": "{{name}} behalten",
+			"watch_soon_short": "bald"
+		},
+		aboutMe: {
+			"likes_title": "Was du magst",
+			"likes_help": "Größen, Budget und was du meidest.",
+			"stores_title": "Deine Shops",
+			"stores_help": "Die Läden, in denen du gern kaufst."
 		},
 		common: { "something_went_wrong": "Etwas ist schiefgelaufen" }
 	},
@@ -464,52 +508,55 @@ var CATALOGS = {
 			"highlight_2": "Starting a chat from the app brings the preferences closest to your ask, your stores and recent picks — you see them before you send",
 			"highlight_3": "Researches only the stores you name, and flags that prices come from public pages, not your signed-in account",
 			"highlight_4": "It has no way to reach a cart or a checkout",
-			"highlight_5": "Organize your saved preferences into groups in the Preferences tab",
+			"highlight_5": "Organize your saved preferences into groups on the About me tab",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Research products from named public stores while keeping the decision, cart, account, and checkout under your control.",
-			"configuration_1": "No store credentials are needed. Save Preferences and Sites in the app; Start advisor conversation copies the relevant ones into the chat message, and you can edit them before you send."
+			"configuration_1": "No store credentials are needed. Save your preferences and stores on About me; Ask copies the relevant ones into the chat message, and you can edit them before you send."
 		},
 		historyTab: {
-			"liked": "Liked",
 			"loading_history": "Loading history...",
-			"no_history_yet": "No history yet",
+			"no_history_yet": "No saved picks yet",
 			"no_products_recommended_advice_was_the_solution": "No products recommended — advice was the solution",
-			"no_sessions_matching": "No sessions matching \"{{query}}\"",
-			"purchased": "Purchased",
-			"search_past_sessions": "Search past sessions...",
-			"search_label": "Search past sessions",
-			"skipped": "Skipped",
-			"your_past_advisor_conversations_and_recommendati": "Your past advisor conversations and recommendations will appear here.",
-			"mark_liked": "Mark as liked",
-			"mark_purchased": "Mark as purchased",
-			"mark_skipped": "Mark as skipped",
-			"change_feedback": "Change feedback",
-			"save_picks_title": "Save picks from a chat",
-			"save_picks_help": "Copy the advisor's reply, or just its personal-shopper block (the block's Copy button works too), paste it here and choose Check. Each block shows as one line; save the one you want.",
+			"no_sessions_matching": "Nothing matches \"{{query}}\"",
+			"search_past_sessions": "Search saved picks...",
+			"search_label": "Search saved picks",
+			"your_past_advisor_conversations_and_recommendati": "Ask above, then save the picks you like. They show up here.",
+			"save_picks_title": "Add picks from a chat",
+			"save_picks_help": "Copy the advisor's reply (or just its personal-shopper block), paste it here and choose Check. Every pick starts kept; drop any you do not want, then save them together.",
 			"save_picks_label": "Advisor reply",
-			"save_picks_button": "Save to History",
-			"save_picks_saved": "Saved to History.",
+			"save_picks_saved": "Saved.",
 			"save_picks_failed": "Could not save ({{code}}).",
 			"pick_error_no_block": "No personal-shopper block found. Ask the advisor to end with one.",
 			"pick_error_too_large": "That text is too large to save.",
 			"pick_error_invalid": "The block could not be read ({{code}}).",
 			"check_picks_button": "Check",
-			"pick_preview": "“{{problem}}” — products: {{count}}",
 			"several_blocks_note": "This text has {{count}} blocks. A store page the advisor read can carry one too, so save only the advisor's own.",
-			"blocks_left_out": "{{count}} earlier blocks were left out; only the last ones are shown."
+			"blocks_left_out": "{{count}} earlier blocks were left out; only the last ones are shown.",
+			"add_from_chat": "Add picks from a chat",
+			"close_paste": "Close",
+			"advice_only_block": "No products, just advice.",
+			"save_advice": "Save advice",
+			"save_kept": "Save {{count}} picks",
+			"save_kept_one": "Save this pick"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
-			"say_something_like_help_me_find_running_shoes_or": "Say something like \"help me find running shoes\" or \"my daughter's birthday is coming up\"",
-			"start_with_saved_notes": "Your saved preferences, stores and recent picks go into the message. You see them before you send.",
-			"start_advisor_conversation": "Start advisor conversation",
 			"start_conversation_failed": "Couldn't start the conversation ({{code}})",
-			"your_life_problem_advisor_solves_first_shops_sec": "Your life-problem advisor — solves first, shops second",
-			"tab_preferences": "Preferences",
-			"tab_history": "History",
-			"tab_sites": "Sites",
-			"ask_label": "What do you need help with?",
-			"preparing": "Preparing…"
+			"ask_label": "What are you shopping for?",
+			"preparing": "Preparing…",
+			"subtitle": "Tell it what you need. It looks at your stores. You decide and buy.",
+			"ask_title": "What are you shopping for?",
+			"ask_placeholder": "Rain boots under $120, a gift for a 9-year-old…",
+			"ask_button": "Ask",
+			"ask_note": "Opens a chat with your sizes, stores and recent picks added. You check them before you send.",
+			"tab_saved_picks": "Saved picks",
+			"tab_about_me": "About me",
+			"how_title": "How it works",
+			"how_step_ask": "Say what you need, in your own words.",
+			"how_step_look": "It looks at the stores you use.",
+			"how_step_keep": "Save the picks you like.",
+			"how_step_buy": "You buy on the store's own site.",
+			"never_buys": "It never buys, signs in or pays for you."
 		},
 		preferencesTab: {
 			"add": "Add",
@@ -533,7 +580,7 @@ var CATALOGS = {
 			"edit_named_preference": "Edit preference “{{text}}”",
 			"delete_named_preference": "Delete preference “{{text}}”",
 			"add_your_first_preference": "Add one above, or import them later.",
-			"shared_when_you_start_note": "Start advisor conversation copies the preferences closest to your ask into the chat message. You can check or edit them before you send."
+			"shared_when_you_start_note": "Ask copies the preferences closest to your ask into the chat message. You can check or edit them before you send."
 		},
 		sitesTab: {
 			"add_shopping_site": "Add shopping site",
@@ -545,7 +592,7 @@ var CATALOGS = {
 			"no_sites_configured": "No sites configured",
 			"privacy": "Privacy",
 			"remove_site": "Remove site",
-			"shared_when_you_start_note": "Start advisor conversation lists these stores in the chat message. The advisor researches only stores listed there or named in chat.",
+			"shared_when_you_start_note": "Ask lists these stores in the chat message. The advisor researches only stores listed there or named in chat.",
 			"site_name_e_g_example_store": "Site name (e.g. Example Store)",
 			"site_name_label": "Site name",
 			"site_url_label": "Site URL",
@@ -554,6 +601,25 @@ var CATALOGS = {
 			"url_e_g_store_example_com": "URL (e.g. store.example.com)",
 			"remove_named_site": "Remove {{name}}",
 			"save_failed": "Could not save. Error code: {{code}}"
+		},
+		productCard: {
+			"liked": "Liked",
+			"bought": "Bought",
+			"skipped": "Skipped",
+			"watch": "Watch price",
+			"watch_soon": "Coming soon",
+			"open_on": "Open on {{host}}",
+			"how_did_it_go": "How did it go?",
+			"keep": "Keep",
+			"kept": "Kept",
+			"keep_named": "Keep {{name}}",
+			"watch_soon_short": "soon"
+		},
+		aboutMe: {
+			"likes_title": "What you like",
+			"likes_help": "Sizes, budget, and things to avoid.",
+			"stores_title": "Your stores",
+			"stores_help": "The shops you like to buy from."
 		},
 		common: { "something_went_wrong": "Something went wrong" }
 	},
@@ -565,52 +631,55 @@ var CATALOGS = {
 			"highlight_2": "Al empezar un chat desde la app se incluyen las preferencias más cercanas a tu pregunta, tus tiendas y recomendaciones recientes; las ves antes de enviar",
 			"highlight_3": "Investiga solo las tiendas que le nombres, y avisa de que los precios vienen de páginas públicas, no de tu cuenta",
 			"highlight_4": "No tiene forma de llegar al carrito ni al pago",
-			"highlight_5": "Organiza tus preferencias guardadas en grupos en la pestaña Preferencias",
+			"highlight_5": "Organiza tus preferencias guardadas en grupos en la pestaña Sobre mí",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Investiga productos en las tiendas públicas indicadas mientras mantienes bajo tu control la decisión, el carrito, la cuenta y el pago.",
-			"configuration_1": "No se necesitan credenciales de tiendas. Guarda Preferencias y Sitios en la app; Hablar con el asesor copia los relevantes en el mensaje del chat y puedes editarlos antes de enviar."
+			"configuration_1": "No se necesitan credenciales de tiendas. Guarda tus preferencias y tiendas en Sobre mí; Preguntar copia las relevantes en el mensaje del chat y puedes editarlas antes de enviar."
 		},
 		historyTab: {
-			"liked": "Me gusta",
 			"loading_history": "Cargando el historial…",
-			"no_history_yet": "Aún no hay historial",
+			"no_history_yet": "Aún no hay selecciones guardadas",
 			"no_products_recommended_advice_was_the_solution": "Ningún producto recomendado — el consejo fue la solución",
-			"no_sessions_matching": "No hay sesiones que coincidan con «{{query}}»",
-			"purchased": "Comprado",
-			"search_past_sessions": "Buscar en sesiones anteriores…",
-			"search_label": "Buscar sesiones anteriores",
-			"skipped": "Omitido",
-			"your_past_advisor_conversations_and_recommendati": "Tus conversaciones y recomendaciones anteriores aparecerán aquí.",
-			"mark_liked": "Marcar como me gusta",
-			"mark_purchased": "Marcar como comprado",
-			"mark_skipped": "Marcar como omitido",
-			"change_feedback": "Cambiar la valoración",
-			"save_picks_title": "Guardar recomendaciones de un chat",
-			"save_picks_help": "Copia la respuesta del asesor, o solo su bloque personal-shopper (también sirve el botón Copiar del bloque), pégala aquí y elige Comprobar. Cada bloque aparece en una línea; guarda el que quieras.",
+			"no_sessions_matching": "Nada coincide con \"{{query}}\"",
+			"search_past_sessions": "Buscar en selecciones...",
+			"search_label": "Buscar en selecciones guardadas",
+			"your_past_advisor_conversations_and_recommendati": "Pregunta arriba y guarda las selecciones que te gusten. Aparecerán aquí.",
+			"save_picks_title": "Añadir selecciones de un chat",
+			"save_picks_help": "Copia la respuesta del asesor (o solo su bloque personal-shopper), pégala aquí y elige Comprobar. Cada selección empieza conservada; quita las que no quieras y guárdalas juntas.",
 			"save_picks_label": "Respuesta del asesor",
-			"save_picks_button": "Guardar en el historial",
-			"save_picks_saved": "Guardado en el historial.",
+			"save_picks_saved": "Guardado.",
 			"save_picks_failed": "No se pudo guardar ({{code}}).",
 			"pick_error_no_block": "No se encontró ningún bloque personal-shopper. Pide al asesor que termine con uno.",
 			"pick_error_too_large": "El texto es demasiado grande para guardarlo.",
 			"pick_error_invalid": "No se pudo leer el bloque ({{code}}).",
 			"check_picks_button": "Comprobar",
-			"pick_preview": "«{{problem}}» — productos: {{count}}",
 			"several_blocks_note": "Este texto tiene {{count}} bloques. Una página de tienda que leyó el asesor también puede traer uno, así que guarda solo el del asesor.",
-			"blocks_left_out": "Se omitieron {{count}} bloques anteriores; solo se muestran los últimos."
+			"blocks_left_out": "Se omitieron {{count}} bloques anteriores; solo se muestran los últimos.",
+			"add_from_chat": "Añadir selecciones de un chat",
+			"close_paste": "Cerrar",
+			"advice_only_block": "Sin productos, solo un consejo.",
+			"save_advice": "Guardar consejo",
+			"save_kept": "Guardar {{count}} selecciones",
+			"save_kept_one": "Guardar esta selección"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
-			"say_something_like_help_me_find_running_shoes_or": "Di algo como «ayúdame a encontrar zapatillas de running» o «pronto es el cumpleaños de mi hija»",
-			"start_with_saved_notes": "Tus preferencias, tiendas y recomendaciones recientes guardadas van en el mensaje. Las ves antes de enviar.",
-			"start_advisor_conversation": "Hablar con el asesor",
 			"start_conversation_failed": "No se pudo iniciar la conversación ({{code}})",
-			"your_life_problem_advisor_solves_first_shops_sec": "Tu asesor para los problemas del día a día — primero resuelve, después compra",
-			"tab_preferences": "Preferencias",
-			"tab_history": "Historial",
-			"tab_sites": "Sitios",
-			"ask_label": "¿Con qué necesitas ayuda?",
-			"preparing": "Preparando…"
+			"ask_label": "¿Qué estás buscando?",
+			"preparing": "Preparando…",
+			"subtitle": "Di lo que necesitas. Mira en tus tiendas. Tú decides y compras.",
+			"ask_title": "¿Qué estás buscando?",
+			"ask_placeholder": "Botas de lluvia por menos de 120 $, un regalo para una niña de 9 años…",
+			"ask_button": "Preguntar",
+			"ask_note": "Abre un chat con tus tallas, tiendas y selecciones recientes. Las revisas antes de enviar.",
+			"tab_saved_picks": "Selecciones guardadas",
+			"tab_about_me": "Sobre mí",
+			"how_title": "Cómo funciona",
+			"how_step_ask": "Di lo que necesitas, con tus palabras.",
+			"how_step_look": "Mira en las tiendas que usas.",
+			"how_step_keep": "Guarda las selecciones que te gusten.",
+			"how_step_buy": "Compras tú en la web de la tienda.",
+			"never_buys": "Nunca compra, inicia sesión ni paga por ti."
 		},
 		preferencesTab: {
 			"add": "Añadir",
@@ -634,7 +703,7 @@ var CATALOGS = {
 			"edit_named_preference": "Editar la preferencia «{{text}}»",
 			"delete_named_preference": "Eliminar la preferencia «{{text}}»",
 			"add_your_first_preference": "Añade una arriba.",
-			"shared_when_you_start_note": "Hablar con el asesor copia en el mensaje del chat las preferencias más cercanas a tu pregunta. Puedes revisarlas o editarlas antes de enviar."
+			"shared_when_you_start_note": "Preguntar copia en el mensaje las preferencias más cercanas a tu pregunta. Puedes revisarlas o editarlas antes de enviar."
 		},
 		sitesTab: {
 			"add_shopping_site": "Añadir tienda",
@@ -646,7 +715,7 @@ var CATALOGS = {
 			"no_sites_configured": "No hay sitios configurados",
 			"privacy": "Privacidad",
 			"remove_site": "Quitar sitio",
-			"shared_when_you_start_note": "Hablar con el asesor incluye estas tiendas en el mensaje del chat. El asesor solo investiga las tiendas de esa lista o las que nombres en el chat.",
+			"shared_when_you_start_note": "Preguntar enumera estas tiendas en el mensaje. El asesor solo investiga las tiendas listadas aquí o nombradas en el chat.",
 			"site_name_e_g_example_store": "Nombre del sitio (p. ej. Example Store)",
 			"site_name_label": "Nombre del sitio",
 			"site_url_label": "URL del sitio",
@@ -655,6 +724,25 @@ var CATALOGS = {
 			"url_e_g_store_example_com": "URL (p. ej. store.example.com)",
 			"remove_named_site": "Quitar {{name}}",
 			"save_failed": "No se pudo guardar. Código de error: {{code}}"
+		},
+		productCard: {
+			"liked": "Me gusta",
+			"bought": "Comprado",
+			"skipped": "Descartado",
+			"watch": "Vigilar precio",
+			"watch_soon": "Próximamente",
+			"open_on": "Abrir en {{host}}",
+			"how_did_it_go": "¿Qué tal fue?",
+			"keep": "Conservar",
+			"kept": "Conservado",
+			"keep_named": "Conservar {{name}}",
+			"watch_soon_short": "pronto"
+		},
+		aboutMe: {
+			"likes_title": "Lo que te gusta",
+			"likes_help": "Tallas, presupuesto y lo que evitas.",
+			"stores_title": "Tus tiendas",
+			"stores_help": "Las tiendas donde te gusta comprar."
 		},
 		common: { "something_went_wrong": "Algo ha ido mal" }
 	},
@@ -666,52 +754,55 @@ var CATALOGS = {
 			"highlight_2": "Un chat lancé depuis l'app apporte les préférences les plus proches de votre demande, vos boutiques et vos suggestions récentes – vous les voyez avant l'envoi",
 			"highlight_3": "Ne consulte que les boutiques que vous nommez, et signale que les prix viennent de pages publiques, pas de votre compte",
 			"highlight_4": "Il n'a aucun moyen d'atteindre un panier ou un paiement",
-			"highlight_5": "Organisez vos préférences enregistrées en groupes dans l'onglet Préférences",
+			"highlight_5": "Rangez vos préférences en groupes dans l'onglet À propos de moi",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Recherche des produits dans les boutiques publiques indiquées tout en gardant le contrôle de la décision, du panier, du compte et du paiement.",
-			"configuration_1": "Aucun identifiant de boutique n'est nécessaire. Enregistrez Préférences et Sites dans l'app ; Parler au conseiller copie ceux qui comptent dans le message du chat, modifiables avant l'envoi."
+			"configuration_1": "Aucun identifiant de boutique n'est nécessaire. Enregistrez vos préférences et vos boutiques dans À propos de moi ; Demander copie celles qui comptent dans le message, que vous pouvez modifier avant d'envoyer."
 		},
 		historyTab: {
-			"liked": "Aimé",
 			"loading_history": "Chargement de l'historique…",
-			"no_history_yet": "Pas encore d'historique",
+			"no_history_yet": "Aucun choix enregistré",
 			"no_products_recommended_advice_was_the_solution": "Aucun produit recommandé — le conseil était la solution",
-			"no_sessions_matching": "Aucune session pour « {{query}} »",
-			"purchased": "Acheté",
-			"search_past_sessions": "Rechercher dans les sessions passées…",
-			"search_label": "Rechercher dans les sessions passées",
-			"skipped": "Ignoré",
-			"your_past_advisor_conversations_and_recommendati": "Tes conversations et recommandations passées apparaîtront ici.",
-			"mark_liked": "Marquer comme aimé",
-			"mark_purchased": "Marquer comme acheté",
-			"mark_skipped": "Marquer comme ignoré",
-			"change_feedback": "Modifier l'avis",
-			"save_picks_title": "Enregistrer les suggestions d'un chat",
-			"save_picks_help": "Copiez la réponse du conseiller, ou seulement son bloc personal-shopper (le bouton Copier du bloc convient aussi), collez-la ici et choisissez Vérifier. Chaque bloc s'affiche sur une ligne ; enregistrez celui que vous voulez.",
+			"no_sessions_matching": "Rien ne correspond à « {{query}} »",
+			"search_past_sessions": "Rechercher dans les choix...",
+			"search_label": "Rechercher dans les choix enregistrés",
+			"your_past_advisor_conversations_and_recommendati": "Posez une question ci-dessus, puis enregistrez les choix qui vous plaisent. Ils s'affichent ici.",
+			"save_picks_title": "Ajouter des choix depuis une discussion",
+			"save_picks_help": "Copiez la réponse du conseiller (ou seulement son bloc personal-shopper), collez-la ici et choisissez Vérifier. Chaque choix est gardé au départ ; retirez ceux dont vous ne voulez pas, puis enregistrez-les ensemble.",
 			"save_picks_label": "Réponse du conseiller",
-			"save_picks_button": "Enregistrer dans l'historique",
-			"save_picks_saved": "Enregistré dans l'historique.",
+			"save_picks_saved": "Enregistré.",
 			"save_picks_failed": "Échec de l'enregistrement ({{code}}).",
 			"pick_error_no_block": "Aucun bloc personal-shopper trouvé. Demandez au conseiller d'en mettre un à la fin.",
 			"pick_error_too_large": "Ce texte est trop long pour être enregistré.",
 			"pick_error_invalid": "Impossible de lire le bloc ({{code}}).",
 			"check_picks_button": "Vérifier",
-			"pick_preview": "« {{problem}} » — produits : {{count}}",
 			"several_blocks_note": "Ce texte contient {{count}} blocs. Une page de boutique lue par le conseiller peut aussi en contenir un : n'enregistrez que celui du conseiller.",
-			"blocks_left_out": "{{count}} blocs précédents ont été omis ; seuls les derniers sont affichés."
+			"blocks_left_out": "{{count}} blocs précédents ont été omis ; seuls les derniers sont affichés.",
+			"add_from_chat": "Ajouter des choix depuis une discussion",
+			"close_paste": "Fermer",
+			"advice_only_block": "Pas de produit, juste un conseil.",
+			"save_advice": "Enregistrer le conseil",
+			"save_kept": "Enregistrer {{count}} choix",
+			"save_kept_one": "Enregistrer ce choix"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
-			"say_something_like_help_me_find_running_shoes_or": "Dis quelque chose comme « aide-moi à trouver des chaussures de course » ou « c'est bientôt l'anniversaire de ma fille »",
-			"start_with_saved_notes": "Vos préférences, boutiques et suggestions récentes enregistrées vont dans le message. Vous les voyez avant l'envoi.",
-			"start_advisor_conversation": "Parler au conseiller",
 			"start_conversation_failed": "Impossible de démarrer la conversation ({{code}})",
-			"your_life_problem_advisor_solves_first_shops_sec": "Ton conseiller pour les problèmes du quotidien — il résout d'abord, il achète ensuite",
-			"tab_preferences": "Préférences",
-			"tab_history": "Historique",
-			"tab_sites": "Sites",
-			"ask_label": "Pour quoi avez-vous besoin d'aide ?",
-			"preparing": "Préparation…"
+			"ask_label": "Que cherchez-vous ?",
+			"preparing": "Préparation…",
+			"subtitle": "Dites ce qu'il vous faut. Il regarde vos boutiques. Vous décidez et vous achetez.",
+			"ask_title": "Que cherchez-vous ?",
+			"ask_placeholder": "Des bottes de pluie à moins de 120 $, un cadeau pour une enfant de 9 ans…",
+			"ask_button": "Demander",
+			"ask_note": "Ouvre une discussion avec vos tailles, boutiques et choix récents. Vous les vérifiez avant d'envoyer.",
+			"tab_saved_picks": "Choix enregistrés",
+			"tab_about_me": "À propos de moi",
+			"how_title": "Comment ça marche",
+			"how_step_ask": "Dites ce qu'il vous faut, avec vos mots.",
+			"how_step_look": "Il regarde les boutiques que vous utilisez.",
+			"how_step_keep": "Enregistrez les choix qui vous plaisent.",
+			"how_step_buy": "Vous achetez sur le site de la boutique.",
+			"never_buys": "Il n'achète jamais, ne se connecte jamais et ne paie jamais à votre place."
 		},
 		preferencesTab: {
 			"add": "Ajouter",
@@ -735,7 +826,7 @@ var CATALOGS = {
 			"edit_named_preference": "Modifier la préférence « {{text}} »",
 			"delete_named_preference": "Supprimer la préférence « {{text}} »",
 			"add_your_first_preference": "Ajoute-en une ci-dessus.",
-			"shared_when_you_start_note": "Parler au conseiller copie dans le message du chat les préférences les plus proches de votre demande. Vous pouvez les vérifier ou les modifier avant l'envoi."
+			"shared_when_you_start_note": "Demander copie dans le message les préférences les plus proches de votre demande. Vous pouvez les vérifier ou les modifier avant d'envoyer."
 		},
 		sitesTab: {
 			"add_shopping_site": "Ajouter un site marchand",
@@ -747,7 +838,7 @@ var CATALOGS = {
 			"no_sites_configured": "Aucun site configuré",
 			"privacy": "Confidentialité",
 			"remove_site": "Retirer le site",
-			"shared_when_you_start_note": "Parler au conseiller liste ces boutiques dans le message du chat. Le conseiller ne consulte que les boutiques de cette liste ou celles nommées dans le chat.",
+			"shared_when_you_start_note": "Demander liste ces boutiques dans le message. Le conseiller ne cherche que dans les boutiques listées ici ou nommées dans la discussion.",
 			"site_name_e_g_example_store": "Nom du site (par ex. Example Store)",
 			"site_name_label": "Nom du site",
 			"site_url_label": "URL du site",
@@ -757,6 +848,25 @@ var CATALOGS = {
 			"remove_named_site": "Retirer {{name}}",
 			"save_failed": "Échec de l'enregistrement. Code d'erreur : {{code}}"
 		},
+		productCard: {
+			"liked": "Aimé",
+			"bought": "Acheté",
+			"skipped": "Ignoré",
+			"watch": "Suivre le prix",
+			"watch_soon": "Bientôt",
+			"open_on": "Ouvrir sur {{host}}",
+			"how_did_it_go": "Qu'en avez-vous pensé ?",
+			"keep": "Garder",
+			"kept": "Gardé",
+			"keep_named": "Garder {{name}}",
+			"watch_soon_short": "bientôt"
+		},
+		aboutMe: {
+			"likes_title": "Vos goûts",
+			"likes_help": "Tailles, budget et ce qu'il faut éviter.",
+			"stores_title": "Vos boutiques",
+			"stores_help": "Les magasins où vous aimez acheter."
+		},
 		common: { "something_went_wrong": "Une erreur s'est produite" }
 	},
 	hi: {
@@ -764,55 +874,58 @@ var CATALOGS = {
 			"description": "एक निजी सलाहकार जो असली स्टोर की जानकारी जुटाता है और उन समस्याओं को हल करने में मदद करता है जिनका अंत खरीद पर होना ज़रूरी नहीं। ऐप से चैट शुरू करो, तो यह तुम्हारी सहेजी पसंद, स्टोर और हाल की सिफ़ारिशें साथ लाता है — भेजने से पहले तुम देख सकते हो। यह कभी कुछ नहीं खरीदता — खरीदते तुम हो।",
 			"display_name": "Personal Shopper",
 			"use_case_1": "निर्णय, cart, account और checkout अपने नियंत्रण में रखते हुए नामित सार्वजनिक स्टोर से उत्पादों की जानकारी जुटाएँ।",
-			"configuration_1": "स्टोर की कोई साख नहीं चाहिए। ऐप में पसंद और साइटें सहेजो; सलाहकार से बात करें ज़रूरी चीज़ें चैट संदेश में डाल देता है, और भेजने से पहले तुम उन्हें बदल सकते हो।",
+			"configuration_1": "दुकान की लॉगिन जानकारी नहीं चाहिए। मेरे बारे में में अपनी पसंद और दुकानें सहेजें; पूछें काम की चीज़ें चैट संदेश में डालता है, और भेजने से पहले आप उन्हें बदल सकते हैं।",
 			"highlight_1": "कुछ सुझाने से पहले समस्या समझता है — कभी-कभी जवाब खरीदना नहीं होता",
 			"highlight_2": "ऐप से चैट शुरू करने पर तुम्हारे सवाल से सबसे मिलती पसंद, तुम्हारे स्टोर और हाल की सिफ़ारिशें साथ आती हैं — भेजने से पहले दिखती हैं",
 			"highlight_3": "सिर्फ़ उन्हीं स्टोर को देखता है जिनका नाम तुम लेते हो, और बताता है कि दाम सार्वजनिक पेज से हैं, तुम्हारे खाते से नहीं",
 			"highlight_4": "कार्ट या चेकआउट तक पहुँचने का इसके पास कोई रास्ता ही नहीं है",
-			"highlight_5": "पसंद टैब में अपनी सहेजी हुई पसंद को समूहों में बाँटो",
+			"highlight_5": "मेरे बारे में टैब में सहेजी पसंदों को समूहों में रखें",
 			"page_label": "Personal Shopper"
 		},
 		historyTab: {
-			"liked": "पसंद",
 			"loading_history": "इतिहास लोड हो रहा है…",
-			"no_history_yet": "अभी कोई इतिहास नहीं",
+			"no_history_yet": "अभी कोई सहेजी पसंद नहीं",
 			"no_products_recommended_advice_was_the_solution": "कोई उत्पाद नहीं सुझाया — सलाह ही समाधान थी",
-			"no_sessions_matching": "“{{query}}” से मेल खाता कोई सत्र नहीं",
-			"purchased": "खरीदा",
-			"search_past_sessions": "पिछले सत्र खोजो…",
-			"search_label": "पिछले सत्रों की खोज",
-			"skipped": "छोड़ा",
-			"your_past_advisor_conversations_and_recommendati": "तुम्हारी पिछली सलाहकार बातचीत और सुझाव यहाँ दिखेंगे।",
-			"mark_liked": "पसंद के तौर पर चिह्नित करो",
-			"mark_purchased": "खरीदा के तौर पर चिह्नित करो",
-			"mark_skipped": "छोड़ा के तौर पर चिह्नित करो",
-			"change_feedback": "राय बदलो",
-			"save_picks_title": "चैट की सिफ़ारिशें सहेजो",
-			"save_picks_help": "सलाहकार का जवाब, या सिर्फ़ उसका personal-shopper ब्लॉक (ब्लॉक का कॉपी बटन भी चलेगा), कॉपी करके यहाँ चिपकाओ और जाँचो चुनो। हर ब्लॉक एक पंक्ति में दिखता है; जो चाहिए वही सहेजो।",
+			"no_sessions_matching": "\"{{query}}\" से कुछ नहीं मिला",
+			"search_past_sessions": "सहेजी पसंद खोजें...",
+			"search_label": "सहेजी पसंद खोजें",
+			"your_past_advisor_conversations_and_recommendati": "ऊपर पूछें, फिर जो पसंद आए उसे सहेजें। वे यहाँ दिखेंगी।",
+			"save_picks_title": "चैट से पसंद जोड़ें",
+			"save_picks_help": "सलाहकार का जवाब (या सिर्फ़ उसका personal-shopper ब्लॉक) कॉपी करें, यहाँ चिपकाएँ और जाँचें चुनें। हर पसंद पहले से रखी होती है; जो नहीं चाहिए उसे हटाएँ, फिर सब एक साथ सहेजें।",
 			"save_picks_label": "सलाहकार का जवाब",
-			"save_picks_button": "इतिहास में सहेजो",
-			"save_picks_saved": "इतिहास में सहेजा गया।",
+			"save_picks_saved": "सहेज लिया।",
 			"save_picks_failed": "सहेजा नहीं जा सका ({{code}})।",
 			"pick_error_no_block": "कोई personal-shopper ब्लॉक नहीं मिला। सलाहकार से कहो कि जवाब के अंत में एक जोड़े।",
 			"pick_error_too_large": "यह पाठ सहेजने के लिए बहुत बड़ा है।",
 			"pick_error_invalid": "ब्लॉक पढ़ा नहीं जा सका ({{code}})।",
 			"check_picks_button": "जाँचो",
-			"pick_preview": "“{{problem}}” — उत्पाद: {{count}}",
 			"several_blocks_note": "इस पाठ में {{count}} ब्लॉक हैं। सलाहकार ने जो स्टोर पेज पढ़ा, उसमें भी एक हो सकता है, इसलिए सिर्फ़ सलाहकार का अपना ब्लॉक सहेजो।",
-			"blocks_left_out": "पहले के {{count}} ब्लॉक छोड़ दिए गए; सिर्फ़ आख़िरी वाले दिखाए गए हैं।"
+			"blocks_left_out": "पहले के {{count}} ब्लॉक छोड़ दिए गए; सिर्फ़ आख़िरी वाले दिखाए गए हैं।",
+			"add_from_chat": "चैट से पसंद जोड़ें",
+			"close_paste": "बंद करें",
+			"advice_only_block": "कोई उत्पाद नहीं, सिर्फ़ सलाह।",
+			"save_advice": "सलाह सहेजें",
+			"save_kept": "{{count}} पसंद सहेजें",
+			"save_kept_one": "यह पसंद सहेजें"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
-			"say_something_like_help_me_find_running_shoes_or": "कुछ ऐसा कहो जैसे “दौड़ने के जूते ढूँढने में मदद करो” या “मेरी बेटी का जन्मदिन आ रहा है”",
-			"start_with_saved_notes": "तुम्हारी सहेजी पसंद, स्टोर और हाल की सिफ़ारिशें संदेश में जाती हैं। भेजने से पहले तुम उन्हें देख सकते हो।",
-			"start_advisor_conversation": "सलाहकार से बात करें",
 			"start_conversation_failed": "बातचीत शुरू नहीं हो सकी ({{code}})",
-			"your_life_problem_advisor_solves_first_shops_sec": "रोज़मर्रा की दिक्कतों का सलाहकार — पहले हल, फिर खरीद",
-			"tab_preferences": "पसंद",
-			"tab_history": "इतिहास",
-			"tab_sites": "साइटें",
-			"ask_label": "तुम्हें किसमें मदद चाहिए?",
-			"preparing": "तैयार हो रहा है…"
+			"ask_label": "आप क्या ढूँढ रहे हैं?",
+			"preparing": "तैयार हो रहा है…",
+			"subtitle": "बताइए आपको क्या चाहिए। यह आपकी दुकानों में देखता है। फ़ैसला और ख़रीद आप करते हैं।",
+			"ask_title": "आप क्या ढूँढ रहे हैं?",
+			"ask_placeholder": "$120 से कम के बरसाती जूते, 9 साल की बच्ची के लिए तोहफ़ा…",
+			"ask_button": "पूछें",
+			"ask_note": "आपके साइज़, दुकानें और हाल की पसंद जोड़कर चैट खुलती है। भेजने से पहले आप उन्हें जाँचते हैं।",
+			"tab_saved_picks": "सहेजी पसंद",
+			"tab_about_me": "मेरे बारे में",
+			"how_title": "यह कैसे काम करता है",
+			"how_step_ask": "अपने शब्दों में बताइए कि क्या चाहिए।",
+			"how_step_look": "यह आपकी इस्तेमाल की दुकानों में देखता है।",
+			"how_step_keep": "जो पसंद आए उसे सहेजें।",
+			"how_step_buy": "ख़रीद आप दुकान की अपनी साइट पर करते हैं।",
+			"never_buys": "यह कभी आपके लिए ख़रीदता, साइन इन करता या भुगतान नहीं करता।"
 		},
 		preferencesTab: {
 			"add": "जोड़ो",
@@ -836,7 +949,7 @@ var CATALOGS = {
 			"edit_named_preference": "पसंद “{{text}}” बदलो",
 			"delete_named_preference": "पसंद “{{text}}” हटाओ",
 			"add_your_first_preference": "ऊपर से एक जोड़ो।",
-			"shared_when_you_start_note": "सलाहकार से बात करें तुम्हारे सवाल से सबसे मिलती पसंद को चैट संदेश में डालता है। भेजने से पहले तुम जाँच या बदल सकते हो।"
+			"shared_when_you_start_note": "पूछें आपके सवाल से सबसे मिलती पसंद चैट संदेश में डालता है। भेजने से पहले आप उन्हें जाँच या बदल सकते हैं।"
 		},
 		sitesTab: {
 			"add_shopping_site": "खरीदारी साइट जोड़ो",
@@ -848,7 +961,7 @@ var CATALOGS = {
 			"no_sites_configured": "कोई साइट सेट नहीं",
 			"privacy": "निजता",
 			"remove_site": "साइट हटाओ",
-			"shared_when_you_start_note": "सलाहकार से बात करें इन स्टोर को चैट संदेश में लिखता है। सलाहकार सिर्फ़ वहाँ लिखे या चैट में बताए स्टोर ही देखता है।",
+			"shared_when_you_start_note": "पूछें इन दुकानों को चैट संदेश में लिखता है। सलाहकार सिर्फ़ यहाँ लिखी या चैट में बताई दुकानों में खोजता है।",
 			"site_name_e_g_example_store": "साइट का नाम (जैसे Example Store)",
 			"site_name_label": "साइट का नाम",
 			"site_url_label": "साइट का URL",
@@ -857,6 +970,25 @@ var CATALOGS = {
 			"url_e_g_store_example_com": "URL (जैसे store.example.com)",
 			"remove_named_site": "{{name}} हटाओ",
 			"save_failed": "सहेजा नहीं जा सका। एरर कोड: {{code}}"
+		},
+		productCard: {
+			"liked": "पसंद आया",
+			"bought": "ख़रीदा",
+			"skipped": "छोड़ा",
+			"watch": "क़ीमत पर नज़र",
+			"watch_soon": "जल्द आ रहा है",
+			"open_on": "{{host}} पर खोलें",
+			"how_did_it_go": "कैसा रहा?",
+			"keep": "रखें",
+			"kept": "रखा गया",
+			"keep_named": "{{name}} रखें",
+			"watch_soon_short": "जल्द"
+		},
+		aboutMe: {
+			"likes_title": "आपकी पसंद",
+			"likes_help": "साइज़, बजट और किन चीज़ों से बचना है।",
+			"stores_title": "आपकी दुकानें",
+			"stores_help": "जहाँ से आप ख़रीदना पसंद करते हैं।"
 		},
 		common: { "something_went_wrong": "कुछ गलत हो गया" }
 	},
@@ -868,52 +1000,55 @@ var CATALOGS = {
 			"highlight_2": "Una chat avviata dall'app porta le preferenze più vicine alla tua richiesta, i tuoi negozi e i consigli recenti: li vedi prima di inviare",
 			"highlight_3": "Consulta solo i negozi che gli indichi, e segnala che i prezzi vengono da pagine pubbliche, non dal tuo account",
 			"highlight_4": "Non ha alcun modo di raggiungere carrello o pagamento",
-			"highlight_5": "Organizza le preferenze salvate in gruppi nella scheda Preferenze",
+			"highlight_5": "Organizza le preferenze salvate in gruppi nella scheda Su di me",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Cerca prodotti nei negozi pubblici indicati mantenendo sotto il tuo controllo decisione, carrello, account e pagamento.",
-			"configuration_1": "Non servono credenziali dei negozi. Salva Preferenze e Siti nell'app; Parla con il consulente copia quelli pertinenti nel messaggio della chat e puoi modificarli prima di inviare."
+			"configuration_1": "Non servono credenziali dei negozi. Salva preferenze e negozi in Su di me; Chiedi copia quelli utili nel messaggio della chat e puoi modificarli prima di inviare."
 		},
 		historyTab: {
-			"liked": "Mi piace",
 			"loading_history": "Caricamento della cronologia…",
-			"no_history_yet": "Nessuna cronologia",
+			"no_history_yet": "Nessuna scelta salvata",
 			"no_products_recommended_advice_was_the_solution": "Nessun prodotto consigliato — il consiglio era la soluzione",
-			"no_sessions_matching": "Nessuna sessione per “{{query}}”",
-			"purchased": "Acquistato",
-			"search_past_sessions": "Cerca nelle sessioni passate…",
-			"search_label": "Cerca nelle sessioni passate",
-			"skipped": "Ignorato",
-			"your_past_advisor_conversations_and_recommendati": "Le tue conversazioni e i consigli passati compaiono qui.",
-			"mark_liked": "Segna come mi piace",
-			"mark_purchased": "Segna come acquistato",
-			"mark_skipped": "Segna come ignorato",
-			"change_feedback": "Cambia la valutazione",
-			"save_picks_title": "Salva i consigli di una chat",
-			"save_picks_help": "Copia la risposta del consulente, o solo il suo blocco personal-shopper (va bene anche il pulsante Copia del blocco), incollala qui e scegli Controlla. Ogni blocco appare su una riga; salva quello che vuoi.",
+			"no_sessions_matching": "Nessun risultato per \"{{query}}\"",
+			"search_past_sessions": "Cerca nelle scelte...",
+			"search_label": "Cerca nelle scelte salvate",
+			"your_past_advisor_conversations_and_recommendati": "Chiedi qui sopra e salva le scelte che ti piacciono. Compariranno qui.",
+			"save_picks_title": "Aggiungi scelte da una chat",
+			"save_picks_help": "Copia la risposta del consulente (o solo il suo blocco personal-shopper), incollala qui e scegli Controlla. Ogni scelta parte tenuta; togli quelle che non vuoi, poi salvale insieme.",
 			"save_picks_label": "Risposta del consulente",
-			"save_picks_button": "Salva nella cronologia",
-			"save_picks_saved": "Salvato nella cronologia.",
+			"save_picks_saved": "Salvato.",
 			"save_picks_failed": "Impossibile salvare ({{code}}).",
 			"pick_error_no_block": "Nessun blocco personal-shopper trovato. Chiedi al consulente di terminare con uno.",
 			"pick_error_too_large": "Il testo è troppo grande per essere salvato.",
 			"pick_error_invalid": "Impossibile leggere il blocco ({{code}}).",
 			"check_picks_button": "Controlla",
-			"pick_preview": "«{{problem}}» — prodotti: {{count}}",
 			"several_blocks_note": "Questo testo contiene {{count}} blocchi. Anche una pagina di negozio letta dal consulente può contenerne uno, quindi salva solo quello del consulente.",
-			"blocks_left_out": "{{count}} blocchi precedenti sono stati omessi; sono mostrati solo gli ultimi."
+			"blocks_left_out": "{{count}} blocchi precedenti sono stati omessi; sono mostrati solo gli ultimi.",
+			"add_from_chat": "Aggiungi scelte da una chat",
+			"close_paste": "Chiudi",
+			"advice_only_block": "Nessun prodotto, solo un consiglio.",
+			"save_advice": "Salva consiglio",
+			"save_kept": "Salva {{count}} scelte",
+			"save_kept_one": "Salva questa scelta"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
-			"say_something_like_help_me_find_running_shoes_or": "Scrivi qualcosa come “aiutami a trovare scarpe da corsa” o “sta arrivando il compleanno di mia figlia”",
-			"start_with_saved_notes": "Le preferenze, i negozi e i consigli recenti salvati entrano nel messaggio. Li vedi prima di inviare.",
-			"start_advisor_conversation": "Parla con il consulente",
 			"start_conversation_failed": "Impossibile avviare la conversazione ({{code}})",
-			"your_life_problem_advisor_solves_first_shops_sec": "Il tuo consulente per i problemi di ogni giorno — prima risolve, poi compra",
-			"tab_preferences": "Preferenze",
-			"tab_history": "Cronologia",
-			"tab_sites": "Siti",
-			"ask_label": "In cosa ti serve aiuto?",
-			"preparing": "Preparazione…"
+			"ask_label": "Cosa stai cercando?",
+			"preparing": "Preparazione…",
+			"subtitle": "Di cosa ti serve. Guarda nei tuoi negozi. Tu decidi e compri.",
+			"ask_title": "Cosa stai cercando?",
+			"ask_placeholder": "Stivali da pioggia sotto i 120 $, un regalo per una bimba di 9 anni…",
+			"ask_button": "Chiedi",
+			"ask_note": "Apre una chat con le tue taglie, i negozi e le scelte recenti. Li controlli prima di inviare.",
+			"tab_saved_picks": "Scelte salvate",
+			"tab_about_me": "Su di me",
+			"how_title": "Come funziona",
+			"how_step_ask": "Di' cosa ti serve, con parole tue.",
+			"how_step_look": "Guarda nei negozi che usi.",
+			"how_step_keep": "Salva le scelte che ti piacciono.",
+			"how_step_buy": "Compri tu sul sito del negozio.",
+			"never_buys": "Non compra, non accede e non paga mai al posto tuo."
 		},
 		preferencesTab: {
 			"add": "Aggiungi",
@@ -937,7 +1072,7 @@ var CATALOGS = {
 			"edit_named_preference": "Modifica la preferenza “{{text}}”",
 			"delete_named_preference": "Elimina la preferenza “{{text}}”",
 			"add_your_first_preference": "Aggiungine una qui sopra.",
-			"shared_when_you_start_note": "Parla con il consulente copia nel messaggio della chat le preferenze più vicine alla tua richiesta. Puoi controllarle o modificarle prima di inviare."
+			"shared_when_you_start_note": "Chiedi copia nel messaggio le preferenze più vicine alla tua richiesta. Puoi controllarle o modificarle prima di inviare."
 		},
 		sitesTab: {
 			"add_shopping_site": "Aggiungi un negozio",
@@ -949,7 +1084,7 @@ var CATALOGS = {
 			"no_sites_configured": "Nessun sito configurato",
 			"privacy": "Privacy",
 			"remove_site": "Rimuovi sito",
-			"shared_when_you_start_note": "Parla con il consulente elenca questi negozi nel messaggio della chat. Il consulente consulta solo i negozi elencati lì o nominati in chat.",
+			"shared_when_you_start_note": "Chiedi elenca questi negozi nel messaggio. Il consulente cerca solo nei negozi elencati qui o nominati in chat.",
 			"site_name_e_g_example_store": "Nome del sito (per es. Example Store)",
 			"site_name_label": "Nome del sito",
 			"site_url_label": "URL del sito",
@@ -959,62 +1094,84 @@ var CATALOGS = {
 			"remove_named_site": "Rimuovi {{name}}",
 			"save_failed": "Non è stato possibile salvare. Codice di errore: {{code}}"
 		},
+		productCard: {
+			"liked": "Mi piace",
+			"bought": "Comprato",
+			"skipped": "Saltato",
+			"watch": "Segui il prezzo",
+			"watch_soon": "In arrivo",
+			"open_on": "Apri su {{host}}",
+			"how_did_it_go": "Com'è andata?",
+			"keep": "Tieni",
+			"kept": "Tenuto",
+			"keep_named": "Tieni {{name}}",
+			"watch_soon_short": "presto"
+		},
+		aboutMe: {
+			"likes_title": "Cosa ti piace",
+			"likes_help": "Taglie, budget e cose da evitare.",
+			"stores_title": "I tuoi negozi",
+			"stores_help": "I negozi dove ti piace comprare."
+		},
 		common: { "something_went_wrong": "Si è verificato un problema" }
 	},
 	ja: {
 		manifest: {
 			"use_case_1": "指定した公開ストアの商品を調査しながら、意思決定、カート、アカウント、購入手続きを自分で管理します。",
-			"configuration_1": "ストアの認証情報は不要です。アプリに好みとサイトを保存すると、「アドバイザーと会話を始める」が関連するものをチャットのメッセージに入れます。送信前に編集できます。",
+			"configuration_1": "お店の認証情報は不要です。「わたしについて」に好みとお店を保存します。「相談する」が関係するものをチャットのメッセージに入れ、送る前に編集できます。",
 			"description": "実際のストアを調べ、購入で終わるとは限らない問題の解決を手伝うパーソナルアドバイザーです。アプリから会話を始めると、保存した好み・ストア・最近のおすすめを添えます。送信前に確認できます。購入は一切行いません — 決めるのはあなたです。",
 			"display_name": "Personal Shopper",
 			"highlight_1": "何かを薦める前に問題を見極めます — 買わないことが答えの場合もあります",
 			"highlight_2": "アプリから会話を始めると、質問に近い好み、ストア、最近のおすすめが添えられます — 送信前に確認できます",
 			"highlight_3": "あなたが挙げたストアだけを調べ、価格はアカウント経由ではなく公開ページのものだと明示します",
 			"highlight_4": "カートや決済に到達する手段をそもそも持ちません",
-			"highlight_5": "保存した好みは「好み」タブでグループに整理できます",
+			"highlight_5": "保存した好みを「わたしについて」タブでグループに整理",
 			"page_label": "Personal Shopper"
 		},
 		historyTab: {
-			"liked": "高評価",
 			"loading_history": "履歴を読み込んでいます…",
-			"no_history_yet": "履歴はまだありません",
+			"no_history_yet": "保存したおすすめはまだありません",
 			"no_products_recommended_advice_was_the_solution": "商品の推薦はありません — アドバイスが解決策でした",
-			"no_sessions_matching": "「{{query}}」に一致するセッションはありません",
-			"purchased": "購入済み",
-			"search_past_sessions": "過去のセッションを検索…",
-			"search_label": "過去のセッションを検索",
-			"skipped": "スキップ",
-			"your_past_advisor_conversations_and_recommendati": "これまでのアドバイザーとの会話と推薦がここに表示されます。",
-			"mark_liked": "高評価にする",
-			"mark_purchased": "購入済みにする",
-			"mark_skipped": "スキップにする",
-			"change_feedback": "評価を変更",
-			"save_picks_title": "チャットのおすすめを保存",
-			"save_picks_help": "アドバイザーの返信、または personal-shopper ブロックだけ（ブロックのコピーボタンでも可）をコピーしてここに貼り付け、「確認」を選んでください。各ブロックが1行で表示されるので、保存したいものを選びます。",
+			"no_sessions_matching": "「{{query}}」に一致するものはありません",
+			"search_past_sessions": "保存したおすすめを検索…",
+			"search_label": "保存したおすすめを検索",
+			"your_past_advisor_conversations_and_recommendati": "上で相談して、気に入ったおすすめを保存すると、ここに表示されます。",
+			"save_picks_title": "チャットからおすすめを追加",
+			"save_picks_help": "アドバイザーの返信（または personal-shopper ブロックだけ）をコピーしてここに貼り付け、「確認」を選びます。おすすめは最初はすべてキープされています。いらないものを外してから、まとめて保存します。",
 			"save_picks_label": "アドバイザーの返信",
-			"save_picks_button": "履歴に保存",
-			"save_picks_saved": "履歴に保存しました。",
+			"save_picks_saved": "保存しました。",
 			"save_picks_failed": "保存できませんでした（{{code}}）。",
 			"pick_error_no_block": "personal-shopper ブロックが見つかりません。返信の最後に付けるようアドバイザーに頼んでください。",
 			"pick_error_too_large": "テキストが大きすぎて保存できません。",
 			"pick_error_invalid": "ブロックを読み取れませんでした（{{code}}）。",
 			"check_picks_button": "確認",
-			"pick_preview": "「{{problem}}」— 商品: {{count}}",
 			"several_blocks_note": "このテキストには {{count}} 個のブロックがあります。アドバイザーが読んだストアのページにも含まれることがあるので、アドバイザー自身のものだけを保存してください。",
-			"blocks_left_out": "前の {{count}} 個のブロックは省略しました。最後のものだけを表示しています。"
+			"blocks_left_out": "前の {{count}} 個のブロックは省略しました。最後のものだけを表示しています。",
+			"add_from_chat": "チャットからおすすめを追加",
+			"close_paste": "閉じる",
+			"advice_only_block": "商品はなく、アドバイスだけです。",
+			"save_advice": "アドバイスを保存",
+			"save_kept": "おすすめ {{count}} 件を保存",
+			"save_kept_one": "このおすすめを保存"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
-			"say_something_like_help_me_find_running_shoes_or": "「ランニングシューズを探して」や「娘の誕生日が近い」のように話しかけてください",
-			"start_with_saved_notes": "保存した好み、ストア、最近のおすすめがメッセージに入ります。送信前に確認できます。",
-			"start_advisor_conversation": "アドバイザーと会話を始める",
 			"start_conversation_failed": "会話を開始できませんでした（{{code}}）",
-			"your_life_problem_advisor_solves_first_shops_sec": "暮らしの困りごとのアドバイザー — まず解決、それから買い物",
-			"tab_preferences": "好み",
-			"tab_history": "履歴",
-			"tab_sites": "サイト",
-			"ask_label": "何についてお手伝いしましょうか？",
-			"preparing": "準備中…"
+			"ask_label": "何を探していますか？",
+			"preparing": "準備中…",
+			"subtitle": "ほしいものを伝えると、よく使うお店を調べます。決めて買うのはあなたです。",
+			"ask_title": "何を探していますか？",
+			"ask_placeholder": "120 ドル以下のレインブーツ、9 歳の子へのプレゼント…",
+			"ask_button": "相談する",
+			"ask_note": "サイズ、お店、最近のおすすめを添えてチャットを開きます。送る前に確認できます。",
+			"tab_saved_picks": "保存したおすすめ",
+			"tab_about_me": "わたしについて",
+			"how_title": "使い方",
+			"how_step_ask": "ほしいものを自分の言葉で伝えます。",
+			"how_step_look": "よく使うお店を調べます。",
+			"how_step_keep": "気に入ったおすすめを保存します。",
+			"how_step_buy": "購入はお店のサイトであなたがします。",
+			"never_buys": "代わりに購入、ログイン、支払いをすることはありません。"
 		},
 		preferencesTab: {
 			"add": "追加",
@@ -1038,7 +1195,7 @@ var CATALOGS = {
 			"edit_named_preference": "好み「{{text}}」を編集",
 			"delete_named_preference": "好み「{{text}}」を削除",
 			"add_your_first_preference": "上から追加してください。",
-			"shared_when_you_start_note": "「アドバイザーと会話を始める」は、質問に近い好みをチャットのメッセージに入れます。送信前に確認・編集できます。"
+			"shared_when_you_start_note": "「相談する」は、相談内容に近い好みをチャットのメッセージに入れます。送る前に確認や編集ができます。"
 		},
 		sitesTab: {
 			"add_shopping_site": "ショッピングサイトを追加",
@@ -1050,7 +1207,7 @@ var CATALOGS = {
 			"no_sites_configured": "サイトが未設定です",
 			"privacy": "プライバシー",
 			"remove_site": "サイトを削除",
-			"shared_when_you_start_note": "「アドバイザーと会話を始める」は、これらのストアをチャットのメッセージに並べます。アドバイザーが調べるのは、ここにあるストアかチャットで挙げたストアだけです。",
+			"shared_when_you_start_note": "「相談する」は、これらのお店をチャットのメッセージに書き出します。アドバイザーが調べるのは、ここにあるお店かチャットで名前を出したお店だけです。",
 			"site_name_e_g_example_store": "サイト名（例：Example Store）",
 			"site_name_label": "サイト名",
 			"site_url_label": "サイトの URL",
@@ -1060,62 +1217,84 @@ var CATALOGS = {
 			"remove_named_site": "「{{name}}」を削除",
 			"save_failed": "保存できませんでした。エラーコード：{{code}}"
 		},
+		productCard: {
+			"liked": "いいね",
+			"bought": "購入済み",
+			"skipped": "見送り",
+			"watch": "価格を見守る",
+			"watch_soon": "近日公開",
+			"open_on": "{{host}} で開く",
+			"how_did_it_go": "どうでしたか？",
+			"keep": "キープ",
+			"kept": "キープ中",
+			"keep_named": "{{name}} をキープ",
+			"watch_soon_short": "近日"
+		},
+		aboutMe: {
+			"likes_title": "好きなもの",
+			"likes_help": "サイズ、予算、避けたいもの。",
+			"stores_title": "よく使うお店",
+			"stores_help": "買い物をしたいお店。"
+		},
 		common: { "something_went_wrong": "問題が発生しました" }
 	},
 	ko: {
 		manifest: {
 			"use_case_1": "지정한 공개 스토어의 제품을 조사하면서 결정, 장바구니, 계정, 결제를 직접 관리합니다.",
-			"configuration_1": "스토어 자격 증명은 필요 없습니다. 앱에 취향과 사이트를 저장하면 '어드바이저와 대화 시작'이 관련 항목을 채팅 메시지에 넣고, 보내기 전에 수정할 수 있습니다.",
+			"configuration_1": "상점 자격 증명은 필요 없습니다. 내 정보에 선호와 상점을 저장하세요. 물어보기를 누르면 관련 내용이 채팅 메시지에 들어가고, 보내기 전에 고칠 수 있습니다.",
 			"description": "실제 스토어를 조사하고, 구매로 끝나지 않을 수도 있는 문제의 해결을 돕는 개인 어드바이저입니다. 앱에서 대화를 시작하면 저장한 취향, 스토어, 최근 추천을 함께 가져오며, 보내기 전에 확인할 수 있습니다. 절대 직접 구매하지 않습니다 — 구매는 사용자가 합니다.",
 			"display_name": "Personal Shopper",
 			"highlight_1": "무언가를 추천하기 전에 문제를 먼저 진단합니다 — 답이 구매가 아닐 때도 있습니다",
 			"highlight_2": "앱에서 대화를 시작하면 질문과 가장 가까운 취향, 스토어, 최근 추천이 함께 들어갑니다 — 보내기 전에 확인할 수 있습니다",
 			"highlight_3": "사용자가 지목한 스토어만 조사하고, 가격이 계정이 아니라 공개 페이지에서 나온 것임을 알려 줍니다",
 			"highlight_4": "장바구니나 결제에 도달할 방법 자체가 없습니다",
-			"highlight_5": "저장한 취향은 취향 탭에서 그룹으로 정리할 수 있습니다",
+			"highlight_5": "저장한 선호를 내 정보 탭에서 그룹으로 정리",
 			"page_label": "Personal Shopper"
 		},
 		historyTab: {
-			"liked": "좋아요",
 			"loading_history": "기록을 불러오는 중…",
-			"no_history_yet": "아직 기록이 없습니다",
+			"no_history_yet": "저장한 추천이 아직 없습니다",
 			"no_products_recommended_advice_was_the_solution": "추천한 제품 없음 — 조언이 해결책이었습니다",
-			"no_sessions_matching": "‘{{query}}’과(와) 일치하는 세션이 없습니다",
-			"purchased": "구매 완료",
-			"search_past_sessions": "지난 세션 검색…",
-			"search_label": "이전 세션 검색",
-			"skipped": "건너뜀",
-			"your_past_advisor_conversations_and_recommendati": "지난 어드바이저 대화와 추천이 여기에 표시됩니다.",
-			"mark_liked": "좋아요로 표시",
-			"mark_purchased": "구매 완료로 표시",
-			"mark_skipped": "건너뜀으로 표시",
-			"change_feedback": "평가 변경",
-			"save_picks_title": "채팅의 추천 저장",
-			"save_picks_help": "어드바이저의 답변 또는 personal-shopper 블록만(블록의 복사 버튼도 됩니다) 복사해 여기에 붙여 넣고 '확인'을 누르세요. 블록마다 한 줄로 보이며, 원하는 것을 저장하세요.",
+			"no_sessions_matching": "\"{{query}}\"와 일치하는 항목이 없습니다",
+			"search_past_sessions": "저장한 추천 검색...",
+			"search_label": "저장한 추천 검색",
+			"your_past_advisor_conversations_and_recommendati": "위에서 물어본 뒤 마음에 드는 추천을 저장하면 여기에 나타납니다.",
+			"save_picks_title": "채팅에서 추천 추가",
+			"save_picks_help": "어드바이저의 답변(또는 personal-shopper 블록만)을 복사해 여기에 붙여 넣고 확인을 누르세요. 모든 추천은 처음에 담겨 있습니다. 원하지 않는 것을 빼고 함께 저장하세요.",
 			"save_picks_label": "어드바이저 답변",
-			"save_picks_button": "기록에 저장",
-			"save_picks_saved": "기록에 저장했습니다.",
+			"save_picks_saved": "저장했습니다.",
 			"save_picks_failed": "저장하지 못했습니다({{code}}).",
 			"pick_error_no_block": "personal-shopper 블록을 찾지 못했습니다. 답변 끝에 붙여 달라고 어드바이저에게 요청하세요.",
 			"pick_error_too_large": "텍스트가 너무 커서 저장할 수 없습니다.",
 			"pick_error_invalid": "블록을 읽을 수 없습니다({{code}}).",
 			"check_picks_button": "확인",
-			"pick_preview": "“{{problem}}” — 상품: {{count}}",
 			"several_blocks_note": "이 텍스트에는 블록이 {{count}}개 있습니다. 어드바이저가 읽은 스토어 페이지에도 들어 있을 수 있으니 어드바이저 자신의 블록만 저장하세요.",
-			"blocks_left_out": "앞의 블록 {{count}}개는 생략했습니다. 마지막 블록만 보여 줍니다."
+			"blocks_left_out": "앞의 블록 {{count}}개는 생략했습니다. 마지막 블록만 보여 줍니다.",
+			"add_from_chat": "채팅에서 추천 추가",
+			"close_paste": "닫기",
+			"advice_only_block": "상품 없이 조언만 있습니다.",
+			"save_advice": "조언 저장",
+			"save_kept": "추천 {{count}}개 저장",
+			"save_kept_one": "이 추천 저장"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
-			"say_something_like_help_me_find_running_shoes_or": "‘러닝화 찾아 줘’ 또는 ‘딸 생일이 다가와’처럼 말해 보세요",
-			"start_with_saved_notes": "저장한 취향, 스토어, 최근 추천이 메시지에 들어갑니다. 보내기 전에 확인할 수 있습니다.",
-			"start_advisor_conversation": "어드바이저와 대화 시작",
 			"start_conversation_failed": "대화를 시작할 수 없습니다 ({{code}})",
-			"your_life_problem_advisor_solves_first_shops_sec": "생활 문제 어드바이저 — 해결이 먼저, 쇼핑은 그다음",
-			"tab_preferences": "선호 항목",
-			"tab_history": "기록",
-			"tab_sites": "사이트",
-			"ask_label": "무엇을 도와드릴까요?",
-			"preparing": "준비 중…"
+			"ask_label": "무엇을 찾고 있나요?",
+			"preparing": "준비 중…",
+			"subtitle": "필요한 것을 말하면 자주 쓰는 상점을 살펴봅니다. 결정과 구매는 직접 하세요.",
+			"ask_title": "무엇을 찾고 있나요?",
+			"ask_placeholder": "120달러 이하 장화, 9살 아이 선물…",
+			"ask_button": "물어보기",
+			"ask_note": "사이즈, 상점, 최근 추천을 담아 채팅을 엽니다. 보내기 전에 확인할 수 있습니다.",
+			"tab_saved_picks": "저장한 추천",
+			"tab_about_me": "내 정보",
+			"how_title": "사용 방법",
+			"how_step_ask": "필요한 것을 내 말로 이야기합니다.",
+			"how_step_look": "자주 쓰는 상점을 살펴봅니다.",
+			"how_step_keep": "마음에 드는 추천을 저장합니다.",
+			"how_step_buy": "구매는 상점 사이트에서 직접 합니다.",
+			"never_buys": "대신 구매, 로그인, 결제를 하지 않습니다."
 		},
 		preferencesTab: {
 			"add": "추가",
@@ -1139,7 +1318,7 @@ var CATALOGS = {
 			"edit_named_preference": "‘{{text}}’ 선호 항목 편집",
 			"delete_named_preference": "‘{{text}}’ 선호 항목 삭제",
 			"add_your_first_preference": "위에서 추가해 보세요.",
-			"shared_when_you_start_note": "'어드바이저와 대화 시작'은 질문과 가장 가까운 취향을 채팅 메시지에 넣습니다. 보내기 전에 확인하거나 수정할 수 있습니다."
+			"shared_when_you_start_note": "물어보기를 누르면 질문과 가장 가까운 선호를 채팅 메시지에 넣습니다. 보내기 전에 확인하거나 고칠 수 있습니다."
 		},
 		sitesTab: {
 			"add_shopping_site": "쇼핑 사이트 추가",
@@ -1151,7 +1330,7 @@ var CATALOGS = {
 			"no_sites_configured": "설정된 사이트 없음",
 			"privacy": "개인 정보",
 			"remove_site": "사이트 삭제",
-			"shared_when_you_start_note": "'어드바이저와 대화 시작'은 이 스토어들을 채팅 메시지에 나열합니다. 어드바이저는 여기 있거나 채팅에서 지목한 스토어만 조사합니다.",
+			"shared_when_you_start_note": "물어보기를 누르면 채팅 메시지에 이 상점들을 적습니다. 어드바이저는 여기 있는 상점이나 채팅에서 말한 상점만 조사합니다.",
 			"site_name_e_g_example_store": "사이트 이름(예: Example Store)",
 			"site_name_label": "사이트 이름",
 			"site_url_label": "사이트 URL",
@@ -1160,6 +1339,25 @@ var CATALOGS = {
 			"url_e_g_store_example_com": "URL(예: store.example.com)",
 			"remove_named_site": "‘{{name}}’ 삭제",
 			"save_failed": "저장하지 못했습니다. 오류 코드: {{code}}"
+		},
+		productCard: {
+			"liked": "좋아요",
+			"bought": "구매함",
+			"skipped": "건너뜀",
+			"watch": "가격 지켜보기",
+			"watch_soon": "곧 제공",
+			"open_on": "{{host}}에서 열기",
+			"how_did_it_go": "어땠나요?",
+			"keep": "담기",
+			"kept": "담음",
+			"keep_named": "{{name}} 담기",
+			"watch_soon_short": "곧"
+		},
+		aboutMe: {
+			"likes_title": "좋아하는 것",
+			"likes_help": "사이즈, 예산, 피하고 싶은 것.",
+			"stores_title": "내 상점",
+			"stores_help": "즐겨 사는 가게."
 		},
 		common: { "something_went_wrong": "문제가 발생했습니다" }
 	},
@@ -1171,52 +1369,55 @@ var CATALOGS = {
 			"highlight_2": "Um chat iniciado pelo app leva as preferências mais próximas do seu pedido, suas lojas e recomendações recentes — você as vê antes de enviar",
 			"highlight_3": "Pesquisa apenas as lojas que você indicar, e avisa que os preços vêm de páginas públicas, não da sua conta",
 			"highlight_4": "Ele não tem como chegar ao carrinho ou ao checkout",
-			"highlight_5": "Organize suas preferências salvas em grupos na aba Preferências",
+			"highlight_5": "Organize suas preferências salvas em grupos na aba Sobre mim",
 			"page_label": "Personal Shopper",
 			"use_case_1": "Pesquise produtos nas lojas públicas indicadas, mantendo decisão, carrinho, conta e checkout sob seu controle.",
-			"configuration_1": "Não são necessárias credenciais de lojas. Salve Preferências e Sites no app; Falar com o consultor copia os relevantes para a mensagem do chat, e você pode editá-los antes de enviar."
+			"configuration_1": "Não é preciso credencial de loja. Salve suas preferências e lojas em Sobre mim; Perguntar copia as relevantes para a mensagem do chat, e você pode editar antes de enviar."
 		},
 		historyTab: {
-			"liked": "Curti",
 			"loading_history": "Carregando o histórico…",
-			"no_history_yet": "Ainda sem histórico",
+			"no_history_yet": "Nenhuma escolha salva ainda",
 			"no_products_recommended_advice_was_the_solution": "Nenhum produto recomendado — o conselho foi a solução",
-			"no_sessions_matching": "Nenhuma sessão correspondente a “{{query}}”",
-			"purchased": "Comprado",
-			"search_past_sessions": "Buscar sessões anteriores…",
-			"search_label": "Pesquisar sessões anteriores",
-			"skipped": "Ignorado",
-			"your_past_advisor_conversations_and_recommendati": "Suas conversas e recomendações anteriores aparecem aqui.",
-			"mark_liked": "Marcar como curti",
-			"mark_purchased": "Marcar como comprado",
-			"mark_skipped": "Marcar como ignorado",
-			"change_feedback": "Alterar a avaliação",
-			"save_picks_title": "Salvar recomendações de um chat",
-			"save_picks_help": "Copie a resposta do consultor, ou só o bloco personal-shopper (o botão Copiar do bloco também serve), cole aqui e escolha Verificar. Cada bloco aparece em uma linha; salve o que você quiser.",
+			"no_sessions_matching": "Nada corresponde a \"{{query}}\"",
+			"search_past_sessions": "Buscar nas escolhas...",
+			"search_label": "Buscar nas escolhas salvas",
+			"your_past_advisor_conversations_and_recommendati": "Pergunte acima e salve as escolhas de que gostar. Elas aparecem aqui.",
+			"save_picks_title": "Adicionar escolhas de um chat",
+			"save_picks_help": "Copie a resposta do consultor (ou só o bloco personal-shopper), cole aqui e escolha Verificar. Toda escolha começa mantida; tire as que não quiser e salve juntas.",
 			"save_picks_label": "Resposta do consultor",
-			"save_picks_button": "Salvar no histórico",
-			"save_picks_saved": "Salvo no histórico.",
+			"save_picks_saved": "Salvo.",
 			"save_picks_failed": "Não foi possível salvar ({{code}}).",
 			"pick_error_no_block": "Nenhum bloco personal-shopper encontrado. Peça ao consultor para terminar com um.",
 			"pick_error_too_large": "O texto é grande demais para salvar.",
 			"pick_error_invalid": "Não foi possível ler o bloco ({{code}}).",
 			"check_picks_button": "Verificar",
-			"pick_preview": "“{{problem}}” — produtos: {{count}}",
 			"several_blocks_note": "Este texto tem {{count}} blocos. Uma página de loja que o consultor leu também pode trazer um, então salve só o do consultor.",
-			"blocks_left_out": "{{count}} blocos anteriores foram omitidos; só os últimos são mostrados."
+			"blocks_left_out": "{{count}} blocos anteriores foram omitidos; só os últimos são mostrados.",
+			"add_from_chat": "Adicionar escolhas de um chat",
+			"close_paste": "Fechar",
+			"advice_only_block": "Sem produtos, só um conselho.",
+			"save_advice": "Salvar conselho",
+			"save_kept": "Salvar {{count}} escolhas",
+			"save_kept_one": "Salvar esta escolha"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
-			"say_something_like_help_me_find_running_shoes_or": "Diga algo como “me ajuda a achar um tênis de corrida” ou “o aniversário da minha filha está chegando”",
-			"start_with_saved_notes": "Suas preferências, lojas e recomendações recentes salvas vão na mensagem. Você as vê antes de enviar.",
-			"start_advisor_conversation": "Falar com o consultor",
 			"start_conversation_failed": "Não foi possível iniciar a conversa ({{code}})",
-			"your_life_problem_advisor_solves_first_shops_sec": "Seu consultor para problemas do dia a dia — resolve primeiro, compra depois",
-			"tab_preferences": "Preferências",
-			"tab_history": "Histórico",
-			"tab_sites": "Sites",
-			"ask_label": "Com o que você precisa de ajuda?",
-			"preparing": "Preparando…"
+			"ask_label": "O que você está procurando?",
+			"preparing": "Preparando…",
+			"subtitle": "Diga o que precisa. Ele olha nas suas lojas. Você decide e compra.",
+			"ask_title": "O que você está procurando?",
+			"ask_placeholder": "Botas de chuva por menos de US$ 120, um presente para uma criança de 9 anos…",
+			"ask_button": "Perguntar",
+			"ask_note": "Abre um chat com seus tamanhos, lojas e escolhas recentes. Você confere antes de enviar.",
+			"tab_saved_picks": "Escolhas salvas",
+			"tab_about_me": "Sobre mim",
+			"how_title": "Como funciona",
+			"how_step_ask": "Diga o que precisa, com suas palavras.",
+			"how_step_look": "Ele olha nas lojas que você usa.",
+			"how_step_keep": "Salve as escolhas de que gostar.",
+			"how_step_buy": "Você compra no site da própria loja.",
+			"never_buys": "Ele nunca compra, entra na conta nem paga por você."
 		},
 		preferencesTab: {
 			"add": "Adicionar",
@@ -1240,7 +1441,7 @@ var CATALOGS = {
 			"edit_named_preference": "Editar a preferência “{{text}}”",
 			"delete_named_preference": "Excluir a preferência “{{text}}”",
 			"add_your_first_preference": "Adicione uma acima.",
-			"shared_when_you_start_note": "Falar com o consultor copia para a mensagem do chat as preferências mais próximas do seu pedido. Você pode conferir ou editar antes de enviar."
+			"shared_when_you_start_note": "Perguntar copia para a mensagem as preferências mais próximas do seu pedido. Você pode conferir ou editar antes de enviar."
 		},
 		sitesTab: {
 			"add_shopping_site": "Adicionar loja",
@@ -1252,7 +1453,7 @@ var CATALOGS = {
 			"no_sites_configured": "Nenhum site configurado",
 			"privacy": "Privacidade",
 			"remove_site": "Remover site",
-			"shared_when_you_start_note": "Falar com o consultor lista estas lojas na mensagem do chat. O consultor só pesquisa as lojas listadas ali ou citadas no chat.",
+			"shared_when_you_start_note": "Perguntar lista estas lojas na mensagem. O consultor pesquisa só as lojas listadas aqui ou citadas no chat.",
 			"site_name_e_g_example_store": "Nome do site (ex.: Example Store)",
 			"site_name_label": "Nome do site",
 			"site_url_label": "URL do site",
@@ -1262,6 +1463,25 @@ var CATALOGS = {
 			"remove_named_site": "Remover {{name}}",
 			"save_failed": "Não foi possível salvar. Código de erro: {{code}}"
 		},
+		productCard: {
+			"liked": "Gostei",
+			"bought": "Comprei",
+			"skipped": "Pulei",
+			"watch": "Acompanhar preço",
+			"watch_soon": "Em breve",
+			"open_on": "Abrir em {{host}}",
+			"how_did_it_go": "Como foi?",
+			"keep": "Manter",
+			"kept": "Mantido",
+			"keep_named": "Manter {{name}}",
+			"watch_soon_short": "em breve"
+		},
+		aboutMe: {
+			"likes_title": "Do que você gosta",
+			"likes_help": "Tamanhos, orçamento e o que evitar.",
+			"stores_title": "Suas lojas",
+			"stores_help": "As lojas onde você gosta de comprar."
+		},
 		common: { "something_went_wrong": "Algo deu errado" }
 	},
 	ru: {
@@ -1269,55 +1489,58 @@ var CATALOGS = {
 			"description": "Личный советник, который изучает реальные магазины и помогает решать задачи, которые не обязательно заканчиваются покупкой. Начните чат из приложения — он возьмёт с собой сохранённые предпочтения, магазины и недавние подборки, и вы проверите их перед отправкой. Он никогда ничего не покупает — покупаете вы.",
 			"display_name": "Personal Shopper",
 			"use_case_1": "Ищите товары в названных публичных магазинах, сохраняя за собой решение, корзину, учётную запись и оформление покупки.",
-			"configuration_1": "Учётные данные магазинов не нужны. Сохраните предпочтения и сайты в приложении; «Начать разговор с консультантом» скопирует нужное в сообщение чата, и до отправки его можно изменить.",
+			"configuration_1": "Данные для входа в магазины не нужны. Сохраните предпочтения и магазины на вкладке «Обо мне»; «Спросить» добавит нужное в сообщение чата, и его можно изменить перед отправкой.",
 			"highlight_1": "Сначала разбирается в задаче и только потом что-то советует — иногда покупка вовсе не нужна",
 			"highlight_2": "Чат из приложения берёт предпочтения, ближайшие к вашему запросу, ваши магазины и недавние подборки — вы видите их до отправки",
 			"highlight_3": "Изучает только те магазины, которые вы назвали, и предупреждает, что цены взяты с общедоступных страниц, а не из вашего аккаунта",
 			"highlight_4": "У него нет никакой возможности добраться до корзины или оплаты",
-			"highlight_5": "Разложите сохранённые предпочтения по группам на вкладке «Предпочтения»",
+			"highlight_5": "Раскладывайте сохранённые предпочтения по группам на вкладке «Обо мне»",
 			"page_label": "Personal Shopper"
 		},
 		historyTab: {
-			"liked": "Понравилось",
 			"loading_history": "Загрузка истории…",
-			"no_history_yet": "Истории пока нет",
+			"no_history_yet": "Сохранённых находок пока нет",
 			"no_products_recommended_advice_was_the_solution": "Товары не рекомендованы — решением стал совет",
-			"no_sessions_matching": "Нет сессий по запросу «{{query}}»",
-			"purchased": "Куплено",
-			"search_past_sessions": "Поиск по прошлым сессиям…",
-			"search_label": "Поиск по прошлым сеансам",
-			"skipped": "Пропущено",
-			"your_past_advisor_conversations_and_recommendati": "Твои прошлые разговоры с советником и рекомендации появятся здесь.",
-			"mark_liked": "Отметить как понравилось",
-			"mark_purchased": "Отметить как куплено",
-			"mark_skipped": "Отметить как пропущено",
-			"change_feedback": "Изменить оценку",
-			"save_picks_title": "Сохранить подборку из чата",
-			"save_picks_help": "Скопируйте ответ советника или только его блок personal-shopper (подойдёт и кнопка копирования у блока), вставьте сюда и нажмите «Проверить». Каждый блок показан одной строкой; сохраните нужный.",
+			"no_sessions_matching": "Ничего не найдено по запросу «{{query}}»",
+			"search_past_sessions": "Поиск по находкам...",
+			"search_label": "Поиск по сохранённым находкам",
+			"your_past_advisor_conversations_and_recommendati": "Спросите выше и сохраните понравившиеся находки. Они появятся здесь.",
+			"save_picks_title": "Добавить находки из чата",
+			"save_picks_help": "Скопируйте ответ советника (или только блок personal-shopper), вставьте сюда и нажмите «Проверить». Все находки сначала оставлены; уберите ненужные и сохраните остальные вместе.",
 			"save_picks_label": "Ответ советника",
-			"save_picks_button": "Сохранить в историю",
-			"save_picks_saved": "Сохранено в историю.",
+			"save_picks_saved": "Сохранено.",
 			"save_picks_failed": "Не удалось сохранить ({{code}}).",
 			"pick_error_no_block": "Блок personal-shopper не найден. Попросите советника добавить его в конце.",
 			"pick_error_too_large": "Текст слишком большой для сохранения.",
 			"pick_error_invalid": "Не удалось прочитать блок ({{code}}).",
 			"check_picks_button": "Проверить",
-			"pick_preview": "«{{problem}}» — товаров: {{count}}",
 			"several_blocks_note": "В этом тексте {{count}} блоков. Блок может быть и на странице магазина, которую читал советник, поэтому сохраняйте только блок самого советника.",
-			"blocks_left_out": "Пропущено ранних блоков: {{count}}; показаны только последние."
+			"blocks_left_out": "Пропущено ранних блоков: {{count}}; показаны только последние.",
+			"add_from_chat": "Добавить находки из чата",
+			"close_paste": "Закрыть",
+			"advice_only_block": "Товаров нет, только совет.",
+			"save_advice": "Сохранить совет",
+			"save_kept": "Сохранить находки: {{count}}",
+			"save_kept_one": "Сохранить эту находку"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
-			"say_something_like_help_me_find_running_shoes_or": "Скажи что-нибудь вроде «помоги найти кроссовки для бега» или «у дочки скоро день рождения»",
-			"start_with_saved_notes": "Сохранённые предпочтения, магазины и недавние подборки попадут в сообщение. Вы увидите их до отправки.",
-			"start_advisor_conversation": "Начать разговор с консультантом",
 			"start_conversation_failed": "Не удалось начать разговор ({{code}})",
-			"your_life_problem_advisor_solves_first_shops_sec": "Твой советник по бытовым задачам — сначала решает, потом покупает",
-			"tab_preferences": "Предпочтения",
-			"tab_history": "История",
-			"tab_sites": "Сайты",
-			"ask_label": "С чем вам помочь?",
-			"preparing": "Подготовка…"
+			"ask_label": "Что вы ищете?",
+			"preparing": "Подготовка…",
+			"subtitle": "Скажите, что нужно. Он посмотрит ваши магазины. Решаете и покупаете вы.",
+			"ask_title": "Что вы ищете?",
+			"ask_placeholder": "Резиновые сапоги до 120 $, подарок для девятилетней…",
+			"ask_button": "Спросить",
+			"ask_note": "Откроет чат с вашими размерами, магазинами и недавними находками. Вы проверите их перед отправкой.",
+			"tab_saved_picks": "Сохранённые находки",
+			"tab_about_me": "Обо мне",
+			"how_title": "Как это работает",
+			"how_step_ask": "Скажите своими словами, что нужно.",
+			"how_step_look": "Он смотрит магазины, которыми вы пользуетесь.",
+			"how_step_keep": "Сохраните находки, которые нравятся.",
+			"how_step_buy": "Покупаете вы сами на сайте магазина.",
+			"never_buys": "Он никогда не покупает, не входит в аккаунт и не платит за вас."
 		},
 		preferencesTab: {
 			"add": "Добавить",
@@ -1341,7 +1564,7 @@ var CATALOGS = {
 			"edit_named_preference": "Изменить предпочтение «{{text}}»",
 			"delete_named_preference": "Удалить предпочтение «{{text}}»",
 			"add_your_first_preference": "Добавь одно выше.",
-			"shared_when_you_start_note": "«Начать разговор с консультантом» копирует в сообщение чата предпочтения, ближайшие к вашему запросу. До отправки их можно проверить или изменить."
+			"shared_when_you_start_note": "«Спросить» добавит в сообщение предпочтения, ближе всего подходящие к вашему вопросу. Перед отправкой их можно проверить или изменить."
 		},
 		sitesTab: {
 			"add_shopping_site": "Добавить магазин",
@@ -1353,7 +1576,7 @@ var CATALOGS = {
 			"no_sites_configured": "Сайты не настроены",
 			"privacy": "Конфиденциальность",
 			"remove_site": "Удалить сайт",
-			"shared_when_you_start_note": "«Начать разговор с консультантом» перечисляет эти магазины в сообщении чата. Советник изучает только магазины из этого списка или названные в чате.",
+			"shared_when_you_start_note": "«Спросить» перечислит эти магазины в сообщении. Советник ищет только в магазинах из этого списка или названных в чате.",
 			"site_name_e_g_example_store": "Название сайта (например, Example Store)",
 			"site_name_label": "Название сайта",
 			"site_url_label": "URL сайта",
@@ -1363,62 +1586,84 @@ var CATALOGS = {
 			"remove_named_site": "Удалить «{{name}}»",
 			"save_failed": "Не удалось сохранить. Код ошибки: {{code}}"
 		},
+		productCard: {
+			"liked": "Нравится",
+			"bought": "Куплено",
+			"skipped": "Пропущено",
+			"watch": "Следить за ценой",
+			"watch_soon": "Скоро",
+			"open_on": "Открыть на {{host}}",
+			"how_did_it_go": "Как всё прошло?",
+			"keep": "Оставить",
+			"kept": "Оставлено",
+			"keep_named": "Оставить {{name}}",
+			"watch_soon_short": "скоро"
+		},
+		aboutMe: {
+			"likes_title": "Что вам нравится",
+			"likes_help": "Размеры, бюджет и чего избегать.",
+			"stores_title": "Ваши магазины",
+			"stores_help": "Где вы любите покупать."
+		},
 		common: { "something_went_wrong": "Что-то пошло не так" }
 	},
 	"zh-CN": {
 		manifest: {
 			"use_case_1": "在指定的公共商店中研究产品，同时由你掌控决策、购物车、账号和结账。",
-			"configuration_1": "无需商店凭据。在应用里保存偏好和网站；“开始咨询对话”会把相关内容放进聊天消息，发送前你可以修改。",
+			"configuration_1": "无需商店凭据。在“关于我”里保存你的偏好和商店；“提问”会把相关内容放进聊天消息，发送前你可以修改。",
 			"description": "一位会去查真实商店资料的私人顾问，帮你解决未必以购买收场的问题。从应用里开始对话时，它会带上你存的偏好、商店和最近的推荐，发送前你可以先看一遍。它从不下单——下单的人是你。",
 			"display_name": "Personal Shopper",
 			"highlight_1": "先诊断问题再推荐——有时答案根本不是买东西",
 			"highlight_2": "从应用开始对话，会带上和你的问题最相关的偏好、你的商店和最近的推荐——发送前你都能看到",
 			"highlight_3": "只查你点名的商店，并会说明价格来自公开页面，而不是你登录后看到的价格",
 			"highlight_4": "它根本没有办法碰到购物车和结账",
-			"highlight_5": "在“偏好”标签页里把存下来的偏好分组",
+			"highlight_5": "在“关于我”里把存下的偏好分组整理",
 			"page_label": "Personal Shopper"
 		},
 		historyTab: {
-			"liked": "已点赞",
 			"loading_history": "正在加载历史记录…",
-			"no_history_yet": "暂无历史记录",
+			"no_history_yet": "还没有存下的推荐",
 			"no_products_recommended_advice_was_the_solution": "没有推荐商品，建议本身就是答案",
-			"no_sessions_matching": "没有匹配“{{query}}”的会话",
-			"purchased": "已购买",
-			"search_past_sessions": "搜索历史会话…",
-			"search_label": "搜索过往会话",
-			"skipped": "已跳过",
-			"your_past_advisor_conversations_and_recommendati": "你与顾问的历史对话和推荐会显示在这里。",
-			"mark_liked": "标记为已点赞",
-			"mark_purchased": "标记为已购买",
-			"mark_skipped": "标记为已跳过",
-			"change_feedback": "修改反馈",
-			"save_picks_title": "保存对话中的推荐",
-			"save_picks_help": "复制顾问的回复，或只复制其中的 personal-shopper 块（用代码块上的复制按钮也行），粘贴到这里，然后点“检查”。每个块显示为一行，保存你要的那一个。",
+			"no_sessions_matching": "没有匹配“{{query}}”的内容",
+			"search_past_sessions": "搜索已存推荐…",
+			"search_label": "搜索已存推荐",
+			"your_past_advisor_conversations_and_recommendati": "在上面提问，然后把喜欢的推荐存下来，就会显示在这里。",
+			"save_picks_title": "从对话中添加推荐",
+			"save_picks_help": "复制顾问的回复（或只复制其中的 personal-shopper 块），粘贴到这里，然后点“检查”。每个推荐默认保留；去掉不要的，再一起保存。",
 			"save_picks_label": "顾问回复",
-			"save_picks_button": "保存到历史",
-			"save_picks_saved": "已保存到历史。",
+			"save_picks_saved": "已保存。",
 			"save_picks_failed": "保存失败（{{code}}）。",
 			"pick_error_no_block": "没有找到 personal-shopper 块。请让顾问在回复末尾附上一个。",
 			"pick_error_too_large": "内容太长，无法保存。",
 			"pick_error_invalid": "无法读取这个块（{{code}}）。",
 			"check_picks_button": "检查",
-			"pick_preview": "“{{problem}}”——商品：{{count}}",
 			"several_blocks_note": "这段文字里有 {{count}} 个块。顾问读过的商店页面也可能带一个，所以只保存顾问自己的那个。",
-			"blocks_left_out": "前面有 {{count}} 个块没有显示，只显示最后几个。"
+			"blocks_left_out": "前面有 {{count}} 个块没有显示，只显示最后几个。",
+			"add_from_chat": "从对话中添加推荐",
+			"close_paste": "关闭",
+			"advice_only_block": "没有商品，只有建议。",
+			"save_advice": "保存建议",
+			"save_kept": "保存 {{count}} 个推荐",
+			"save_kept_one": "保存这个推荐"
 		},
 		personalShopperPage: {
 			"personal_shopper": "Personal Shopper",
-			"say_something_like_help_me_find_running_shoes_or": "可以这样说：“帮我找跑鞋”，或者“女儿快过生日了”",
-			"start_with_saved_notes": "你存的偏好、商店和最近的推荐会放进消息里。发送前你都能看到。",
-			"start_advisor_conversation": "开始咨询对话",
 			"start_conversation_failed": "无法开始对话（{{code}}）",
-			"your_life_problem_advisor_solves_first_shops_sec": "生活问题顾问，先解决，再购物",
-			"tab_preferences": "偏好",
-			"tab_history": "历史",
-			"tab_sites": "网站",
-			"ask_label": "你需要什么帮助？",
-			"preparing": "正在准备…"
+			"ask_label": "你想买什么？",
+			"preparing": "正在准备…",
+			"subtitle": "说出你要什么。它去你常用的商店看。你来决定、你来买。",
+			"ask_title": "你想买什么？",
+			"ask_placeholder": "120 美元以内的雨靴、给 9 岁孩子的礼物…",
+			"ask_button": "提问",
+			"ask_note": "会打开一个聊天，并附上你的尺码、商店和最近的推荐。发送前你都能检查。",
+			"tab_saved_picks": "已存推荐",
+			"tab_about_me": "关于我",
+			"how_title": "怎么用",
+			"how_step_ask": "用你自己的话说出需要什么。",
+			"how_step_look": "它去看你常用的商店。",
+			"how_step_keep": "把喜欢的推荐存下来。",
+			"how_step_buy": "你在商店自己的网站上购买。",
+			"never_buys": "它从不替你购买、登录或付款。"
 		},
 		preferencesTab: {
 			"add": "添加",
@@ -1442,7 +1687,7 @@ var CATALOGS = {
 			"edit_named_preference": "编辑偏好“{{text}}”",
 			"delete_named_preference": "删除偏好“{{text}}”",
 			"add_your_first_preference": "在上方添加一条。",
-			"shared_when_you_start_note": "“开始咨询对话”会把和你的问题最相关的偏好放进聊天消息。发送前你可以检查或修改。"
+			"shared_when_you_start_note": "“提问”会把和你的问题最相关的偏好放进聊天消息。发送前你可以检查或修改。"
 		},
 		sitesTab: {
 			"add_shopping_site": "添加购物网站",
@@ -1454,7 +1699,7 @@ var CATALOGS = {
 			"no_sites_configured": "尚未配置网站",
 			"privacy": "隐私",
 			"remove_site": "移除网站",
-			"shared_when_you_start_note": "“开始咨询对话”会在聊天消息里列出这些商店。顾问只查这里列出的或你在对话中点名的商店。",
+			"shared_when_you_start_note": "“提问”会在聊天消息里列出这些商店。顾问只查这里列出的或你在对话中点名的商店。",
 			"site_name_e_g_example_store": "网站名称（例如 Example Store）",
 			"site_name_label": "网站名称",
 			"site_url_label": "网站网址",
@@ -1463,6 +1708,25 @@ var CATALOGS = {
 			"url_e_g_store_example_com": "URL（例如 store.example.com）",
 			"remove_named_site": "移除 {{name}}",
 			"save_failed": "保存失败。错误代码：{{code}}"
+		},
+		productCard: {
+			"liked": "喜欢",
+			"bought": "已买",
+			"skipped": "跳过",
+			"watch": "关注价格",
+			"watch_soon": "即将推出",
+			"open_on": "在 {{host}} 打开",
+			"how_did_it_go": "结果怎么样？",
+			"keep": "保留",
+			"kept": "已保留",
+			"keep_named": "保留 {{name}}",
+			"watch_soon_short": "即将"
+		},
+		aboutMe: {
+			"likes_title": "你的喜好",
+			"likes_help": "尺码、预算和要避开的东西。",
+			"stores_title": "你的商店",
+			"stores_help": "你喜欢在哪些店买东西。"
 		},
 		common: { "something_went_wrong": "出现问题" }
 	}
@@ -1875,460 +2139,6 @@ function PreferenceRow({ pref, onDelete, onUpdate, groupNames, groups, sectionGr
 		]
 	});
 }
-// src/pickBlock.ts
-/**
-* The advisor's `personal-shopper` block, read back for "Save to History".
-*
-* The advisor ends a set of picks with a fenced block:
-*
-*     ```personal-shopper
-*     {"problem": "...", "advice": "...", "products": [{"name": "...", "price": 129, "url": "https://..."}]}
-*     ```
-*
-* The person pastes the reply (or just the block) into the History tab. That
-* text is untrusted: the advisor read store pages to write it, and a page can
-* carry text shaped like this block. So the parse is strict and bounded, keeps
-* only the fields History renders, refuses a non-http(s) link and a non-finite
-* or negative price, and the backend validates the result again.
-*
-* Every block in the paste is returned, in order, and the page shows each one
-* as a one-line preview. Nothing is saved until the person picks a block: the
-* page cannot tell the advisor's own block from one a quoted page carried, so
-* it never picks for them.
-*/
-var MAX_PASTE_CHARS = 5e4;
-var MAX_ADVICE = 1e3;
-var BLOCK = /```personal-shopper[ \t]*\r?\n([\s\S]*?)```/g;
-function safeUrl(value) {
-	if (value === void 0 || value === null || value === "") return void 0;
-	if (typeof value !== "string" || value.length > 2048) return null;
-	let parsed;
-	try {
-		parsed = new URL(value.trim());
-	} catch {
-		return null;
-	}
-	return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : null;
-}
-/**
-* Every `personal-shopper` block in `text`, each validated on its own, in order.
-* Only the last `MAX_BLOCKS` are kept, since the advisor puts its own block at
-* the end; `skipped` says how many earlier ones were left out.
-*
-* A paste with no fence that is one bare JSON object is read as one block, with
-* the same checks: the chat's Copy button on a code block copies only the JSON
-* inside the fence.
-*/
-function parsePickBlocks(text) {
-	if (text.length > 5e4) return {
-		ok: false,
-		error: "too_large"
-	};
-	let bodies = [...text.matchAll(BLOCK)].map((m) => m[1]);
-	if (!bodies.length) {
-		const bare = text.trim();
-		if (bare.startsWith("{") && bare.endsWith("}")) bodies = [bare];
-	}
-	if (!bodies.length) return {
-		ok: false,
-		error: "no_block"
-	};
-	const kept = bodies.slice(-5);
-	return {
-		ok: true,
-		blocks: kept.map(parseBody),
-		skipped: bodies.length - kept.length
-	};
-}
-function parseBody(body) {
-	if (body.length > 8e3) return {
-		ok: false,
-		error: "too_large"
-	};
-	let raw;
-	try {
-		raw = JSON.parse(body);
-	} catch {
-		return {
-			ok: false,
-			error: "invalid_json"
-		};
-	}
-	if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {
-		ok: false,
-		error: "not_object"
-	};
-	const record = raw;
-	const problem = clean(record.problem, 300);
-	if (!problem) return {
-		ok: false,
-		error: "missing_problem"
-	};
-	const advice = clean(record.advice, MAX_ADVICE);
-	const list = record.products ?? [];
-	if (!Array.isArray(list)) return {
-		ok: false,
-		error: "invalid_product"
-	};
-	if (list.length > 8) return {
-		ok: false,
-		error: "too_many_products"
-	};
-	const products = [];
-	for (const item of list) {
-		if (!item || typeof item !== "object" || Array.isArray(item)) return {
-			ok: false,
-			error: "invalid_product"
-		};
-		const p = item;
-		const name = clean(p.name, 200);
-		if (!name) return {
-			ok: false,
-			error: "invalid_product"
-		};
-		const product = { name };
-		const url = safeUrl(p.url);
-		if (url === null) return {
-			ok: false,
-			error: "invalid_product"
-		};
-		if (url) product.url = url;
-		if (p.price !== void 0 && p.price !== null) {
-			if (typeof p.price !== "number" || !Number.isFinite(p.price) || p.price < 0 || p.price > 1e9) return {
-				ok: false,
-				error: "invalid_product"
-			};
-			product.price = p.price;
-		}
-		products.push(product);
-	}
-	return {
-		ok: true,
-		entry: {
-			problem,
-			advice,
-			products
-		}
-	};
-}
-// src/HistoryTab.tsx
-/**
-* HistoryTab — past advisor sessions with feedback and search.
-*
-* Shows a timeline of conversations: problem → advice → products → feedback.
-* Search uses the RAG endpoint to find relevant past sessions.
-* Users can update feedback (liked/purchased/skipped) on products.
-*
-* Rows are written by "Save picks from a chat": the person pastes the advisor's
-* reply, the page shows each `personal-shopper` block in it as a one-line
-* preview (`pickBlock.ts`), and the block the person picks is posted to
-* `POST /history`. The page cannot read the chat itself.
-*/
-async function fetchHistory(shopApi, limit = 20) {
-	return shopApi.get(`/history?limit=${limit}`);
-}
-async function addHistory(shopApi, entry) {
-	await shopApi.post("/history", entry);
-}
-async function updateFeedback(shopApi, historyId, product, feedback) {
-	await shopApi.put(`/history/${historyId}/feedback`, {
-		product,
-		feedback
-	});
-}
-function HistoryTab() {
-	const queryClient = useQueryClient();
-	const shopApi = useShopApi();
-	const [searchQuery, setSearchQuery] = useState("");
-	const { data, isLoading } = useQuery({
-		queryKey: ["personal-shopper", "history"],
-		queryFn: () => fetchHistory(shopApi)
-	});
-	const feedbackMutation = useMutation({
-		mutationFn: ({ historyId, product, feedback }) => updateFeedback(shopApi, historyId, product, feedback),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["personal-shopper", "history"] })
-	});
-	const sessions = data?.sessions ?? [];
-	const filtered = searchQuery.trim() ? sessions.filter((s) => s.problem.toLowerCase().includes(searchQuery.toLowerCase()) || s.advice.toLowerCase().includes(searchQuery.toLowerCase()) || s.products.some((p) => p.name.toLowerCase().includes(searchQuery.toLowerCase()))) : sessions;
-	if (isLoading) return /* @__PURE__ */ jsx("div", {
-		className: "text-sm text-[var(--muted)] py-8 text-center",
-		children: t("historyTab.loading_history")
-	});
-	return /* @__PURE__ */ jsxs("div", {
-		className: "space-y-3",
-		children: [
-			/* @__PURE__ */ jsx(SavePicks, {}),
-			/* @__PURE__ */ jsxs("div", {
-				className: "relative",
-				children: [/* @__PURE__ */ jsx(Search, {
-					size: 14,
-					className: "absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]"
-				}), /* @__PURE__ */ jsx(Input, {
-					value: searchQuery,
-					onChange: (e) => setSearchQuery(e.target.value),
-					placeholder: t("historyTab.search_past_sessions"),
-					"aria-label": t("historyTab.search_label"),
-					className: "pl-8"
-				})]
-			}),
-			sessions.length === 0 && /* @__PURE__ */ jsx(EmptyState, {
-				icon: /* @__PURE__ */ jsx(Clock, { size: 28 }),
-				title: t("historyTab.no_history_yet"),
-				subtitle: t("historyTab.your_past_advisor_conversations_and_recommendati")
-			}),
-			sessions.length > 0 && filtered.length === 0 && /* @__PURE__ */ jsx("p", {
-				className: "text-sm text-[var(--muted)] py-4 text-center",
-				children: t("historyTab.no_sessions_matching", { query: searchQuery })
-			}),
-			feedbackMutation.isError ? /* @__PURE__ */ jsx(ErrorNotice, {
-				message: feedbackMutation.error.message,
-				askAgent: true
-			}) : null,
-			filtered.map((session) => /* @__PURE__ */ jsx(SessionCard, {
-				session,
-				onFeedback: (product, feedback) => feedbackMutation.mutate({
-					historyId: session.id,
-					product,
-					feedback
-				})
-			}, session.id))
-		]
-	});
-}
-function pickErrorText(error) {
-	if (error === "no_block") return t("historyTab.pick_error_no_block");
-	if (error === "too_large") return t("historyTab.pick_error_too_large");
-	return t("historyTab.pick_error_invalid", { code: error });
-}
-function previewOf(entry) {
-	return t("historyTab.pick_preview", {
-		problem: entry.problem,
-		count: String(entry.products.length)
-	});
-}
-function SavePicks() {
-	const queryClient = useQueryClient();
-	const shopApi = useShopApi();
-	const [text, setText] = useState("");
-	const [checkError, setCheckError] = useState(null);
-	const [blocks, setBlocks] = useState(null);
-	const [skipped, setSkipped] = useState(0);
-	const save = useMutation({
-		mutationFn: (entry) => addHistory(shopApi, entry),
-		onSuccess: () => {
-			setText("");
-			setBlocks(null);
-			queryClient.invalidateQueries({ queryKey: ["personal-shopper", "history"] });
-		}
-	});
-	const check = () => {
-		if (!text.trim()) return;
-		save.reset();
-		const parsed = parsePickBlocks(text);
-		if (!parsed.ok) {
-			setCheckError(parsed.error);
-			setBlocks(null);
-			return;
-		}
-		setCheckError(null);
-		setBlocks(parsed.blocks);
-		setSkipped(parsed.skipped);
-	};
-	const valid = blocks?.filter((b) => b.ok).length ?? 0;
-	return /* @__PURE__ */ jsxs("section", {
-		className: "p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] space-y-2",
-		children: [
-			/* @__PURE__ */ jsx("h3", {
-				className: "text-sm font-medium text-[var(--text)]",
-				children: t("historyTab.save_picks_title")
-			}),
-			/* @__PURE__ */ jsx("p", {
-				className: "text-xs text-[var(--muted)]",
-				children: t("historyTab.save_picks_help")
-			}),
-			/* @__PURE__ */ jsx("textarea", {
-				value: text,
-				onChange: (e) => {
-					setText(e.target.value);
-					setCheckError(null);
-					setBlocks(null);
-				},
-				maxLength: MAX_PASTE_CHARS,
-				rows: 3,
-				"aria-label": t("historyTab.save_picks_label"),
-				className: "w-full text-xs font-mono p-2 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text)]"
-			}),
-			checkError ? /* @__PURE__ */ jsx(ErrorNotice, { message: pickErrorText(checkError) }) : null,
-			save.isError ? /* @__PURE__ */ jsx(ErrorNotice, { message: t("historyTab.save_picks_failed", { code: save.error.message }) }) : null,
-			save.isSuccess ? /* @__PURE__ */ jsx("p", {
-				role: "status",
-				className: "text-xs text-[var(--ok)]",
-				children: t("historyTab.save_picks_saved")
-			}) : null,
-			valid > 1 ? /* @__PURE__ */ jsx("p", {
-				role: "note",
-				className: "text-xs text-[var(--text)]",
-				children: t("historyTab.several_blocks_note", { count: String(blocks.length) })
-			}) : null,
-			blocks && skipped > 0 ? /* @__PURE__ */ jsx("p", {
-				className: "text-xs text-[var(--muted)]",
-				children: t("historyTab.blocks_left_out", { count: String(skipped) })
-			}) : null,
-			blocks?.length ? /* @__PURE__ */ jsx("ul", {
-				className: "space-y-1",
-				children: blocks.map((block, i) => /* @__PURE__ */ jsx("li", {
-					className: "flex items-center gap-2 text-xs px-2 py-1.5 rounded bg-[var(--bg-elevated)]",
-					children: block.ok ? /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("span", {
-						className: "flex-1 min-w-0 truncate text-[var(--text)]",
-						children: previewOf(block.entry)
-					}), /* @__PURE__ */ jsxs(Btn, {
-						onClick: () => {
-							if (!save.isPending) save.mutate(block.entry);
-						},
-						"aria-disabled": save.isPending,
-						"aria-label": `${t("historyTab.save_picks_button")}: ${previewOf(block.entry)}`,
-						children: [
-							/* @__PURE__ */ jsx(Save, { size: 12 }),
-							" ",
-							t("historyTab.save_picks_button")
-						]
-					})] }) : /* @__PURE__ */ jsx("span", {
-						className: "flex-1 text-[var(--muted)]",
-						children: pickErrorText(block.error)
-					})
-				}, i))
-			}) : null,
-			/* @__PURE__ */ jsxs(Btn, {
-				onClick: check,
-				"aria-disabled": !text.trim(),
-				children: [
-					/* @__PURE__ */ jsx(Search, { size: 14 }),
-					" ",
-					t("historyTab.check_picks_button")
-				]
-			})
-		]
-	});
-}
-function SessionCard({ session, onFeedback }) {
-	return /* @__PURE__ */ jsxs("div", {
-		className: "p-4 rounded-lg bg-[var(--card)] border border-[var(--border)]",
-		children: [
-			/* @__PURE__ */ jsxs("div", {
-				className: "flex justify-between items-start mb-2",
-				children: [/* @__PURE__ */ jsx("h3", {
-					className: "text-sm font-medium text-[var(--text)]",
-					children: session.problem
-				}), /* @__PURE__ */ jsx("span", {
-					className: "text-[10px] text-[var(--muted)] whitespace-nowrap ml-2",
-					children: session.date
-				})]
-			}),
-			session.advice && /* @__PURE__ */ jsx("p", {
-				className: "text-xs text-[var(--muted)] mb-3 pl-2 border-l-2 border-[var(--border)] leading-relaxed",
-				children: session.advice
-			}),
-			session.products.length > 0 && /* @__PURE__ */ jsx("div", {
-				className: "space-y-1.5 mt-2",
-				children: session.products.map((product, i) => /* @__PURE__ */ jsx(ProductRow, {
-					name: product.name,
-					price: product.price,
-					feedback: session.feedback[product.name],
-					onFeedback: (fb) => onFeedback(product.name, fb)
-				}, i))
-			}),
-			session.products.length === 0 && session.advice && /* @__PURE__ */ jsxs("div", {
-				className: "flex items-center justify-center gap-1.5 text-[11px] text-[var(--muted)] mt-2 px-2 py-2 rounded bg-[var(--bg-elevated)]",
-				children: [/* @__PURE__ */ jsx(Lightbulb, { size: 12 }), t("historyTab.no_products_recommended_advice_was_the_solution")]
-			})
-		]
-	});
-}
-function ProductRow({ name, price, feedback, onFeedback }) {
-	const [editing, setEditing] = useState(false);
-	const showChoices = !feedback || editing;
-	return /* @__PURE__ */ jsxs("div", {
-		className: "flex items-center gap-2 text-xs px-3 py-2 rounded-lg bg-[var(--bg-elevated)]",
-		children: [
-			/* @__PURE__ */ jsx("span", {
-				className: "flex-1 text-[var(--text)] font-medium",
-				children: name
-			}),
-			price != null && /* @__PURE__ */ jsx("span", {
-				className: "text-[var(--accent)] font-semibold",
-				children: fmtCurrency(price)
-			}),
-			!showChoices ? /* @__PURE__ */ jsx(FeedbackBadge, {
-				feedback,
-				onEdit: () => setEditing(true)
-			}) : /* @__PURE__ */ jsxs("div", {
-				className: "flex gap-1",
-				children: [
-					/* @__PURE__ */ jsx("button", {
-						onClick: () => {
-							onFeedback("liked");
-							setEditing(false);
-						},
-						className: "p-1 rounded hover:bg-[var(--ok-subtle)] text-[var(--muted)] hover:text-[var(--ok)] transition-colors",
-						title: t("historyTab.liked"),
-						"aria-label": t("historyTab.mark_liked"),
-						children: /* @__PURE__ */ jsx(ThumbsUp, { size: 12 })
-					}),
-					/* @__PURE__ */ jsx("button", {
-						onClick: () => {
-							onFeedback("purchased");
-							setEditing(false);
-						},
-						className: "p-1 rounded hover:bg-[var(--accent-subtle)] text-[var(--muted)] hover:text-[var(--accent)] transition-colors",
-						title: t("historyTab.purchased"),
-						"aria-label": t("historyTab.mark_purchased"),
-						children: /* @__PURE__ */ jsx(ShoppingCart, { size: 12 })
-					}),
-					/* @__PURE__ */ jsx("button", {
-						onClick: () => {
-							onFeedback("skipped");
-							setEditing(false);
-						},
-						className: "p-1 rounded hover:bg-[var(--bg-hover)] text-[var(--muted)] transition-colors",
-						title: t("historyTab.skipped"),
-						"aria-label": t("historyTab.mark_skipped"),
-						children: /* @__PURE__ */ jsx(SkipForward, { size: 12 })
-					})
-				]
-			})
-		]
-	});
-}
-function FeedbackBadge({ feedback, onEdit }) {
-	const config = {
-		purchased: {
-			labelKey: "historyTab.purchased",
-			icon: ShoppingCart,
-			className: "bg-[var(--accent-subtle)] text-[var(--accent)]"
-		},
-		liked: {
-			labelKey: "historyTab.liked",
-			icon: ThumbsUp,
-			className: "bg-[var(--ok-subtle)] text-[var(--ok)]"
-		},
-		skipped: {
-			labelKey: "historyTab.skipped",
-			icon: SkipForward,
-			className: "bg-[var(--bg-elevated)] text-[var(--muted)]"
-		}
-	};
-	const c = config[feedback] ?? config.skipped;
-	const Icon = c.icon;
-	const label = t(c.labelKey);
-	return /* @__PURE__ */ jsxs("button", {
-		type: "button",
-		onClick: onEdit,
-		title: t("historyTab.change_feedback"),
-		"aria-label": t("historyTab.change_feedback"),
-		className: `inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-medium transition-opacity hover:opacity-80 ${c.className}`,
-		children: [/* @__PURE__ */ jsx(Icon, { size: 10 }), label]
-	});
-}
 // src/SitesTab.tsx
 /**
 * SitesTab — configured shopping sources with login state management.
@@ -2496,32 +2306,662 @@ function SitesTab() {
 		]
 	});
 }
-// src/PersonalShopperPage.tsx
+// src/AboutMe.tsx
 /**
-* PersonalShopperPage — management panel for the Personal Shopper advisor.
+* AboutMe — what the Shopper knows about the person, in one place: their
+* preferences (sizes, budget, must-avoids, in groups) and the stores they use.
 *
-* Three tabs: Preferences, History, Sites. Chat lives in the main chat
-* surface — the "Start conversation" button opens a new session pinned to
-* the personal-shopper-advisor agent through the host's chat launcher, with
-* the person's ask and a bounded copy of their saved data staged in the
-* composer (`advisorContext.ts`). The advisor has no tool that reaches this
-* app's API, so this staged message is how it learns what is saved; the
-* person sees it and sends it themselves.
+* It wraps the existing Preferences and Sites editors unchanged; this file only
+* gives them one heading each, side by side on a wide window and stacked on a
+* narrow one.
 */
-var SEGMENTS = [
+function Part({ icon, title, help, children }) {
+	return /* @__PURE__ */ jsxs("section", {
+		"aria-label": title,
+		className: "min-w-0 space-y-3",
+		children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("h3", {
+			className: "flex items-center gap-2 text-sm font-semibold text-[var(--text)]",
+			children: [icon, title]
+		}), /* @__PURE__ */ jsx("p", {
+			className: "text-xs text-[var(--muted)] mt-0.5",
+			children: help
+		})] }), children]
+	});
+}
+function AboutMe() {
+	return /* @__PURE__ */ jsxs("div", {
+		className: "grid gap-8 xl:grid-cols-2",
+		children: [/* @__PURE__ */ jsx(Part, {
+			icon: /* @__PURE__ */ jsx(Heart, {
+				size: 16,
+				className: "text-[var(--accent)]"
+			}),
+			title: t("aboutMe.likes_title"),
+			help: t("aboutMe.likes_help"),
+			children: /* @__PURE__ */ jsx(PreferencesTab, {})
+		}), /* @__PURE__ */ jsx(Part, {
+			icon: /* @__PURE__ */ jsx(Store, {
+				size: 16,
+				className: "text-[var(--accent)]"
+			}),
+			title: t("aboutMe.stores_title"),
+			help: t("aboutMe.stores_help"),
+			children: /* @__PURE__ */ jsx(SitesTab, {})
+		})]
+	});
+}
+// src/pickBlock.ts
+/**
+* The advisor's `personal-shopper` block, read back for "Save to History".
+*
+* The advisor ends a set of picks with a fenced block:
+*
+*     ```personal-shopper
+*     {"problem": "...", "advice": "...", "products": [{"name": "...", "price": 129, "url": "https://..."}]}
+*     ```
+*
+* The person pastes the reply (or just the block) into the History tab. That
+* text is untrusted: the advisor read store pages to write it, and a page can
+* carry text shaped like this block. So the parse is strict and bounded, keeps
+* only the fields History renders, refuses a non-http(s) link and a non-finite
+* or negative price, and the backend validates the result again.
+*
+* Every block in the paste is returned, in order, and the page shows each one
+* as a one-line preview. Nothing is saved until the person picks a block: the
+* page cannot tell the advisor's own block from one a quoted page carried, so
+* it never picks for them.
+*/
+var MAX_PASTE_CHARS = 5e4;
+var MAX_ADVICE = 1e3;
+var BLOCK = /```personal-shopper[ \t]*\r?\n([\s\S]*?)```/g;
+function safeUrl(value) {
+	if (value === void 0 || value === null || value === "") return void 0;
+	if (typeof value !== "string" || value.length > 2048) return null;
+	let parsed;
+	try {
+		parsed = new URL(value.trim());
+	} catch {
+		return null;
+	}
+	return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : null;
+}
+/**
+* Every `personal-shopper` block in `text`, each validated on its own, in order.
+* Only the last `MAX_BLOCKS` are kept, since the advisor puts its own block at
+* the end; `skipped` says how many earlier ones were left out.
+*
+* A paste with no fence that is one bare JSON object is read as one block, with
+* the same checks: the chat's Copy button on a code block copies only the JSON
+* inside the fence.
+*/
+function parsePickBlocks(text) {
+	if (text.length > 5e4) return {
+		ok: false,
+		error: "too_large"
+	};
+	let bodies = [...text.matchAll(BLOCK)].map((m) => m[1]);
+	if (!bodies.length) {
+		const bare = text.trim();
+		if (bare.startsWith("{") && bare.endsWith("}")) bodies = [bare];
+	}
+	if (!bodies.length) return {
+		ok: false,
+		error: "no_block"
+	};
+	const kept = bodies.slice(-5);
+	return {
+		ok: true,
+		blocks: kept.map(parseBody),
+		skipped: bodies.length - kept.length
+	};
+}
+function parseBody(body) {
+	if (body.length > 8e3) return {
+		ok: false,
+		error: "too_large"
+	};
+	let raw;
+	try {
+		raw = JSON.parse(body);
+	} catch {
+		return {
+			ok: false,
+			error: "invalid_json"
+		};
+	}
+	if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {
+		ok: false,
+		error: "not_object"
+	};
+	const record = raw;
+	const problem = clean(record.problem, 300);
+	if (!problem) return {
+		ok: false,
+		error: "missing_problem"
+	};
+	const advice = clean(record.advice, MAX_ADVICE);
+	const list = record.products ?? [];
+	if (!Array.isArray(list)) return {
+		ok: false,
+		error: "invalid_product"
+	};
+	if (list.length > 8) return {
+		ok: false,
+		error: "too_many_products"
+	};
+	const products = [];
+	for (const item of list) {
+		if (!item || typeof item !== "object" || Array.isArray(item)) return {
+			ok: false,
+			error: "invalid_product"
+		};
+		const p = item;
+		const name = clean(p.name, 200);
+		if (!name) return {
+			ok: false,
+			error: "invalid_product"
+		};
+		const product = { name };
+		const url = safeUrl(p.url);
+		if (url === null) return {
+			ok: false,
+			error: "invalid_product"
+		};
+		if (url) product.url = url;
+		if (p.price !== void 0 && p.price !== null) {
+			if (typeof p.price !== "number" || !Number.isFinite(p.price) || p.price < 0 || p.price > 1e9) return {
+				ok: false,
+				error: "invalid_product"
+			};
+			product.price = p.price;
+		}
+		products.push(product);
+	}
+	return {
+		ok: true,
+		entry: {
+			problem,
+			advice,
+			products
+		}
+	};
+}
+// src/ProductCard.tsx
+/**
+* ProductCard — one product as a card: name, store, price, and what the person
+* can do with it.
+*
+* Used for saved picks (History, with Liked / Bought / Skipped) and for picks
+* read from a pasted chat reply (with Keep, a toggle: the block's one Save
+* button saves the kept ones together as one entry). The on-page chat (a
+* later step) renders the same card for each pick in a reply.
+*
+* Nothing is written from the card itself: Keep and the feedback buttons call
+* the handlers the parent passes. The store link is shown only for an http(s)
+* URL (the backend refuses anything else too) and opens in the person's own
+* browser with no opener and no referrer.
+*
+* Watch is a placeholder until the watch list lands: it is shown so the card's
+* layout does not change later, says "Soon" on its face (a hover title does
+* not reach touch screens), and does nothing.
+*/
+var FEEDBACK = [
 	{
-		key: "preferences",
-		labelKey: "personalShopperPage.tab_preferences"
+		key: "liked",
+		labelKey: "productCard.liked",
+		icon: ThumbsUp
 	},
 	{
-		key: "history",
-		labelKey: "personalShopperPage.tab_history"
+		key: "purchased",
+		labelKey: "productCard.bought",
+		icon: ShoppingCart
 	},
 	{
-		key: "sites",
-		labelKey: "personalShopperPage.tab_sites"
+		key: "skipped",
+		labelKey: "productCard.skipped",
+		icon: SkipForward
 	}
 ];
+/** The store's host name ("rei.com") for an http(s) link, else null. */
+function storeHost(url) {
+	if (!url) return null;
+	try {
+		const parsed = new URL(url);
+		if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+		return parsed.hostname.replace(/^www\./, "") || null;
+	} catch {
+		return null;
+	}
+}
+function ProductCard({ product, feedback, onFeedback, picked, onPick }) {
+	const host = storeHost(product.url);
+	return /* @__PURE__ */ jsxs("article", {
+		"aria-label": product.name,
+		className: "flex flex-col gap-3 p-4 rounded-xl bg-[var(--card)] border border-[var(--border)]",
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "min-w-0",
+				children: [
+					/* @__PURE__ */ jsx("h4", {
+						className: "text-sm font-medium text-[var(--text)] break-words",
+						children: product.name
+					}),
+					product.price != null ? /* @__PURE__ */ jsx("div", {
+						className: "mt-1 text-sm font-semibold text-[var(--accent)]",
+						children: fmtCurrency(product.price)
+					}) : null,
+					host ? /* @__PURE__ */ jsxs("a", {
+						href: product.url,
+						target: "_blank",
+						rel: "noopener noreferrer",
+						className: "mt-1 py-1 min-h-6 inline-flex items-start gap-1 max-w-full text-xs text-[var(--accent)] hover:underline",
+						children: [
+							/* @__PURE__ */ jsx(Store, {
+								size: 12,
+								className: "flex-shrink-0 mt-0.5"
+							}),
+							/* @__PURE__ */ jsx("span", {
+								className: "min-w-0 break-all",
+								children: t("productCard.open_on", { host })
+							}),
+							/* @__PURE__ */ jsx(ExternalLink, {
+								size: 12,
+								className: "flex-shrink-0 mt-0.5"
+							})
+						]
+					}) : null
+				]
+			}),
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex flex-wrap items-center gap-2",
+				children: [onPick ? /* @__PURE__ */ jsxs(Btn, {
+					onClick: onPick,
+					"aria-pressed": !!picked,
+					"aria-label": t("productCard.keep_named", { name: product.name }),
+					children: [picked ? /* @__PURE__ */ jsx(Check, { size: 14 }) : /* @__PURE__ */ jsx(CirclePlus, { size: 14 }), picked ? t("productCard.kept") : t("productCard.keep")]
+				}) : null, /* @__PURE__ */ jsxs(Btn, {
+					"aria-disabled": true,
+					title: t("productCard.watch_soon"),
+					"aria-label": `${t("productCard.watch")}: ${t("productCard.watch_soon")}`,
+					className: "opacity-60 cursor-not-allowed",
+					children: [
+						/* @__PURE__ */ jsx(Eye, { size: 14 }),
+						" ",
+						t("productCard.watch"),
+						/* @__PURE__ */ jsxs("span", {
+							className: "text-xs text-[var(--muted)]",
+							children: ["· ", t("productCard.watch_soon_short")]
+						})
+					]
+				})]
+			}),
+			onFeedback ? /* @__PURE__ */ jsx("div", {
+				role: "group",
+				"aria-label": t("productCard.how_did_it_go"),
+				className: "flex flex-wrap gap-1.5 pt-3 border-t border-[var(--border)]",
+				children: FEEDBACK.map(({ key, labelKey, icon: Icon }) => {
+					const on = feedback === key;
+					return /* @__PURE__ */ jsxs("button", {
+						type: "button",
+						"aria-pressed": on,
+						onClick: () => onFeedback(key),
+						className: `inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border transition-colors ${on ? "bg-[var(--accent-subtle)] text-[var(--accent)] border-[var(--accent)]" : "border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)]"}`,
+						children: [
+							/* @__PURE__ */ jsx(Icon, { size: 12 }),
+							" ",
+							t(labelKey)
+						]
+					}, key);
+				})
+			}) : null
+		]
+	});
+}
+// src/HistoryTab.tsx
+/**
+* HistoryTab — "Saved picks": the picks the person kept, as product cards with
+* Liked / Bought / Skipped, and a search over them.
+*
+* Picks are added by "Add picks from a chat" (folded by default): the person
+* pastes the advisor's reply, the page shows each `personal-shopper` block in
+* it with its products as cards (`pickBlock.ts`). Every product starts kept;
+* the person can drop any with its Keep toggle, and the block's one Save posts
+* the block with the kept products to `POST /history` as ONE entry. One ask is
+* one entry: the advisor's next chat reads only the last few entries, so an
+* ask split into one entry per product would crowd out every other ask. A
+* block with no products saves its advice alone. The page cannot read the
+* chat itself; the on-page chat (a later step) replaces the paste.
+*/
+async function fetchHistory(shopApi, limit = 20) {
+	return shopApi.get(`/history?limit=${limit}`);
+}
+async function addHistory(shopApi, entry) {
+	await shopApi.post("/history", entry);
+}
+async function updateFeedback(shopApi, historyId, product, feedback) {
+	await shopApi.put(`/history/${historyId}/feedback`, {
+		product,
+		feedback
+	});
+}
+function HistoryTab() {
+	const queryClient = useQueryClient();
+	const shopApi = useShopApi();
+	const [searchQuery, setSearchQuery] = useState("");
+	const [pasteOpen, setPasteOpen] = useState(false);
+	const openButton = useRef(null);
+	const focusOpen = useRef(false);
+	useEffect(() => {
+		if (!pasteOpen && focusOpen.current) {
+			focusOpen.current = false;
+			openButton.current?.focus();
+		}
+	}, [pasteOpen]);
+	const { data, isLoading } = useQuery({
+		queryKey: ["personal-shopper", "history"],
+		queryFn: () => fetchHistory(shopApi)
+	});
+	const feedbackMutation = useMutation({
+		mutationFn: ({ historyId, product, feedback }) => updateFeedback(shopApi, historyId, product, feedback),
+		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["personal-shopper", "history"] })
+	});
+	const sessions = data?.sessions ?? [];
+	const q = searchQuery.trim().toLowerCase();
+	const filtered = q ? sessions.filter((s) => s.problem.toLowerCase().includes(q) || s.advice.toLowerCase().includes(q) || s.products.some((p) => p.name.toLowerCase().includes(q))) : sessions;
+	if (isLoading) return /* @__PURE__ */ jsx("div", {
+		className: "text-sm text-[var(--muted)] py-8 text-center",
+		children: t("historyTab.loading_history")
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		className: "space-y-4",
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex flex-wrap items-center gap-2",
+				children: [sessions.length > 0 ? /* @__PURE__ */ jsxs("div", {
+					className: "relative flex-1 min-w-[12rem]",
+					children: [/* @__PURE__ */ jsx(Search, {
+						size: 14,
+						className: "absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]"
+					}), /* @__PURE__ */ jsx(Input, {
+						value: searchQuery,
+						onChange: (e) => setSearchQuery(e.target.value),
+						placeholder: t("historyTab.search_past_sessions"),
+						"aria-label": t("historyTab.search_label"),
+						className: "pl-8 w-full"
+					})]
+				}) : null, !pasteOpen ? /* @__PURE__ */ jsxs(Btn, {
+					ref: openButton,
+					onClick: () => setPasteOpen(true),
+					"aria-expanded": false,
+					children: [
+						/* @__PURE__ */ jsx(ClipboardPaste, { size: 14 }),
+						" ",
+						t("historyTab.add_from_chat")
+					]
+				}) : null]
+			}),
+			pasteOpen ? /* @__PURE__ */ jsx(SavePicks, { onClose: () => {
+				focusOpen.current = true;
+				setPasteOpen(false);
+			} }) : null,
+			sessions.length === 0 && /* @__PURE__ */ jsx(EmptyState, {
+				icon: /* @__PURE__ */ jsx(Clock, { size: 28 }),
+				title: t("historyTab.no_history_yet"),
+				subtitle: t("historyTab.your_past_advisor_conversations_and_recommendati")
+			}),
+			sessions.length > 0 && filtered.length === 0 && /* @__PURE__ */ jsx("p", {
+				className: "text-sm text-[var(--muted)] py-4 text-center",
+				children: t("historyTab.no_sessions_matching", { query: searchQuery })
+			}),
+			feedbackMutation.isError ? /* @__PURE__ */ jsx(ErrorNotice, {
+				message: feedbackMutation.error.message,
+				askAgent: true
+			}) : null,
+			filtered.map((session) => /* @__PURE__ */ jsx(SessionCard, {
+				session,
+				onFeedback: (product, feedback) => feedbackMutation.mutate({
+					historyId: session.id,
+					product,
+					feedback
+				})
+			}, session.id))
+		]
+	});
+}
+function pickErrorText(error) {
+	if (error === "no_block") return t("historyTab.pick_error_no_block");
+	if (error === "too_large") return t("historyTab.pick_error_too_large");
+	return t("historyTab.pick_error_invalid", { code: error });
+}
+function SavePicks({ onClose }) {
+	const queryClient = useQueryClient();
+	const shopApi = useShopApi();
+	const [text, setText] = useState("");
+	const [checkError, setCheckError] = useState(null);
+	const [blocks, setBlocks] = useState(null);
+	const [skipped, setSkipped] = useState(0);
+	const [dropped, setDropped] = useState(/* @__PURE__ */ new Set());
+	const [paste, setPaste] = useState(0);
+	const [saved, setSaved] = useState(/* @__PURE__ */ new Set());
+	const save = useMutation({
+		mutationFn: ({ entry }) => addHistory(shopApi, entry),
+		onSuccess: (_data, { key }) => {
+			setSaved((prev) => new Set(prev).add(key));
+			queryClient.invalidateQueries({ queryKey: ["personal-shopper", "history"] });
+		}
+	});
+	const check = () => {
+		if (!text.trim() || save.isPending) return;
+		save.reset();
+		const parsed = parsePickBlocks(text);
+		if (!parsed.ok) {
+			setCheckError(parsed.error);
+			setBlocks(null);
+			return;
+		}
+		setCheckError(null);
+		setBlocks(parsed.blocks);
+		setSkipped(parsed.skipped);
+	};
+	const toggle = (key) => setDropped((prev) => {
+		const next = new Set(prev);
+		if (!next.delete(key)) next.add(key);
+		return next;
+	});
+	const valid = blocks?.filter((b) => b.ok).length ?? 0;
+	return /* @__PURE__ */ jsxs("section", {
+		"aria-label": t("historyTab.save_picks_title"),
+		className: "p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3",
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex items-start gap-2",
+				children: [/* @__PURE__ */ jsxs("div", {
+					className: "flex-1 min-w-0",
+					children: [/* @__PURE__ */ jsx("h3", {
+						className: "text-sm font-medium text-[var(--text)]",
+						children: t("historyTab.save_picks_title")
+					}), /* @__PURE__ */ jsx("p", {
+						className: "text-xs text-[var(--muted)] mt-0.5",
+						children: t("historyTab.save_picks_help")
+					})]
+				}), /* @__PURE__ */ jsx("button", {
+					type: "button",
+					onClick: onClose,
+					"aria-label": t("historyTab.close_paste"),
+					className: "p-1 rounded text-[var(--muted)] hover:text-[var(--text)]",
+					children: /* @__PURE__ */ jsx(X, { size: 14 })
+				})]
+			}),
+			/* @__PURE__ */ jsx("textarea", {
+				autoFocus: true,
+				value: text,
+				onChange: (e) => {
+					setText(e.target.value);
+					setCheckError(null);
+					setBlocks(null);
+					setDropped(/* @__PURE__ */ new Set());
+					setPaste((n) => n + 1);
+					if (!save.isPending) save.reset();
+				},
+				maxLength: MAX_PASTE_CHARS,
+				rows: 3,
+				"aria-label": t("historyTab.save_picks_label"),
+				className: "w-full text-xs font-mono p-2 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] text-[var(--text)]"
+			}),
+			/* @__PURE__ */ jsxs(Btn, {
+				onClick: check,
+				"aria-disabled": !text.trim() || save.isPending,
+				children: [
+					/* @__PURE__ */ jsx(Search, { size: 14 }),
+					" ",
+					t("historyTab.check_picks_button")
+				]
+			}),
+			checkError ? /* @__PURE__ */ jsx(ErrorNotice, { message: pickErrorText(checkError) }) : null,
+			save.isError ? /* @__PURE__ */ jsx(ErrorNotice, { message: t("historyTab.save_picks_failed", { code: save.error.message }) }) : null,
+			valid > 1 ? /* @__PURE__ */ jsx("p", {
+				role: "note",
+				className: "text-xs text-[var(--text)]",
+				children: t("historyTab.several_blocks_note", { count: String(blocks.length) })
+			}) : null,
+			blocks && skipped > 0 ? /* @__PURE__ */ jsx("p", {
+				className: "text-xs text-[var(--muted)]",
+				children: t("historyTab.blocks_left_out", { count: String(skipped) })
+			}) : null,
+			blocks?.map((block, i) => {
+				if (!block.ok) return /* @__PURE__ */ jsx("p", {
+					className: "text-xs text-[var(--muted)]",
+					children: pickErrorText(block.error)
+				}, i);
+				const { entry } = block;
+				const kept = entry.products.filter((_, j) => !dropped.has(`${i}:${j}`));
+				const key = `${paste}:${i}`;
+				const isSaved = saved.has(key);
+				const busy = save.isPending && save.variables?.key === key;
+				const label = entry.products.length === 0 ? t("historyTab.save_advice") : kept.length === 1 ? t("historyTab.save_kept_one") : t("historyTab.save_kept", { count: String(kept.length) });
+				return /* @__PURE__ */ jsxs("div", {
+					className: "space-y-2 pt-3 border-t border-[var(--border)]",
+					children: [
+						/* @__PURE__ */ jsxs("h4", {
+							className: "text-sm font-medium text-[var(--text)]",
+							children: [
+								"“",
+								entry.problem,
+								"”"
+							]
+						}),
+						entry.advice ? /* @__PURE__ */ jsx("p", {
+							className: "text-xs text-[var(--muted)]",
+							children: entry.advice
+						}) : null,
+						entry.products.length > 0 ? /* @__PURE__ */ jsx("div", {
+							className: "grid gap-3 sm:grid-cols-2",
+							children: entry.products.map((product, j) => /* @__PURE__ */ jsx(ProductCard, {
+								product,
+								picked: !dropped.has(`${i}:${j}`),
+								onPick: isSaved ? void 0 : () => toggle(`${i}:${j}`)
+							}, j))
+						}) : /* @__PURE__ */ jsxs("p", {
+							className: "flex items-center gap-1.5 text-xs text-[var(--muted)]",
+							children: [
+								/* @__PURE__ */ jsx(Lightbulb, { size: 12 }),
+								" ",
+								t("historyTab.advice_only_block")
+							]
+						}),
+						isSaved ? /* @__PURE__ */ jsxs("p", {
+							role: "status",
+							className: "inline-flex items-center gap-1 text-xs text-[var(--ok)]",
+							children: [
+								/* @__PURE__ */ jsx(Check, { size: 14 }),
+								" ",
+								t("historyTab.save_picks_saved")
+							]
+						}) : /* @__PURE__ */ jsxs(Btn, {
+							primary: true,
+							onClick: () => {
+								if (save.isPending || entry.products.length > 0 && kept.length === 0) return;
+								save.mutate({
+									entry: {
+										...entry,
+										products: kept
+									},
+									key
+								});
+							},
+							"aria-disabled": save.isPending || entry.products.length > 0 && kept.length === 0,
+							"aria-busy": busy,
+							"aria-label": `${label}: “${entry.problem}”`,
+							children: [
+								/* @__PURE__ */ jsx(Bookmark, { size: 14 }),
+								" ",
+								label
+							]
+						})
+					]
+				}, i);
+			})
+		]
+	});
+}
+function SessionCard({ session, onFeedback }) {
+	return /* @__PURE__ */ jsxs("section", {
+		className: "space-y-3 p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]",
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "flex justify-between items-start gap-2",
+				children: [/* @__PURE__ */ jsx("h3", {
+					className: "text-sm font-semibold text-[var(--text)]",
+					children: session.problem
+				}), /* @__PURE__ */ jsx("span", {
+					className: "text-xs text-[var(--muted)] whitespace-nowrap",
+					children: session.date
+				})]
+			}),
+			session.advice && /* @__PURE__ */ jsx("p", {
+				className: "text-sm text-[var(--muted)] leading-relaxed",
+				children: session.advice
+			}),
+			session.products.length > 0 ? /* @__PURE__ */ jsx("div", {
+				className: "grid gap-3 sm:grid-cols-2",
+				children: session.products.map((product, i) => /* @__PURE__ */ jsx(ProductCard, {
+					product,
+					feedback: session.feedback[product.name],
+					onFeedback: (fb) => onFeedback(product.name, fb)
+				}, i))
+			}) : session.advice ? /* @__PURE__ */ jsxs("div", {
+				className: "flex items-center gap-1.5 text-xs text-[var(--muted)]",
+				children: [/* @__PURE__ */ jsx(Lightbulb, { size: 12 }), t("historyTab.no_products_recommended_advice_was_the_solution")]
+			}) : null
+		]
+	});
+}
+// src/PersonalShopperPage.tsx
+/**
+* PersonalShopperPage — the Personal Shopper's one page.
+*
+* Top: the conversation spot, with one question ("What are you shopping
+* for?") and one button. Beside it, a short "how it works" card. Below, two
+* tabs: Saved picks (History, as product cards) and About me (preferences and
+* stores in one place).
+*
+* The button opens a new chat pinned to the personal-shopper-advisor agent
+* through the host's chat launcher, with the person's ask and a bounded copy of
+* their saved data staged in the composer (`advisorContext.ts`). The advisor
+* has no tool that reaches this app's API, so this staged message is how it
+* learns what is saved; the person sees it and sends it themselves.
+*
+* The conversation spot is where the on-page chat goes in a later step: that
+* step replaces this card's input with the chat embed's own composer, so the
+* page keeps exactly one text box for asking.
+*/
+var SEGMENTS = [{
+	key: "picks",
+	labelKey: "personalShopperPage.tab_saved_picks"
+}, {
+	key: "about",
+	labelKey: "personalShopperPage.tab_about_me"
+}];
 /**
 * The advisor's session contract. App-owned workstreams choose their memory
 * contract explicitly, so a general chat preference must not silently alter
@@ -2537,7 +2977,7 @@ var ADVISOR_LAUNCH = {
 	sessionFolder: false
 };
 function PersonalShopperPage() {
-	const [activeTab, setActiveTab] = useState("preferences");
+	const [activeTab, setActiveTab] = useState("picks");
 	const [createError, setCreateError] = useState(null);
 	const [ask, setAsk] = useState("");
 	const [preparing, setPreparing] = useState(false);
@@ -2566,72 +3006,119 @@ function PersonalShopperPage() {
 		preparing,
 		shopApi
 	]);
-	return /* @__PURE__ */ jsxs("div", {
-		className: "flex flex-col h-full",
-		children: [
-			/* @__PURE__ */ jsx(PageHeader, {
+	return /* @__PURE__ */ jsx("div", {
+		className: "h-full overflow-y-auto",
+		children: /* @__PURE__ */ jsxs("div", {
+			className: "max-w-5xl mx-auto pb-8",
+			children: [/* @__PURE__ */ jsx(PageHeader, {
 				title: t("personalShopperPage.personal_shopper"),
-				subtitle: t("personalShopperPage.your_life_problem_advisor_solves_first_shops_sec")
-			}),
-			/* @__PURE__ */ jsxs("div", {
-				className: "mx-4 mb-4 p-4 rounded-xl bg-[var(--card)] border border-[var(--border)] flex items-center gap-4",
-				children: [
-					/* @__PURE__ */ jsx("div", {
-						className: "w-10 h-10 rounded-lg bg-[var(--accent-subtle)] flex items-center justify-center flex-shrink-0",
-						children: /* @__PURE__ */ jsx(ShoppingBag, {
-							size: 20,
-							className: "text-[var(--accent)]"
-						})
-					}),
-					/* @__PURE__ */ jsxs("div", {
-						className: "flex-1 min-w-0",
+				subtitle: t("personalShopperPage.subtitle")
+			}), /* @__PURE__ */ jsxs("div", {
+				className: "px-4 md:px-6 space-y-6",
+				children: [/* @__PURE__ */ jsxs("div", {
+					className: "flex flex-col gap-4 lg:flex-row",
+					children: [/* @__PURE__ */ jsxs("section", {
+						"data-slot": "conversation",
+						"aria-labelledby": "ps-ask-title",
+						className: "flex-1 min-w-0 lg:self-start p-5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-3",
 						children: [
-							/* @__PURE__ */ jsx(Input, {
-								value: ask,
-								onChange: (e) => setAsk(e.target.value),
-								...ime.bindEnter({ onEnter: () => void startAdvisorSession() }),
-								maxLength: 500,
-								placeholder: t("personalShopperPage.say_something_like_help_me_find_running_shoes_or"),
-								"aria-label": t("personalShopperPage.ask_label")
+							/* @__PURE__ */ jsx("h2", {
+								id: "ps-ask-title",
+								className: "text-base font-semibold text-[var(--text)]",
+								children: t("personalShopperPage.ask_title")
+							}),
+							/* @__PURE__ */ jsxs("div", {
+								className: "flex flex-col gap-2 sm:flex-row",
+								children: [/* @__PURE__ */ jsx(Input, {
+									value: ask,
+									onChange: (e) => setAsk(e.target.value),
+									...ime.bindEnter({ onEnter: () => void startAdvisorSession() }),
+									maxLength: 500,
+									placeholder: t("personalShopperPage.ask_placeholder"),
+									"aria-label": t("personalShopperPage.ask_label"),
+									className: "w-full flex-1"
+								}), /* @__PURE__ */ jsxs(Btn, {
+									onClick: () => void startAdvisorSession(),
+									"aria-disabled": preparing,
+									"aria-busy": preparing,
+									primary: true,
+									className: "justify-center",
+									children: [/* @__PURE__ */ jsx(MessageCircle, { size: 14 }), preparing ? t("personalShopperPage.preparing") : t("personalShopperPage.ask_button")]
+								})]
 							}),
 							/* @__PURE__ */ jsx("p", {
-								className: "text-xs text-[var(--muted)] mt-1",
-								children: t("personalShopperPage.start_with_saved_notes")
+								className: "text-xs text-[var(--muted)]",
+								children: t("personalShopperPage.ask_note")
 							}),
 							/* @__PURE__ */ jsx(ErrorNotice, {
-								className: "mt-1",
 								message: createError ? t("personalShopperPage.start_conversation_failed", { code: createError }) : null,
-								askAgent: activeTab === "history" && !ask.trim()
+								askAgent: activeTab === "picks" && !ask.trim()
 							})
 						]
-					}),
-					/* @__PURE__ */ jsxs(Btn, {
-						onClick: () => void startAdvisorSession(),
-						"aria-disabled": preparing,
-						"aria-busy": preparing,
-						primary: true,
-						children: [/* @__PURE__ */ jsx(MessageCirclePlus, { size: 14 }), preparing ? t("personalShopperPage.preparing") : t("personalShopperPage.start_advisor_conversation")]
-					})
-				]
+					}), /* @__PURE__ */ jsx(HowItWorks, {})]
+				}), /* @__PURE__ */ jsxs("div", {
+					className: "space-y-4",
+					children: [
+						/* @__PURE__ */ jsx(SegmentedControl, {
+							value: activeTab,
+							onChange: (v) => setActiveTab(v),
+							segments: SEGMENTS.map((s) => ({
+								key: s.key,
+								label: t(s.labelKey)
+							}))
+						}),
+						activeTab === "picks" && /* @__PURE__ */ jsx(HistoryTab, {}),
+						activeTab === "about" && /* @__PURE__ */ jsx(AboutMe, {})
+					]
+				})]
+			})]
+		})
+	});
+}
+var STEPS = [
+	{
+		icon: MessageCircle,
+		key: "personalShopperPage.how_step_ask"
+	},
+	{
+		icon: Search,
+		key: "personalShopperPage.how_step_look"
+	},
+	{
+		icon: Bookmark,
+		key: "personalShopperPage.how_step_keep"
+	},
+	{
+		icon: UserRound,
+		key: "personalShopperPage.how_step_buy"
+	}
+];
+function HowItWorks() {
+	return /* @__PURE__ */ jsxs("aside", {
+		"aria-labelledby": "ps-how-title",
+		className: "lg:w-[340px] flex-shrink-0 lg:self-start flex flex-col gap-3 p-5 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)]",
+		children: [
+			/* @__PURE__ */ jsx("h2", {
+				id: "ps-how-title",
+				className: "hidden lg:block text-sm font-semibold text-[var(--text)]",
+				children: t("personalShopperPage.how_title")
 			}),
-			/* @__PURE__ */ jsx("div", {
-				className: "px-4 pb-2",
-				children: /* @__PURE__ */ jsx(SegmentedControl, {
-					value: activeTab,
-					onChange: (v) => setActiveTab(v),
-					segments: SEGMENTS.map((s) => ({
-						key: s.key,
-						label: t(s.labelKey)
-					}))
-				})
+			/* @__PURE__ */ jsx("ol", {
+				className: "hidden lg:block space-y-2",
+				children: STEPS.map(({ icon: Icon, key }) => /* @__PURE__ */ jsxs("li", {
+					className: "flex items-start gap-2 text-sm text-[var(--text)]",
+					children: [/* @__PURE__ */ jsx(Icon, {
+						size: 14,
+						className: "mt-0.5 flex-shrink-0 text-[var(--accent)]"
+					}), /* @__PURE__ */ jsx("span", { children: t(key) })]
+				}, key))
 			}),
-			/* @__PURE__ */ jsxs("div", {
-				className: "flex-1 overflow-y-auto px-4 pb-4",
-				children: [
-					activeTab === "preferences" && /* @__PURE__ */ jsx(PreferencesTab, {}),
-					activeTab === "history" && /* @__PURE__ */ jsx(HistoryTab, {}),
-					activeTab === "sites" && /* @__PURE__ */ jsx(SitesTab, {})
-				]
+			/* @__PURE__ */ jsxs("p", {
+				className: "flex items-start gap-2 text-xs text-[var(--muted)]",
+				children: [/* @__PURE__ */ jsx(ShieldCheck, {
+					size: 14,
+					className: "flex-shrink-0 text-[var(--ok)]"
+				}), t("personalShopperPage.never_buys")]
 			})
 		]
 	});

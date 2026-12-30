@@ -1,5 +1,5 @@
 /**
- * The start button opens the advisor through the host's chat launcher with the
+ * The Ask button opens the advisor through the host's chat launcher with the
  * advisor's session contract: persistent memory and no per-chat session folder.
  * The built-in got this by creating the slot itself; a bundle must ask the
  * launcher, and a launch without these two options would silently take the
@@ -44,7 +44,7 @@ beforeEach(() => {
   data.fail = false
 })
 
-const startButton = () => screen.getByRole('button', { name: 'Start advisor conversation' })
+const startButton = () => screen.getByRole('button', { name: 'Ask' })
 
 describe('starting an advisor conversation', () => {
   it('opens a plain new session when nothing is saved and nothing typed', async () => {
@@ -62,7 +62,7 @@ describe('starting an advisor conversation', () => {
     data.preferences = [{ id: 'a', text: 'Shoe size US 10', tags: ['Sizes'] }]
     data.sites = [{ id: 's', name: 'Running Warehouse', url: 'https://www.runningwarehouse.com' }]
     renderWithProviders(<PersonalShopperPage />)
-    fireEvent.change(screen.getByRole('textbox', { name: 'What do you need help with?' }), {
+    fireEvent.change(screen.getByRole('textbox', { name: 'What are you shopping for?' }), {
       target: { value: 'running shoes for bad knees' },
     })
     fireEvent.click(startButton())

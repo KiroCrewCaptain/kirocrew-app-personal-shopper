@@ -202,7 +202,7 @@ def format_advisor_message(
     if sites:
         sections.append(
             (
-                "Stores I keep in my Sites list:",
+                "My stores:",
                 [
                     f"- {clean(s.get('name'), 80)}: {clean(s.get('url'), 200)}"
                     for s in sites[:MAX_SITES]
@@ -212,7 +212,7 @@ def format_advisor_message(
     if history:
         sections.append(
             (
-                "Recent picks from my History (with my feedback):",
+                "My recent saved picks (with my feedback):",
                 [_history_line(h) for h in history[:MAX_HISTORY]],
             )
         )
