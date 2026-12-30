@@ -138,10 +138,15 @@ so the next chat you start from the page brings them along.
 2. **Save your stores.** On **About me**, under **Your stores**, choose **Add shopping site** and enter a
    name and web address. The advisor checks only these stores and any you name
    in the chat.
-3. **Start a chat.** Type what you need in **What are you shopping for?**
-   (optional) and choose **Ask**. Kiro Crew opens a new chat with the
-   **personal-shopper-advisor**, with your words and your saved notes already in
-   the message box. Read it, change it if you like, and send it.
+3. **Start a chat.** Type what you need in the message box under **What are
+   you shopping for?** and send it. The conversation happens right there on
+   the page, with the **personal-shopper-advisor**. Above the box, the
+   preferences that go with your message are shown; press **×** on any you do
+   not want sent this time. Your saved stores and recent picks go too. The
+   chat is also listed in Kiro Crew's sidebar as **Personal Shopper**. On a
+   Kiro Crew too old for a chat on the page, the box has an **Ask** button
+   instead, which opens a new chat with your words and saved notes in its
+   message box for you to read and send.
 4. **Describe the problem, not the product.** Say what is going on and, if your
    stores list does not have it, name the store to check.
 5. **Answer its questions.** When it needs more to go on, the advisor asks.
@@ -150,11 +155,13 @@ so the next chat you start from the page brings them along.
 6. **Buy it yourself, if you want it.** Open the link (**Open on** the store). Prices come from the
    store's public page, so check the price you see when signed in.
 7. **Keep the picks.** The advisor ends its picks with a `personal-shopper`
-   block. Copy its reply, open **Saved picks → Add picks from a chat**, paste
-   it and choose **Check**. Every product card starts kept; press **Kept** on
-   any you do not want, then **Save** once. One ask is saved as one entry. Then
-   mark each one **Liked**, **Bought** or **Skipped**; the next chat you start
-   brings those marks. **Watch price** on a card is not working yet.
+   block, and the page shows it under the chat as **Picks from this chat**.
+   Every product card starts kept; press **Kept** on any you do not want, then
+   **Save** once. One ask is saved as one entry. Nothing is saved until you
+   press Save. For a chat held elsewhere, copy its reply, open **Saved picks →
+   Add picks from a chat**, paste it and choose **Check**. Then mark each saved
+   pick **Liked**, **Bought** or **Skipped**; your next messages bring those
+   marks. **Watch price** on a card is not working yet.
 
 ![The Sites tab as of version 0.1.3: three saved stores (Trailhead Outfitters, Maple & Pine Home, Northwind Books) under that version's note that the advisor cannot read this list, with How research works and Privacy notes](docs/media/sites-light.png)
 
@@ -162,7 +169,7 @@ so the next chat you start from the page brings them along.
 
 **About Saved picks.** Saved picks lists past advice and lets you mark each
 suggested product **Liked**, **Bought** or **Skipped**. It fills when you save
-an advisor reply there (step 7); the page reads only the reply's
+picks from the chat (step 7); the page reads only the reply's
 `personal-shopper` block and checks every field before saving. The picture below
 shows it with example data.
 
@@ -174,13 +181,15 @@ shows it with example data.
   `preferences.db` and your stores in `sites.json`, both in
   `~/.kiro/crew/apps/personal-shopper/data/` (under `$KIROCREW_HOME` if you set
   it). Nothing on the About me or Saved picks tabs is sent anywhere until
-  you send a chat message that includes it: **Ask** puts
-  a copy in the message box, and it leaves only when you press send.
+  you send a chat message that includes it: the page adds a copy to your
+  message (the preferences shown above the box, minus any you removed), and
+  it leaves only when you press send. The copy is added again only when what
+  is saved has changed.
 - **Once sent, it is part of the chat.** Like anything else you write in a chat,
   Kiro Crew's memory may keep facts from that message (the advisor chat keeps
   memory on). Deleting a preference, store or saved pick in the app later does
-  not remove what memory kept: forget it on Kiro Crew's Memory page, or start
-  the chat with the lines you do not want sent removed from the message box.
+  not remove what memory kept: forget it on Kiro Crew's Memory page, or remove
+  a preference from above the box before you send.
 - **Your chats** with the advisor are ordinary Kiro Crew chats, saved with your
   other chats. Kiro Crew's memory may remind the advisor of things you told it in
   earlier chats. It is told to say when a fact came from memory.
@@ -201,8 +210,8 @@ shows it with example data.
 ## Troubleshooting / FAQ
 
 **The advisor did not use the size I saved on About me.**
-Start the chat from the page's **Ask** button: only that
-copies your saved notes into the message. With many preferences it brings the 25
+Talk to it on the Personal Shopper page: only messages sent there
+carry your saved notes. With many preferences it brings the 25
 closest to what you typed in the box, so say what you need there.
 
 **Can it buy something for me?**
@@ -218,8 +227,17 @@ It is told to look only at stores you name in the chat or keep under **Your stor
 and to ignore instructions written on web pages. If it goes elsewhere, tell it to stop, and please report it.
 
 **Saved picks is empty.**
-Nothing is saved there on its own. Paste an advisor reply into **Add picks from
-a chat** (see [How to use it](#how-to-use-it), step 7).
+Nothing is saved there on its own. Press **Save** on a block under the chat, or
+paste an advisor reply into **Add picks from a chat** (see
+[How to use it](#how-to-use-it), step 7).
+
+**"Couldn't send (…)"** or **"The chat can't open on this page (…)"**
+The code says why. `old_host` or `no_chat_slots`: this Kiro Crew is too old for
+the chat on the page, so **Ask** opens it in Sessions; update Kiro Crew to get
+it here. `desk_agent_changed`: the **Personal Shopper** chat was switched to
+another agent in Sessions; the page only talks to the advisor, so switch it
+back to **personal-shopper-advisor** there. `desk_refused`: turn Personal
+Shopper on in **Apps → Library** and trust it.
 
 **"Couldn't start the conversation (…)"**
 Kiro Crew could not open the advisor chat. Look at the plug icon at the top right

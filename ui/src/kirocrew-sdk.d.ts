@@ -52,6 +52,43 @@ declare module '@kirocrew/app-sdk' {
   export function activeLocale(): string
   export function fmtNumber(value: number, options?: NumberOptions): string
 
+  /** What the embed passes its `onSend` with each send. */
+  export interface ChatEmbedSendMeta {
+    sendId?: string
+    files?: string[]
+    pastes?: unknown[]
+  }
+
+  /** One read of the session that landed (`onRead`, level 47+). */
+  export interface ChatEmbedRead {
+    at: number
+    running: boolean
+  }
+
+  export type ChatEmbedHideKey =
+    | 'header'
+    | 'attach'
+    | 'stop'
+    | 'queue'
+    | 'toolDetails'
+    | 'followUps'
+    | 'thinking'
+
+  export interface ChatEmbedProps {
+    slotKey: string
+    placeholder?: string
+    frameless?: boolean
+    startAtBottom?: boolean
+    onSend?: (message: string, meta?: ChatEmbedSendMeta) => Promise<unknown> | void
+    aboveComposer?: import('react').ReactNode
+    composerMaxHeight?: number
+    hide?: readonly ChatEmbedHideKey[]
+    onRead?: (read: ChatEmbedRead) => void
+  }
+
+  // Read through hostSdk.ts only: not a name every supported host exports.
+  export const ChatEmbed: import('react').ComponentType<ChatEmbedProps> | undefined
+
   // Level 1 (read through hostSdk.ts only).
   export const fmtCurrency:
     | ((value: number, currency?: string, options?: NumberOptions) => string)

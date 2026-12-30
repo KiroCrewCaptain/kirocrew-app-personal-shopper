@@ -1,9 +1,9 @@
 {
   "manifest": {
-    "description": "Un asesor personal que investiga tiendas reales y ayuda a resolver problemas que puede que no terminen en una compra. Si empiezas el chat desde la app, trae tus preferencias, tiendas y recomendaciones recientes guardadas, para que las revises antes de enviar. Nunca compra nada: eso lo haces tú.",
+    "description": "Un asesor personal que investiga tiendas reales y ayuda a resolver problemas que puede que no terminen en una compra. Hablas con él en la propia página de la app: lo que envías lleva tus preferencias, tiendas y recomendaciones recientes guardadas, y sus recomendaciones aparecen como tarjetas que puedes guardar. Nunca compra nada: eso lo haces tú.",
     "display_name": "Personal Shopper",
     "highlight_1": "Diagnostica el problema antes de recomendar nada: a veces la respuesta no es una compra",
-    "highlight_2": "Al empezar un chat desde la app se incluyen las preferencias más cercanas a tu pregunta, tus tiendas y recomendaciones recientes; las ves antes de enviar",
+    "highlight_2": "La conversación ocurre en la página de la app, con las preferencias más cercanas a tu pregunta, tus tiendas y recomendaciones recientes; puedes quitar cualquier preferencia antes de enviar",
     "highlight_3": "Investiga solo las tiendas que le nombres, y avisa de que los precios vienen de páginas públicas, no de tu cuenta",
     "highlight_4": "No tiene forma de llegar al carrito ni al pago",
     "highlight_5": "Organiza tus preferencias guardadas en grupos en la pestaña Sobre mí",
@@ -46,7 +46,8 @@
     "ask_title": "¿Qué estás buscando?",
     "ask_placeholder": "Botas de lluvia por menos de 120 $, un regalo para una niña de 9 años…",
     "ask_button": "Preguntar",
-    "ask_note": "Abre un chat con tus tallas, tiendas y selecciones recientes. Las revisas antes de enviar.",
+    "ask_note": "Tus tallas, tiendas y recomendaciones recientes guardadas van con lo que envías.",
+    "ask_handoff_note": "Abre un chat con tus tallas, tiendas y selecciones recientes. Las revisas antes de enviar.",
     "tab_saved_picks": "Selecciones guardadas",
     "tab_about_me": "Sobre mí",
     "how_title": "Cómo funciona",
@@ -121,5 +122,19 @@
   },
   "common": {
     "something_went_wrong": "Algo ha ido mal"
+  },
+  "desk": {
+    "opening": "Abriendo tu chat…",
+    "goes_along": "Va con tu mensaje:",
+    "leave_out": "Quitar: {{text}}",
+    "more": "+{{count}} más",
+    "left_out": "{{count}} quitadas",
+    "bring_back": "Volver a incluirlas",
+    "no_notes": "Aún no hay nada guardado. Añade tallas, presupuestos y tiendas en Sobre mí.",
+    "send_failed": "No se pudo enviar ({{code}})",
+    "picks_title": "Recomendaciones de este chat",
+    "picks_help": "No se guarda nada hasta que pulses Guardar.",
+    "picks_invalid": "No se pudieron leer {{count}} bloque(s) de las respuestas.",
+    "fallback_note": "El chat no puede abrirse en esta página ({{code}}). «Preguntar» lo abre en Sesiones."
   }
 }

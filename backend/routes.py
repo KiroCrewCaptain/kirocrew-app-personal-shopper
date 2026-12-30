@@ -26,6 +26,10 @@ dashboard; an app token admitted by its manifest grant keeps its access:
 
   GET    /sites                      -> get sites config
   PUT    /sites                      -> update sites config
+
+  POST   /chat/open                  -> open the desk chat (``desk.py``)
+  POST   /chat/send                  -> send the person's message there, notes added
+  GET    /chat/picks                 -> the picks in its replies, never stored
 """
 
 from __future__ import annotations
@@ -40,7 +44,7 @@ from typing import Any, Awaitable, Callable
 
 from aiohttp import web
 
-from . import _host
+from . import _host, desk
 from ._fs import atomic_write, mkdirs_owner_only, read_json_or
 from .store import PreferenceStore, db_path_in
 
@@ -565,13 +569,21 @@ def _sites_path(ctx: Any) -> Path:
     return Path(ctx.data_dir) / "sites.json"
 
 
-async def _handle_get_sites(request: web.Request, ctx: Any) -> web.Response:
-    def _read():
-        return read_json_or(
-            _sites_path(ctx), {"sites": []}, logger=logger, what="personal shopper sites"
-        )
+def _read_sites_file(ctx: Any) -> Any:
+    return read_json_or(
+        _sites_path(ctx), {"sites": []}, logger=logger, what="personal shopper sites"
+    )
 
-    data = await asyncio.to_thread(_read)
+
+def _read_sites(ctx: Any) -> list[Any]:
+    """The saved sites list, ``[]`` when the file is missing or not the expected shape."""
+    data = _read_sites_file(ctx)
+    sites = data.get("sites") if isinstance(data, dict) else None
+    return sites if isinstance(sites, list) else []
+
+
+async def _handle_get_sites(request: web.Request, ctx: Any) -> web.Response:
+    data = await asyncio.to_thread(_read_sites_file, ctx)
     return web.json_response(data)
 
 
@@ -682,4 +694,8 @@ def register_routes(ctx: Any) -> list[_host.Route]:
         # Sites
         route("GET", "/sites", _handle_get_sites),
         route("PUT", "/sites", _owner_only("put_sites", _handle_put_sites)),
+        # The desk chat (desk.py)
+        route("POST", "/chat/open", _owner_only("open_desk", desk.handle_open)),
+        route("POST", "/chat/send", _owner_only("send_desk", desk.handle_send)),
+        route("GET", "/chat/picks", desk.handle_picks),
     ]

@@ -257,7 +257,7 @@ class TestReembedIsReachable(RoutesTestCase):
 
 
 class TestRouteTableMatchesTheBuiltin(unittest.TestCase):
-    """The external app serves exactly the built-in's fourteen routes.
+    """The external app serves the built-in's fourteen routes and the desk's three.
 
     The dashboard page calls these paths by name, so a route dropped in the port
     is a tab that silently fails. The built-in's own enable gate is gone on
@@ -287,6 +287,10 @@ class TestRouteTableMatchesTheBuiltin(unittest.TestCase):
                 ("PUT", "/history/{id}/feedback"),
                 ("GET", "/sites"),
                 ("PUT", "/sites"),
+                # The desk chat (backend/desk.py).
+                ("POST", "/chat/open"),
+                ("POST", "/chat/send"),
+                ("GET", "/chat/picks"),
             },
         )
 
@@ -596,7 +600,7 @@ class TestAnOlderGatewayIsReportedDegraded(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             ctx = LegacyCtx(Path(tmp))
             records = routes_mod.register_routes(ctx)
-        self.assertEqual(len(records), 14)
+        self.assertEqual(len(records), 17)
         self.assertEqual(ctx.health.status, "degraded")
         self.assertEqual(len(ctx.health.issues), 1)
         self.assertIn("App Kit level 1", ctx.health.issues[0])
@@ -613,7 +617,7 @@ class TestAnOlderGatewayIsReportedDegraded(unittest.TestCase):
                 self.data_dir = data_dir
 
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertEqual(len(routes_mod.register_routes(_Bare(Path(tmp)))), 14)
+            self.assertEqual(len(routes_mod.register_routes(_Bare(Path(tmp)))), 17)
 
 
 if __name__ == "__main__":

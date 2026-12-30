@@ -1,15 +1,15 @@
 {
   "manifest": {
-    "description": "A personal advisor that researches real stores and helps solve problems that may or may not end in a purchase. Start a chat from the app and it brings your saved preferences, stores and recent picks along, for you to check before you send. It never buys anything — you do.",
+    "description": "A personal advisor that researches real stores and helps solve problems that may or may not end in a purchase. You talk to it on the app's own page: what you send carries your saved preferences, stores and recent picks, and its picks show as cards you can save. It never buys anything — you do.",
     "display_name": "Personal Shopper",
     "highlight_1": "Diagnoses the problem before recommending anything — sometimes the answer is not a purchase at all",
-    "highlight_2": "Starting a chat from the app brings the preferences closest to your ask, your stores and recent picks — you see them before you send",
+    "highlight_2": "The conversation happens on the app's page, with the preferences closest to your ask, your stores and recent picks added — leave out any preference before you send",
     "highlight_3": "Researches only the stores you name, and flags that prices come from public pages, not your signed-in account",
     "highlight_4": "It has no way to reach a cart or a checkout",
     "highlight_5": "Organize your saved preferences into groups on the About me tab",
     "page_label": "Personal Shopper",
     "use_case_1": "Research products from named public stores while keeping the decision, cart, account, and checkout under your control.",
-    "configuration_1": "No store credentials are needed. Save your preferences and stores on About me; Ask copies the relevant ones into the chat message, and you can edit them before you send."
+    "configuration_1": "No store credentials are needed. Save your preferences and stores on About me; the page adds the relevant ones to what you send, and you can leave any preference out."
   },
   "historyTab": {
     "loading_history": "Loading history...",
@@ -46,7 +46,8 @@
     "ask_title": "What are you shopping for?",
     "ask_placeholder": "Rain boots under $120, a gift for a 9-year-old…",
     "ask_button": "Ask",
-    "ask_note": "Opens a chat with your sizes, stores and recent picks added. You check them before you send.",
+    "ask_note": "Your saved sizes, stores and recent picks go with what you send.",
+    "ask_handoff_note": "Opens a chat with your sizes, stores and recent picks added. You check them before you send.",
     "tab_saved_picks": "Saved picks",
     "tab_about_me": "About me",
     "how_title": "How it works",
@@ -121,5 +122,19 @@
   },
   "common": {
     "something_went_wrong": "Something went wrong"
+  },
+  "desk": {
+    "opening": "Opening your chat…",
+    "goes_along": "Goes with your message:",
+    "leave_out": "Leave out: {{text}}",
+    "more": "+{{count}} more",
+    "left_out": "{{count}} left out",
+    "bring_back": "Bring them back",
+    "no_notes": "Nothing saved yet. Add sizes, budgets and stores on About me.",
+    "send_failed": "Couldn't send ({{code}})",
+    "picks_title": "Picks from this chat",
+    "picks_help": "Nothing is saved until you press Save.",
+    "picks_invalid": "{{count}} block(s) in the replies could not be read.",
+    "fallback_note": "The chat can't open on this page ({{code}}). Ask opens it in Sessions instead."
   }
 }

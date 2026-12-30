@@ -1,9 +1,9 @@
 {
   "manifest": {
-    "description": "Un consulente personale che fa ricerche su negozi reali e aiuta a risolvere problemi che non sempre finiscono in un acquisto. Avvia la chat dall'app e porta con sé preferenze, negozi e consigli recenti salvati, da controllare prima di inviare. Non compra mai nulla: lo fai tu.",
+    "description": "Un consulente personale che fa ricerche su negozi reali e aiuta a risolvere problemi che non sempre finiscono in un acquisto. Ci parli direttamente nella pagina dell'app: ciò che invii porta con sé preferenze, negozi e consigli recenti salvati, e i suoi consigli appaiono come schede che puoi salvare. Non compra mai nulla: lo fai tu.",
     "display_name": "Personal Shopper",
     "highlight_1": "Analizza il problema prima di consigliare qualcosa: a volte la risposta non è un acquisto",
-    "highlight_2": "Una chat avviata dall'app porta le preferenze più vicine alla tua richiesta, i tuoi negozi e i consigli recenti: li vedi prima di inviare",
+    "highlight_2": "La conversazione si svolge nella pagina dell'app, con le preferenze più vicine alla tua richiesta, i tuoi negozi e i consigli recenti: puoi togliere qualsiasi preferenza prima di inviare",
     "highlight_3": "Consulta solo i negozi che gli indichi, e segnala che i prezzi vengono da pagine pubbliche, non dal tuo account",
     "highlight_4": "Non ha alcun modo di raggiungere carrello o pagamento",
     "highlight_5": "Organizza le preferenze salvate in gruppi nella scheda Su di me",
@@ -46,7 +46,8 @@
     "ask_title": "Cosa stai cercando?",
     "ask_placeholder": "Stivali da pioggia sotto i 120 $, un regalo per una bimba di 9 anni…",
     "ask_button": "Chiedi",
-    "ask_note": "Apre una chat con le tue taglie, i negozi e le scelte recenti. Li controlli prima di inviare.",
+    "ask_note": "Taglie, negozi e consigli recenti salvati vanno con ciò che invii.",
+    "ask_handoff_note": "Apre una chat con le tue taglie, i negozi e le scelte recenti. Li controlli prima di inviare.",
     "tab_saved_picks": "Scelte salvate",
     "tab_about_me": "Su di me",
     "how_title": "Come funziona",
@@ -121,5 +122,19 @@
   },
   "common": {
     "something_went_wrong": "Si è verificato un problema"
+  },
+  "desk": {
+    "opening": "Apertura della chat…",
+    "goes_along": "Va con il tuo messaggio:",
+    "leave_out": "Togli: {{text}}",
+    "more": "+{{count}} altre",
+    "left_out": "{{count}} tolte",
+    "bring_back": "Rimettile",
+    "no_notes": "Ancora niente di salvato. Aggiungi taglie, budget e negozi in Su di me.",
+    "send_failed": "Invio non riuscito ({{code}})",
+    "picks_title": "Consigli da questa chat",
+    "picks_help": "Non viene salvato nulla finché non premi Salva.",
+    "picks_invalid": "Non è stato possibile leggere {{count}} blocco/i nelle risposte.",
+    "fallback_note": "La chat non può aprirsi in questa pagina ({{code}}). «Chiedi» la apre in Sessioni."
   }
 }

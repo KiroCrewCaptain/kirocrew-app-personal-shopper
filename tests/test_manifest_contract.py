@@ -164,7 +164,7 @@ class TestTheBundle(unittest.TestCase):
 
     def test_level_1_names_are_feature_detected(self) -> None:
         text = _text()
-        for name in ("fmtCurrency", "Select", "guideCaution"):
+        for name in ("fmtCurrency", "Select", "guideCaution", "ChatEmbed"):
             with self.subTest(name=name):
                 self.assertIn(f'"{name}" in ', text)
 
@@ -178,9 +178,19 @@ class TestTheManifest(unittest.TestCase):
 
     def test_what_adoption_compares_is_the_builtins(self) -> None:
         manifest, builtin = _manifest(), _builtin()
-        for key in ("name", "permissions", "agents", "skills", "defaultEnabled"):
+        for key in ("name", "agents", "skills", "defaultEnabled"):
             with self.subTest(field=key):
                 self.assertEqual(manifest[key], builtin[key])
+        # Adoption takes the commit Kiro Crew pins (0.1.3, the built-in's grant);
+        # a later version reaches an adopted copy as an update, and the owner
+        # approves what it adds. So the grant here is the built-in's plus exactly
+        # the on-page chat's additions, each named so a further one is a decision.
+        permissions, base = manifest["permissions"], builtin["permissions"]
+        self.assertEqual(
+            {k: v for k, v in permissions.items() if k != "api"},
+            {**{k: v for k, v in base.items() if k != "api"}, "chatSlots": True, "hiddenSessions": True},
+        )
+        self.assertEqual(permissions["api"], [*base["api"], "/api/chat", "/api/chat/*"])
         self.assertEqual(manifest["platform"], builtin["platform"])
         self.assertGreaterEqual(_semver(manifest["version"]), _semver(builtin["version"]))
 
