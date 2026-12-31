@@ -395,6 +395,8 @@ var CATALOGS = {
 			"picks_help": "আপনি সংরক্ষণ না চাপা পর্যন্ত কিছুই সংরক্ষিত হয় না।",
 			"picks_invalid": "উত্তরের {{count}}টি ব্লক পড়া গেল না।",
 			"fallback_note": "এই পেজে আলাপ খোলা যাচ্ছে না ({{code}})। জিজ্ঞেস করুন চাপলে সেশনে খুলবে।",
+			"agent_changed_open": "এই আলাপটি অন্য এজেন্টে বদলে দেওয়া হয়েছে, তাই এখানে খোলা যাচ্ছে না। ফিরিয়ে আনতে: সেশনে Personal Shopper আলাপটি খুলুন, এর এজেন্ট আবার personal-shopper-advisor করুন, তারপর এই পেজে ফিরে আসুন। ততক্ষণ জিজ্ঞেস করুন চাপলে সেশনে নতুন আলাপ খুলবে।",
+			"agent_changed_send": "পাঠানো হয়নি: এই আলাপটি অন্য এজেন্টে বদলে দেওয়া হয়েছে। সেশনে Personal Shopper আলাপটি খুলুন, এর এজেন্ট আবার personal-shopper-advisor করুন, তারপর আবার পাঠান।",
 			"nothing_goes": "অ্যাপ থেকে কিছুই আপনার বার্তার সঙ্গে যাচ্ছে না।",
 			"stores_chip": "আপনার {{count}}টি স্টোর",
 			"picks_chip": "আপনার সাম্প্রতিক সংরক্ষিত সুপারিশ"
@@ -536,6 +538,8 @@ var CATALOGS = {
 			"picks_help": "Nichts wird gespeichert, bevor Sie Speichern drücken.",
 			"picks_invalid": "{{count}} Block/Blöcke in den Antworten konnten nicht gelesen werden.",
 			"fallback_note": "Der Chat kann auf dieser Seite nicht geöffnet werden ({{code}}). „Fragen“ öffnet ihn stattdessen in Sitzungen.",
+			"agent_changed_open": "Dieser Chat wurde auf einen anderen Agenten umgestellt und kann hier nicht geöffnet werden. So holen Sie ihn zurück: Öffnen Sie in Sitzungen den Chat Personal Shopper, stellen Sie seinen Agenten wieder auf personal-shopper-advisor und kehren Sie dann zu dieser Seite zurück. Bis dahin öffnet „Fragen“ einen neuen Chat in Sitzungen.",
+			"agent_changed_send": "Nicht gesendet: Dieser Chat wurde auf einen anderen Agenten umgestellt. Öffnen Sie in Sitzungen den Chat Personal Shopper, stellen Sie seinen Agenten wieder auf personal-shopper-advisor und senden Sie erneut.",
 			"nothing_goes": "Nichts aus der App geht mit Ihrer Nachricht mit.",
 			"stores_chip": "Ihre {{count}} Shops",
 			"picks_chip": "Ihre letzten gespeicherten Empfehlungen"
@@ -677,6 +681,8 @@ var CATALOGS = {
 			"picks_help": "Nothing is saved until you press Save.",
 			"picks_invalid": "{{count}} block(s) in the replies could not be read.",
 			"fallback_note": "The chat can't open on this page ({{code}}). Ask opens it in Sessions instead.",
+			"agent_changed_open": "This chat was switched to another agent, so it can't open here. To get it back: in Sessions, open the Personal Shopper chat, switch its agent back to personal-shopper-advisor, then come back to this page. Until then, Ask opens a new chat in Sessions.",
+			"agent_changed_send": "Not sent: this chat was switched to another agent. In Sessions, open the Personal Shopper chat, switch its agent back to personal-shopper-advisor, then send again.",
 			"nothing_goes": "Nothing from the app goes with your message.",
 			"stores_chip": "Your {{count}} stores",
 			"picks_chip": "Your recent saved picks"
@@ -818,6 +824,8 @@ var CATALOGS = {
 			"picks_help": "No se guarda nada hasta que pulses Guardar.",
 			"picks_invalid": "No se pudieron leer {{count}} bloque(s) de las respuestas.",
 			"fallback_note": "El chat no puede abrirse en esta página ({{code}}). «Preguntar» lo abre en Sesiones.",
+			"agent_changed_open": "Este chat se cambió a otro agente, así que no puede abrirse aquí. Para recuperarlo: en Sesiones, abre el chat Personal Shopper, vuelve a poner su agente en personal-shopper-advisor y regresa a esta página. Mientras tanto, «Preguntar» abre un chat nuevo en Sesiones.",
+			"agent_changed_send": "No enviado: este chat se cambió a otro agente. En Sesiones, abre el chat Personal Shopper, vuelve a poner su agente en personal-shopper-advisor y envía de nuevo.",
 			"nothing_goes": "Nada de la app va con tu mensaje.",
 			"stores_chip": "Tus {{count}} tiendas",
 			"picks_chip": "Tus recomendaciones guardadas recientes"
@@ -959,6 +967,8 @@ var CATALOGS = {
 			"picks_help": "Rien n'est enregistré tant que vous n'appuyez pas sur Enregistrer.",
 			"picks_invalid": "{{count}} bloc(s) des réponses n'ont pas pu être lus.",
 			"fallback_note": "Le chat ne peut pas s'ouvrir sur cette page ({{code}}). « Demander » l'ouvre dans Sessions.",
+			"agent_changed_open": "Ce chat est passé à un autre agent, il ne peut donc pas s'ouvrir ici. Pour le retrouver : dans Sessions, ouvrez le chat Personal Shopper, remettez son agent sur personal-shopper-advisor, puis revenez sur cette page. En attendant, « Demander » ouvre un nouveau chat dans Sessions.",
+			"agent_changed_send": "Non envoyé : ce chat est passé à un autre agent. Dans Sessions, ouvrez le chat Personal Shopper, remettez son agent sur personal-shopper-advisor, puis renvoyez.",
 			"nothing_goes": "Rien de l'app ne part avec votre message.",
 			"stores_chip": "Vos {{count}} boutiques",
 			"picks_chip": "Vos suggestions enregistrées récentes"
@@ -1100,6 +1110,8 @@ var CATALOGS = {
 			"picks_help": "जब तक तुम सहेजो नहीं दबाते, कुछ नहीं सहेजा जाता।",
 			"picks_invalid": "जवाबों के {{count}} ब्लॉक पढ़े नहीं जा सके।",
 			"fallback_note": "इस पेज पर चैट नहीं खुल सकती ({{code}})। पूछें दबाने पर यह सेशन में खुलेगी।",
+			"agent_changed_open": "यह चैट दूसरे एजेंट पर बदल दी गई है, इसलिए यहाँ नहीं खुल सकती। वापस लाने के लिए: सेशन में Personal Shopper चैट खोलें, उसका एजेंट फिर से personal-shopper-advisor करें, फिर इस पेज पर लौटें। तब तक पूछें दबाने पर सेशन में नई चैट खुलेगी।",
+			"agent_changed_send": "नहीं भेजा गया: यह चैट दूसरे एजेंट पर बदल दी गई है। सेशन में Personal Shopper चैट खोलें, उसका एजेंट फिर से personal-shopper-advisor करें, फिर दोबारा भेजें।",
 			"nothing_goes": "ऐप से कुछ भी तुम्हारे संदेश के साथ नहीं जा रहा।",
 			"stores_chip": "तुम्हारे {{count}} स्टोर",
 			"picks_chip": "तुम्हारी हाल की सहेजी सिफ़ारिशें"
@@ -1241,6 +1253,8 @@ var CATALOGS = {
 			"picks_help": "Non viene salvato nulla finché non premi Salva.",
 			"picks_invalid": "Non è stato possibile leggere {{count}} blocco/i nelle risposte.",
 			"fallback_note": "La chat non può aprirsi in questa pagina ({{code}}). «Chiedi» la apre in Sessioni.",
+			"agent_changed_open": "Questa chat è passata a un altro agente, quindi non può aprirsi qui. Per riaverla: in Sessioni apri la chat Personal Shopper, rimetti il suo agente su personal-shopper-advisor e torna a questa pagina. Nel frattempo «Chiedi» apre una nuova chat in Sessioni.",
+			"agent_changed_send": "Non inviato: questa chat è passata a un altro agente. In Sessioni apri la chat Personal Shopper, rimetti il suo agente su personal-shopper-advisor e invia di nuovo.",
 			"nothing_goes": "Niente dell'app va con il tuo messaggio.",
 			"stores_chip": "I tuoi {{count}} negozi",
 			"picks_chip": "I tuoi consigli salvati di recente"
@@ -1382,6 +1396,8 @@ var CATALOGS = {
 			"picks_help": "保存を押すまで何も保存されません。",
 			"picks_invalid": "返信内の{{count}}個のブロックを読めませんでした。",
 			"fallback_note": "このページではチャットを開けません（{{code}}）。「相談する」でセッションに開きます。",
+			"agent_changed_open": "このチャットは別のエージェントに切り替えられたため、ここでは開けません。元に戻すには、セッションで Personal Shopper チャットを開き、エージェントを personal-shopper-advisor に戻してから、このページに戻ってください。それまでは「相談する」でセッションに新しいチャットを開きます。",
+			"agent_changed_send": "送信されていません：このチャットは別のエージェントに切り替えられています。セッションで Personal Shopper チャットを開き、エージェントを personal-shopper-advisor に戻してから、もう一度送信してください。",
 			"nothing_goes": "アプリからは何もメッセージに添えられません。",
 			"stores_chip": "ストア {{count}} 件",
 			"picks_chip": "最近保存したおすすめ"
@@ -1523,6 +1539,8 @@ var CATALOGS = {
 			"picks_help": "저장을 누르기 전에는 아무것도 저장되지 않습니다.",
 			"picks_invalid": "답변의 블록 {{count}}개를 읽지 못했습니다.",
 			"fallback_note": "이 페이지에서는 채팅을 열 수 없습니다 ({{code}}). 물어보기를 누르면 세션에서 열립니다.",
+			"agent_changed_open": "이 채팅이 다른 에이전트로 바뀌어 여기서 열 수 없습니다. 되돌리려면 세션에서 Personal Shopper 채팅을 열고 에이전트를 다시 personal-shopper-advisor(으)로 바꾼 뒤 이 페이지로 돌아오세요. 그동안은 물어보기를 누르면 세션에서 새 채팅이 열립니다.",
+			"agent_changed_send": "보내지 않았습니다: 이 채팅이 다른 에이전트로 바뀌었습니다. 세션에서 Personal Shopper 채팅을 열고 에이전트를 다시 personal-shopper-advisor(으)로 바꾼 뒤 다시 보내세요.",
 			"nothing_goes": "앱에서 메시지와 함께 가는 것이 없습니다.",
 			"stores_chip": "내 스토어 {{count}}개",
 			"picks_chip": "최근 저장한 추천"
@@ -1664,6 +1682,8 @@ var CATALOGS = {
 			"picks_help": "Nada é salvo até você tocar em Salvar.",
 			"picks_invalid": "Não foi possível ler {{count}} bloco(s) das respostas.",
 			"fallback_note": "O chat não pode abrir nesta página ({{code}}). “Perguntar” o abre em Sessões.",
+			"agent_changed_open": "Este chat foi trocado para outro agente, então não pode abrir aqui. Para recuperá-lo: em Sessões, abra o chat Personal Shopper, volte o agente dele para personal-shopper-advisor e retorne a esta página. Até lá, “Perguntar” abre um chat novo em Sessões.",
+			"agent_changed_send": "Não enviado: este chat foi trocado para outro agente. Em Sessões, abra o chat Personal Shopper, volte o agente dele para personal-shopper-advisor e envie de novo.",
 			"nothing_goes": "Nada do app vai com sua mensagem.",
 			"stores_chip": "Suas {{count}} lojas",
 			"picks_chip": "Suas recomendações salvas recentes"
@@ -1805,6 +1825,8 @@ var CATALOGS = {
 			"picks_help": "Ничего не сохраняется, пока вы не нажмёте «Сохранить».",
 			"picks_invalid": "Не удалось прочитать блоков в ответах: {{count}}.",
 			"fallback_note": "Чат не открывается на этой странице ({{code}}). «Спросить» откроет его в разделе «Сеансы».",
+			"agent_changed_open": "Этот чат переключили на другого агента, поэтому здесь он не открывается. Чтобы вернуть его: в разделе «Сеансы» откройте чат Personal Shopper, снова выберите для него агента personal-shopper-advisor и вернитесь на эту страницу. А пока «Спросить» откроет новый чат в разделе «Сеансы».",
+			"agent_changed_send": "Не отправлено: этот чат переключили на другого агента. В разделе «Сеансы» откройте чат Personal Shopper, снова выберите для него агента personal-shopper-advisor и отправьте ещё раз.",
 			"nothing_goes": "Из приложения с сообщением ничего не уйдёт.",
 			"stores_chip": "Ваши магазины: {{count}}",
 			"picks_chip": "Ваши недавние сохранённые подборки"
@@ -1946,6 +1968,8 @@ var CATALOGS = {
 			"picks_help": "按“保存”之前，什么都不会存下来。",
 			"picks_invalid": "回复里有 {{count}} 个块读不出来。",
 			"fallback_note": "这个页面打不开对话（{{code}}）。点“提问”会在会话页打开。",
+			"agent_changed_open": "这个对话被换成了别的代理，所以这里打不开。要换回来：在会话页打开 Personal Shopper 对话，把代理改回 personal-shopper-advisor，再回到这个页面。在那之前，点“提问”会在会话页开一个新对话。",
+			"agent_changed_send": "没发出去：这个对话被换成了别的代理。在会话页打开 Personal Shopper 对话，把代理改回 personal-shopper-advisor，再发一次。",
 			"nothing_goes": "这条消息不会带上应用里的任何东西。",
 			"stores_chip": "你的 {{count}} 家商店",
 			"picks_chip": "你最近存下的推荐"
@@ -2837,7 +2861,7 @@ function Desk({ slotKey, Embed }) {
 					})
 				]
 			}) : null,
-			sendError ? /* @__PURE__ */ jsx(ErrorNotice, { message: t("desk.send_failed", { code: sendError }) }) : null
+			sendError ? /* @__PURE__ */ jsx(ErrorNotice, { message: sendError === "desk_agent_changed" ? t("desk.agent_changed_send") : t("desk.send_failed", { code: sendError }) }) : null
 		]
 	});
 	return /* @__PURE__ */ jsxs("div", {
@@ -3515,7 +3539,7 @@ function PersonalShopperPage() {
 							className: "text-sm text-[var(--muted)] py-6",
 							children: t("desk.opening")
 						}) : /* @__PURE__ */ jsx(AskHandOff, {
-							note: desk.isError ? t("desk.fallback_note", { code: desk.error.message || "http_0" }) : null,
+							note: !desk.isError ? null : desk.error.message === "desk_agent_changed" ? t("desk.agent_changed_open") : t("desk.fallback_note", { code: desk.error.message || "http_0" }),
 							offerHandOff: activeTab === "picks"
 						})]
 					}), /* @__PURE__ */ jsx(HowItWorks, {})]

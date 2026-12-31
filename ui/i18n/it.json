@@ -136,6 +136,8 @@
     "picks_help": "Non viene salvato nulla finché non premi Salva.",
     "picks_invalid": "Non è stato possibile leggere {{count}} blocco/i nelle risposte.",
     "fallback_note": "La chat non può aprirsi in questa pagina ({{code}}). «Chiedi» la apre in Sessioni.",
+    "agent_changed_open": "Questa chat è passata a un altro agente, quindi non può aprirsi qui. Per riaverla: in Sessioni apri la chat Personal Shopper, rimetti il suo agente su personal-shopper-advisor e torna a questa pagina. Nel frattempo «Chiedi» apre una nuova chat in Sessioni.",
+    "agent_changed_send": "Non inviato: questa chat è passata a un altro agente. In Sessioni apri la chat Personal Shopper, rimetti il suo agente su personal-shopper-advisor e invia di nuovo.",
     "nothing_goes": "Niente dell'app va con il tuo messaggio.",
     "stores_chip": "I tuoi {{count}} negozi",
     "picks_chip": "I tuoi consigli salvati di recente"

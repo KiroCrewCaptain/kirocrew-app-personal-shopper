@@ -234,10 +234,14 @@ paste an advisor reply into **Add picks from a chat** (see
 **"Couldn't send (…)"** or **"The chat can't open on this page (…)"**
 The code says why. `old_host` or `no_chat_slots`: this Kiro Crew is too old for
 the chat on the page, so **Ask** opens it in Sessions; update Kiro Crew to get
-it here. `desk_agent_changed`: the **Personal Shopper** chat was switched to
-another agent in Sessions; the page only talks to the advisor, so switch it
-back to **personal-shopper-advisor** there. `desk_refused`: turn Personal
-Shopper on in **Apps → Library** and trust it.
+it here. `desk_refused`: turn Personal Shopper on in **Apps → Library** and
+trust it.
+
+**"This chat was switched to another agent…"**
+The **Personal Shopper** chat was switched to another agent in Sessions. The
+page only talks to the advisor, so it will not open or send there. In Sessions,
+open the **Personal Shopper** chat and switch its agent back to
+**personal-shopper-advisor**, then come back to the page (or send again).
 
 **"Couldn't start the conversation (…)"**
 Kiro Crew could not open the advisor chat. Look at the plug icon at the top right

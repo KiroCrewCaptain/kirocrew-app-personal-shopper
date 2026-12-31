@@ -136,6 +136,8 @@
     "picks_help": "Nichts wird gespeichert, bevor Sie Speichern drücken.",
     "picks_invalid": "{{count}} Block/Blöcke in den Antworten konnten nicht gelesen werden.",
     "fallback_note": "Der Chat kann auf dieser Seite nicht geöffnet werden ({{code}}). „Fragen“ öffnet ihn stattdessen in Sitzungen.",
+    "agent_changed_open": "Dieser Chat wurde auf einen anderen Agenten umgestellt und kann hier nicht geöffnet werden. So holen Sie ihn zurück: Öffnen Sie in Sitzungen den Chat Personal Shopper, stellen Sie seinen Agenten wieder auf personal-shopper-advisor und kehren Sie dann zu dieser Seite zurück. Bis dahin öffnet „Fragen“ einen neuen Chat in Sitzungen.",
+    "agent_changed_send": "Nicht gesendet: Dieser Chat wurde auf einen anderen Agenten umgestellt. Öffnen Sie in Sitzungen den Chat Personal Shopper, stellen Sie seinen Agenten wieder auf personal-shopper-advisor und senden Sie erneut.",
     "nothing_goes": "Nichts aus der App geht mit Ihrer Nachricht mit.",
     "stores_chip": "Ihre {{count}} Shops",
     "picks_chip": "Ihre letzten gespeicherten Empfehlungen"

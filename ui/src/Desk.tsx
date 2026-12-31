@@ -185,7 +185,15 @@ export function Desk({ slotKey, Embed }: { slotKey: string; Embed: ComponentType
           </button>
         </p>
       ) : null}
-      {sendError ? <ErrorNotice message={t('desk.send_failed', { code: sendError })} /> : null}
+      {sendError ? (
+        <ErrorNotice
+          message={
+            sendError === 'desk_agent_changed'
+              ? t('desk.agent_changed_send')
+              : t('desk.send_failed', { code: sendError })
+          }
+        />
+      ) : null}
     </div>
   )
 

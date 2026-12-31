@@ -136,6 +136,8 @@
     "picks_help": "按“保存”之前，什么都不会存下来。",
     "picks_invalid": "回复里有 {{count}} 个块读不出来。",
     "fallback_note": "这个页面打不开对话（{{code}}）。点“提问”会在会话页打开。",
+    "agent_changed_open": "这个对话被换成了别的代理，所以这里打不开。要换回来：在会话页打开 Personal Shopper 对话，把代理改回 personal-shopper-advisor，再回到这个页面。在那之前，点“提问”会在会话页开一个新对话。",
+    "agent_changed_send": "没发出去：这个对话被换成了别的代理。在会话页打开 Personal Shopper 对话，把代理改回 personal-shopper-advisor，再发一次。",
     "nothing_goes": "这条消息不会带上应用里的任何东西。",
     "stores_chip": "你的 {{count}} 家商店",
     "picks_chip": "你最近存下的推荐"

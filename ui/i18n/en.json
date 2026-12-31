@@ -136,6 +136,8 @@
     "picks_help": "Nothing is saved until you press Save.",
     "picks_invalid": "{{count}} block(s) in the replies could not be read.",
     "fallback_note": "The chat can't open on this page ({{code}}). Ask opens it in Sessions instead.",
+    "agent_changed_open": "This chat was switched to another agent, so it can't open here. To get it back: in Sessions, open the Personal Shopper chat, switch its agent back to personal-shopper-advisor, then come back to this page. Until then, Ask opens a new chat in Sessions.",
+    "agent_changed_send": "Not sent: this chat was switched to another agent. In Sessions, open the Personal Shopper chat, switch its agent back to personal-shopper-advisor, then send again.",
     "nothing_goes": "Nothing from the app goes with your message.",
     "stores_chip": "Your {{count}} stores",
     "picks_chip": "Your recent saved picks"
