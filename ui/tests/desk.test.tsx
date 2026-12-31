@@ -184,14 +184,34 @@ describe('the desk chat on the page', () => {
   })
 
   it('keeps the text and says why when a send is refused', async () => {
+    api.send = () => Promise.reject(new Error('not_ready'))
+    renderWithProviders(<PersonalShopperPage />)
+    await screen.findByRole('textbox', { name: 'Message' })
+    await typeAndSend('boots')
+    expect(await screen.findByRole('alert')).toHaveTextContent(t('desk.send_failed', { code: 'not_ready' }))
+    expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('boots')
+  })
+
+  it('says how to switch the chat back when its agent was changed', async () => {
     api.send = () => Promise.reject(new Error('desk_agent_changed'))
     renderWithProviders(<PersonalShopperPage />)
     await screen.findByRole('textbox', { name: 'Message' })
     await typeAndSend('boots')
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      t('desk.send_failed', { code: 'desk_agent_changed' }),
-    )
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(t('desk.agent_changed_send'))
+    expect(alert).toHaveTextContent('personal-shopper-advisor')
+    expect(alert).not.toHaveTextContent('desk_agent_changed')
     expect(screen.getByRole('textbox', { name: 'Message' })).toHaveValue('boots')
+  })
+
+  it('keeps the desk closed after an agent switch and says how to switch it back', async () => {
+    api.open = () => Promise.reject(new Error('desk_agent_changed'))
+    renderWithProviders(<PersonalShopperPage />)
+    const note = await screen.findByText(t('desk.agent_changed_open'))
+    expect(note).toHaveTextContent('personal-shopper-advisor')
+    expect(screen.queryByText(/desk_agent_changed/)).toBeNull()
+    expect(lastEmbed.props).toBeNull()
+    expect(screen.getAllByRole('textbox')).toHaveLength(1)
   })
 
   it('falls back to the hand-off, with one text box, when the desk cannot open', async () => {

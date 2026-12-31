@@ -136,6 +136,8 @@
     "picks_help": "Rien n'est enregistré tant que vous n'appuyez pas sur Enregistrer.",
     "picks_invalid": "{{count}} bloc(s) des réponses n'ont pas pu être lus.",
     "fallback_note": "Le chat ne peut pas s'ouvrir sur cette page ({{code}}). « Demander » l'ouvre dans Sessions.",
+    "agent_changed_open": "Ce chat est passé à un autre agent, il ne peut donc pas s'ouvrir ici. Pour le retrouver : dans Sessions, ouvrez le chat Personal Shopper, remettez son agent sur personal-shopper-advisor, puis revenez sur cette page. En attendant, « Demander » ouvre un nouveau chat dans Sessions.",
+    "agent_changed_send": "Non envoyé : ce chat est passé à un autre agent. Dans Sessions, ouvrez le chat Personal Shopper, remettez son agent sur personal-shopper-advisor, puis renvoyez.",
     "nothing_goes": "Rien de l'app ne part avec votre message.",
     "stores_chip": "Vos {{count}} boutiques",
     "picks_chip": "Vos suggestions enregistrées récentes"

@@ -136,6 +136,8 @@
     "picks_help": "저장을 누르기 전에는 아무것도 저장되지 않습니다.",
     "picks_invalid": "답변의 블록 {{count}}개를 읽지 못했습니다.",
     "fallback_note": "이 페이지에서는 채팅을 열 수 없습니다 ({{code}}). 물어보기를 누르면 세션에서 열립니다.",
+    "agent_changed_open": "이 채팅이 다른 에이전트로 바뀌어 여기서 열 수 없습니다. 되돌리려면 세션에서 Personal Shopper 채팅을 열고 에이전트를 다시 personal-shopper-advisor(으)로 바꾼 뒤 이 페이지로 돌아오세요. 그동안은 물어보기를 누르면 세션에서 새 채팅이 열립니다.",
+    "agent_changed_send": "보내지 않았습니다: 이 채팅이 다른 에이전트로 바뀌었습니다. 세션에서 Personal Shopper 채팅을 열고 에이전트를 다시 personal-shopper-advisor(으)로 바꾼 뒤 다시 보내세요.",
     "nothing_goes": "앱에서 메시지와 함께 가는 것이 없습니다.",
     "stores_chip": "내 스토어 {{count}}개",
     "picks_chip": "최근 저장한 추천"

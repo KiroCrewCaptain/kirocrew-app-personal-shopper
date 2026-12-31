@@ -101,9 +101,12 @@ export default function PersonalShopperPage() {
               ) : (
                 <AskHandOff
                   note={
-                    desk.isError
-                      ? t('desk.fallback_note', { code: (desk.error as Error).message || 'http_0' })
-                      : null
+                    !desk.isError
+                      ? null
+                      : (desk.error as Error).message === 'desk_agent_changed'
+                        ? // Switched in Sessions: the guard stays closed; say how to undo it.
+                          t('desk.agent_changed_open')
+                        : t('desk.fallback_note', { code: (desk.error as Error).message || 'http_0' })
                   }
                   offerHandOff={activeTab === 'picks'}
                 />
