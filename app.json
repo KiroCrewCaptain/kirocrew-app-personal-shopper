@@ -1,11 +1,11 @@
 {
   "name": "personal-shopper",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "displayName": "Personal Shopper",
   "description": "A personal advisor that researches real stores and helps solve problems that may or may not end in a purchase. You talk to it on the app's own page: what you send carries your saved preferences, stores and recent picks, and its picks show as cards you can save. It never buys anything — you do.",
   "author": "kirocrew",
   "license": "Apache-2.0",
-  "minKiroCrewVersion": "0.12.0",
+  "minKiroCrewVersion": "0.18.0",
   "tags": [
     "shopping",
     "advisor",
